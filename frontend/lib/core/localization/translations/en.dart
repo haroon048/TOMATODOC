@@ -17,6 +17,7 @@ const Map<String, String> enTranslations = {
   'cat_pest': 'Pest',
   'library_no_results': 'No diseases found',
   'library_no_results_sub': 'Try a different search or filter',
+  'search_disease_hint': 'Search disease...',
   'nav_history': 'History',
   'nav_settings': 'Settings',
 

@@ -17,6 +17,7 @@ const Map<String, String> urRomanTranslations = {
   'cat_pest': 'Keera',
   'library_no_results': 'Koi bimari nahi mili',
   'library_no_results_sub': 'Doosri search ya filter try karein',
+  'search_disease_hint': 'Bemari talash karein...',
   'nav_history': 'Tareekh (History)',
   'nav_settings': 'Settings',
 

@@ -140,7 +140,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
             child: TextField(
               onChanged: (val) => setState(() => _searchQuery = val),
               decoration: InputDecoration(
-                hintText: loc.translate('search_history_hint'),
+                hintText: loc.translate('search_disease_hint'),
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: isDark ? AppColors.gold : AppColors.primary,
@@ -206,20 +206,20 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
                     subtitle: loc.translate('library_no_results_sub'),
                   )
                 : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      childAspectRatio: 0.80,
+                      // Fixed height: same on every phone, no empty space
+                      mainAxisExtent: 180,
                     ),
                     itemCount: filteredDiseases.length,
                     itemBuilder: (context, index) {
                       final disease = filteredDiseases[index];
                       return DiseaseGridCard(
                         disease: disease,
-                        category: _categoryOf(disease),
                         isDark: isDark,
                         onTap: () => _openTreatment(context, disease),
                       );
