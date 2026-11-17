@@ -4,34 +4,98 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/language_selector_button.dart';
-import '../../../core/widgets/severity_badge.dart';
 import '../../../core/widgets/theme_toggle_button.dart';
 import '../../treatment/screens/treatment_screen.dart';
 import '../../../models/prediction_result.dart';
+import '../widgets/disease_grid_card.dart';
 
+/// Disease Guide, redesigned (Nov 17, 2026): a visual photo grid instead
+/// of a text-heavy list — real leaf photo per disease, category filter
+/// chips, and no long description on the cards. Details live one tap away
+/// on the Treatment screen.
 class DiseaseLibraryScreen extends ConsumerStatefulWidget {
   const DiseaseLibraryScreen({super.key});
 
   @override
-  ConsumerState<DiseaseLibraryScreen> createState() => _DiseaseLibraryScreenState();
+  ConsumerState<DiseaseLibraryScreen> createState() =>
+      _DiseaseLibraryScreenState();
 }
 
 class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
   String _searchQuery = '';
+  String _selectedCategory = 'All';
+
+  static const Map<String, String> _categoryByKey = {
+    'Healthy': 'Healthy',
+    'Bacterial_Spot': 'Bacterial',
+    'Early_Blight': 'Fungal',
+    'Late_Blight': 'Fungal',
+    'Leaf_Mold': 'Fungal',
+    'Powdery_Mildew': 'Fungal',
+    'Septoria_Leaf_Spot': 'Fungal',
+    'Target_Spot': 'Fungal',
+    'Tomato_Mosaic_Virus': 'Viral',
+    'Tomato_Yellow_Leaf_Curl_Virus': 'Viral',
+    'Spider_Mites': 'Pest',
+  };
+
+  static const List<String> _categories = [
+    'All',
+    'Healthy',
+    'Fungal',
+    'Bacterial',
+    'Viral',
+    'Pest',
+  ];
+
+  static const Map<String, String> _categoryLabelKey = {
+    'All': 'cat_all',
+    'Healthy': 'cat_healthy',
+    'Fungal': 'cat_fungal',
+    'Bacterial': 'cat_bacterial',
+    'Viral': 'cat_viral',
+    'Pest': 'cat_pest',
+  };
+
+  String _categoryOf(LocalizedDisease disease) =>
+      _categoryByKey[disease.key] ?? 'Fungal';
+
+  void _openTreatment(BuildContext context, LocalizedDisease disease) {
+    final currentLocale = ref.read(languageProvider);
+    final predDetail = PredictionDetail.fromClassIndex(
+      classIndex: disease.classIndex,
+      confidence: 100.0,
+      langCode: currentLocale.languageCode,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TreatmentScreen(
+          diseaseName: disease.displayName,
+          prediction: predDetail,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final currentLocale = ref.watch(languageProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final allDiseases = DiseaseRepository.getAllDiseases(currentLocale.languageCode);
+    final allDiseases =
+        DiseaseRepository.getAllDiseases(currentLocale.languageCode);
 
     final filteredDiseases = allDiseases.where((d) {
       final q = _searchQuery.toLowerCase();
-      return d.displayName.toLowerCase().contains(q) ||
+      final matchesQuery = q.isEmpty ||
+          d.displayName.toLowerCase().contains(q) ||
           d.description.toLowerCase().contains(q) ||
           d.key.toLowerCase().contains(q);
+      final matchesCategory =
+          _selectedCategory == 'All' || _categoryOf(d) == _selectedCategory;
+      return matchesQuery && matchesCategory;
     }).toList();
 
     return Scaffold(
@@ -54,7 +118,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
         children: [
           // Search Bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: TextField(
               onChanged: (val) => setState(() => _searchQuery = val),
               decoration: InputDecoration(
@@ -71,149 +135,109 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
                     : null,
                 filled: true,
                 fillColor: isDark ? AppColors.darkCard : AppColors.surface,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+                    color: isDark
+                        ? AppColors.darkCardBorder
+                        : AppColors.cardBorder,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+                    color: isDark
+                        ? AppColors.darkCardBorder
+                        : AppColors.cardBorder,
                   ),
                 ),
               ),
             ),
           ),
 
-          // Disease List
-          Expanded(
+          // Category filter chips
+          SizedBox(
+            height: 40,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: filteredDiseases.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final disease = filteredDiseases[index];
-                final isHealthy = disease.classIndex == 2;
-
-                return Card(
-                  elevation: isDark ? 0 : 1,
-                  color: isDark ? AppColors.darkCard : AppColors.surface,
+                final category = _categories[index];
+                final count = category == 'All'
+                    ? allDiseases.length
+                    : allDiseases
+                        .where((d) => _categoryOf(d) == category)
+                        .length;
+                final selected = _selectedCategory == category;
+                return ChoiceChip(
+                  label: Text(
+                    '${loc.translate(_categoryLabelKey[category]!)} ($count)',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.w600,
+                      color: selected
+                          ? Colors.white
+                          : (isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary),
+                    ),
+                  ),
+                  selected: selected,
+                  selectedColor:
+                      isDark ? AppColors.gold : AppColors.primary,
+                  backgroundColor:
+                      isDark ? AppColors.darkCard : AppColors.surface,
+                  side: BorderSide(
+                    color: selected
+                        ? Colors.transparent
+                        : (isDark
+                            ? AppColors.darkCardBorder
+                            : AppColors.cardBorder),
+                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: isHealthy
-                          ? AppColors.success.withValues(alpha: 0.5)
-                          : (isDark ? AppColors.darkCardBorder : AppColors.cardBorder),
-                      width: 1.5,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () {
-                      final predDetail = PredictionDetail.fromClassIndex(
-                        classIndex: disease.classIndex,
-                        confidence: 100.0,
-                        langCode: currentLocale.languageCode,
-                      );
-
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => TreatmentScreen(
-                            diseaseName: disease.displayName,
-                            prediction: predDetail,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: isHealthy
-                                  ? (isDark ? AppColors.heroGradientStart : AppColors.successLight)
-                                  : (isDark ? AppColors.gold.withValues(alpha: 0.15) : AppColors.primaryLight),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              isHealthy ? Icons.eco_rounded : Icons.coronavirus_rounded,
-                              color: isHealthy ? AppColors.success : (isDark ? AppColors.gold : AppColors.primary),
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        disease.displayName,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? AppColors.gold : AppColors.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                    SeverityBadge(severity: disease.severity),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  disease.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                                    height: 1.35,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.menu_book_rounded,
-                                      size: 14,
-                                      color: isDark ? AppColors.primary : AppColors.primaryDark,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      loc.translate('btn_view_treatment'),
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: isDark ? AppColors.primary : AppColors.primaryDark,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      size: 12,
-                                      color: isDark ? AppColors.textSecondary : AppColors.textMuted,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  onSelected: (_) =>
+                      setState(() => _selectedCategory = category),
                 );
               },
             ),
+          ),
+          const SizedBox(height: 12),
+
+          // Photo grid
+          Expanded(
+            child: filteredDiseases.isEmpty
+                ? EmptyStateWidget(
+                    icon: Icons.search_off_rounded,
+                    title: loc.translate('library_no_results'),
+                    subtitle: loc.translate('library_no_results_sub'),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.72,
+                    ),
+                    itemCount: filteredDiseases.length,
+                    itemBuilder: (context, index) {
+                      final disease = filteredDiseases[index];
+                      return DiseaseGridCard(
+                        disease: disease,
+                        category: _categoryOf(disease),
+                        isDark: isDark,
+                        onTap: () => _openTreatment(context, disease),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

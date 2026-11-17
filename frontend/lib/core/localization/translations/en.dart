@@ -7,6 +7,16 @@ const Map<String, String> enTranslations = {
   'nav_home': 'Home',
   'nav_scan': 'Scan',
   'nav_library': 'Disease Guide',
+
+  // Disease Guide filters
+  'cat_all': 'All',
+  'cat_healthy': 'Healthy',
+  'cat_fungal': 'Fungal',
+  'cat_bacterial': 'Bacterial',
+  'cat_viral': 'Viral',
+  'cat_pest': 'Pest',
+  'library_no_results': 'No diseases found',
+  'library_no_results_sub': 'Try a different search or filter',
   'nav_history': 'History',
   'nav_settings': 'Settings',
 

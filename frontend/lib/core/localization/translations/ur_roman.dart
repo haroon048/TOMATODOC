@@ -7,6 +7,16 @@ const Map<String, String> urRomanTranslations = {
   'nav_home': 'Home',
   'nav_scan': 'Scan',
   'nav_library': 'Bimari Guide',
+
+  // Disease Guide filters
+  'cat_all': 'Sab',
+  'cat_healthy': 'Sehatmand',
+  'cat_fungal': 'Fungal',
+  'cat_bacterial': 'Bacterial',
+  'cat_viral': 'Viral',
+  'cat_pest': 'Keera',
+  'library_no_results': 'Koi bimari nahi mili',
+  'library_no_results_sub': 'Doosri search ya filter try karein',
   'nav_history': 'Tareekh (History)',
   'nav_settings': 'Settings',
 
