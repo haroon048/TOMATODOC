@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
+import 'image_source_tile.dart';
 
+/// Scan screen image area. Empty state: a tinted dropzone-style card
+/// with a gradient camera icon and two big source tiles (Camera /
+/// Gallery). Selected state: the photo preview with a remove button.
 class ImagePickerCard extends StatelessWidget {
   final File? selectedImage;
   final Uint8List? imageBytes;
@@ -23,6 +27,7 @@ class ImagePickerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final hasImage = imageBytes != null || selectedImage != null;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (hasImage) {
       return Stack(
@@ -71,60 +76,74 @@ class ImagePickerCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder, width: 1.5),
+        color: isDark
+            ? AppColors.darkCard
+            : AppColors.primary.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.25),
+          width: 1.5,
+        ),
       ),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryDark],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.35),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
             child: const Icon(
               Icons.add_a_photo_rounded,
-              size: 48,
-              color: AppColors.primary,
+              size: 32,
+              color: Colors.white,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             loc.translate('scan_instructions'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => onPickImage(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt_rounded, size: 20),
-                  label: Text(
-                    loc.translate('btn_take_photo'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                child: ImageSourceTile(
+                  icon: Icons.camera_alt_rounded,
+                  title: loc.translate('camera_label'),
+                  subtitle: loc.translate('take_photo_sub'),
+                  filled: true,
+                  onTap: () => onPickImage(ImageSource.camera),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => onPickImage(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_rounded, size: 20),
-                  label: Text(
-                    loc.translate('btn_upload_gallery'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                child: ImageSourceTile(
+                  icon: Icons.photo_library_rounded,
+                  title: loc.translate('gallery_label'),
+                  subtitle: loc.translate('gallery_sub'),
+                  onTap: () => onPickImage(ImageSource.gallery),
                 ),
               ),
             ],

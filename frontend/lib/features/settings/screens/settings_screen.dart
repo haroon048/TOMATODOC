@@ -11,10 +11,8 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/screens/login_screen.dart';
-import '../../history/providers/history_provider.dart';
 import '../widgets/backend_status_row.dart';
 import '../widgets/backend_url_dialog.dart';
-import '../widgets/change_password_dialog.dart';
 import '../widgets/edit_profile_dialog.dart';
 import '../widgets/language_selector_dialog.dart';
 import '../widgets/settings_tile.dart';
@@ -56,31 +54,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  void _showClearHistoryDialog(BuildContext context, WidgetRef ref) {
-    final loc = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(loc.translate('confirm_clear_title')),
-        content: Text(loc.translate('confirm_clear_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(loc.translate('btn_cancel')),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () async {
-              await ref.read(historyProvider.notifier).clearAll();
-              if (ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: Text(loc.translate('btn_clear')),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showAboutDialog(BuildContext context) {
     showAboutDialog(
       context: context,
@@ -95,6 +68,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
+    );
+  }
+
+  void _showLogoutConfirmDialog(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(loc.translate('logout_confirm_title')),
+        content: Text(loc.translate('logout_confirm_body')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(loc.translate('btn_cancel')),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              _logout(context);
+            },
+            child: Text(loc.translate('logout_label')),
+          ),
+        ],
+      ),
     );
   }
 
@@ -321,58 +319,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subtitle: user.fullName,
                     onTap: () => EditProfileDialog.show(context),
                   ),
-                  SettingsTile(
-                    grouped: true,
-                    icon: Icons.lock_outline_rounded,
-                    title: loc.translate('change_password'),
-                    subtitle: loc.translate('change_password_sub'),
-                    onTap: () => ChangePasswordDialog.show(context),
-                  ),
                 ]),
                 const SizedBox(height: 20),
               ],
 
-              // Danger Zone — destructive actions, red tinted
-              _buildSectionTitle(
-                loc.translate('danger_zone'),
-                color: AppColors.error,
-              ),
-              AppCard(
-                padding: EdgeInsets.zero,
-                backgroundColor:
-                    isDark ? AppColors.error.withValues(alpha: 0.12) : AppColors.errorLight,
-                border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.35),
+              // Danger Zone — Logout, red tinted
+              if (user != null || isGuest) ...[
+                _buildSectionTitle(
+                  loc.translate('danger_zone'),
+                  color: AppColors.error,
                 ),
-                child: Column(
-                  children: [
-                    SettingsTile(
-                      grouped: true,
-                      icon: Icons.delete_outline_rounded,
-                      title: loc.translate('clear_history_label'),
-                      iconColor: AppColors.error,
-                      textColor: AppColors.error,
-                      onTap: () => _showClearHistoryDialog(context, ref),
-                    ),
-                    Divider(
-                      height: 1,
-                      indent: 68,
-                      endIndent: 16,
-                      color: AppColors.error.withValues(alpha: 0.25),
-                    ),
-                    if (user != null || isGuest)
-                      SettingsTile(
-                        grouped: true,
-                        icon: Icons.logout_rounded,
-                        title: loc.translate('logout_label'),
-                        iconColor: AppColors.error,
-                        textColor: AppColors.error,
-                        onTap: () => _logout(context),
-                      ),
-                  ],
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  backgroundColor: isDark
+                      ? AppColors.error.withValues(alpha: 0.12)
+                      : AppColors.errorLight,
+                  border: Border.all(
+                    color: AppColors.error.withValues(alpha: 0.35),
+                  ),
+                  child: SettingsTile(
+                    grouped: true,
+                    icon: Icons.logout_rounded,
+                    title: loc.translate('logout_label'),
+                    iconColor: AppColors.error,
+                    textColor: AppColors.error,
+                    onTap: () => _showLogoutConfirmDialog(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
             ],
           ),
         ),

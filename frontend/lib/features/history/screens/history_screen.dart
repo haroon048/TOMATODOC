@@ -32,14 +32,27 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final historyAsync = ref.watch(historyProvider);
+    final hasRecords = historyAsync.maybeWhen(
+      data: (records) => records.isNotEmpty,
+      orElse: () => false,
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(loc.translate('history_title')),
-        actions: const [
-          ThemeToggleButton(isCompact: true),
-          LanguageSelectorButton(isCompact: true),
-          SizedBox(width: 8),
+        actions: [
+          if (hasRecords)
+            IconButton(
+              onPressed: () => _showClearHistoryDialog(context),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.error,
+              ),
+              tooltip: loc.translate('clear_history_label'),
+            ),
+          const ThemeToggleButton(isCompact: true),
+          const LanguageSelectorButton(isCompact: true),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -166,6 +179,31 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         );
       },
       onDelete: () => _confirmDelete(context, record),
+    );
+  }
+
+  void _showClearHistoryDialog(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(loc.translate('confirm_clear_title')),
+        content: Text(loc.translate('confirm_clear_body')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(loc.translate('btn_cancel')),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () async {
+              await ref.read(historyProvider.notifier).clearAll();
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
+            child: Text(loc.translate('btn_clear')),
+          ),
+        ],
+      ),
     );
   }
 

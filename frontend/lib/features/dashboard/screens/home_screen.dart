@@ -4,9 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/widgets/language_selector_button.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/theme_toggle_button.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/widgets/login_required_dialog.dart';
 import '../../diagnosis/screens/diagnosis_detail_screen.dart';
@@ -14,10 +12,10 @@ import '../../history/providers/history_provider.dart';
 import '../../library/screens/disease_library_screen.dart';
 import '../../scan/providers/scan_provider.dart';
 import '../widgets/hero_scan_card.dart';
+import '../widgets/home_header.dart';
 import '../widgets/quick_action_buttons.dart';
 import '../widgets/recent_diagnosis_card.dart';
 import '../widgets/sample_leaves_section.dart';
-import '../widgets/welcome_banner.dart';
 
 class HomeScreen extends ConsumerWidget {
   final VoidCallback onNavigateToScan;
@@ -92,43 +90,11 @@ class HomeScreen extends ConsumerWidget {
     final historyAsync = ref.watch(historyProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final userName = context.watch<AuthProvider>().user?.fullName ?? 'Farmer';
+    final auth = context.watch<AuthProvider>();
+    final userName = auth.user?.fullName ??
+        (auth.isGuest ? 'Guest' : 'Farmer');
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'assets/images/logo.webp',
-                width: 28,
-                height: 28,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                loc.translate('app_title').toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: isDark ? AppColors.gold : AppColors.primary,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: const [
-          ThemeToggleButton(isCompact: true),
-          LanguageSelectorButton(isCompact: true),
-          SizedBox(width: 8),
-        ],
-      ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -140,10 +106,10 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Welcome Banner
-                WelcomeBanner(
+                // Header: avatar + greeting + theme/language
+                HomeHeader(
                   userName: userName,
-                  welcomeText: loc.translate('home_welcome'),
+                  subtitle: loc.translate('home_welcome'),
                 ),
                 const SizedBox(height: 20),
 

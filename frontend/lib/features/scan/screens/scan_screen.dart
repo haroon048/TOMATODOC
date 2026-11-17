@@ -9,6 +9,7 @@ import '../../../core/widgets/theme_toggle_button.dart';
 import '../../diagnosis/screens/diagnosis_result_screen.dart';
 import '../providers/scan_provider.dart';
 import '../widgets/image_picker_card.dart';
+import '../widgets/image_source_tile.dart';
 import '../widgets/invalid_tomato_dialog.dart';
 import '../widgets/scan_guidance_card.dart';
 import 'analysis_state_screen.dart';
@@ -146,22 +147,23 @@ class ScanScreen extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: AppButton(
-                        text: loc.translate('btn_take_photo'),
-                        isOutlined: true,
+                      child: ImageSourceTile(
                         icon: Icons.camera_alt_rounded,
-                        onPressed: () {
+                        title: loc.translate('camera_label'),
+                        subtitle: loc.translate('take_photo_sub'),
+                        filled: true,
+                        onTap: () {
                           ref.read(scanProvider.notifier).pickImage(ImageSource.camera, context: context);
                         },
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: AppButton(
-                        text: loc.translate('btn_upload_gallery'),
-                        isOutlined: true,
+                      child: ImageSourceTile(
                         icon: Icons.photo_library_rounded,
-                        onPressed: () {
+                        title: loc.translate('gallery_label'),
+                        subtitle: loc.translate('gallery_sub'),
+                        onTap: () {
                           ref.read(scanProvider.notifier).pickImage(ImageSource.gallery, context: context);
                         },
                       ),

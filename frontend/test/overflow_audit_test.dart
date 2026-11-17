@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/core/widgets/app_button.dart';
 import 'package:frontend/core/widgets/section_header.dart';
+import 'package:frontend/features/dashboard/widgets/home_header.dart';
 import 'package:frontend/features/dashboard/widgets/quick_action_buttons.dart';
 import 'package:frontend/features/dashboard/widgets/recent_diagnosis_card.dart';
-import 'package:frontend/features/dashboard/widgets/welcome_banner.dart';
 import 'package:frontend/features/scan/widgets/image_picker_card.dart';
 import 'package:frontend/features/scan/widgets/invalid_tomato_dialog.dart';
 import 'package:frontend/features/treatment/widgets/chemical_treatment_card.dart';
@@ -126,13 +127,15 @@ void main() {
       expect(find.text('Tomato Yellow Leaf Curl Virus'), findsOneWidget);
     });
 
-    testWidgets('WelcomeBanner with long name does not overflow',
+    testWidgets('HomeHeader with long name does not overflow',
         (tester) async {
       await _pump(
         tester,
-        const WelcomeBanner(
-          userName: 'Muhammad Haroon Shahid',
-          welcomeText: 'Welcome back',
+        const ProviderScope(
+          child: HomeHeader(
+            userName: 'Muhammad Haroon Shahid',
+            subtitle: 'Welcome back',
+          ),
         ),
       );
       expect(find.textContaining('Haroon'), findsOneWidget);
