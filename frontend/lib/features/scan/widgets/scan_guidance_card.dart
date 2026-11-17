@@ -23,12 +23,16 @@ class ScanGuidanceCard extends StatelessWidget {
             children: [
               const Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text(
-                loc.translate('quality_tip_title'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.primaryDark,
+              Expanded(
+                child: Text(
+                  loc.translate('quality_tip_title'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.primaryDark,
+                  ),
                 ),
               ),
             ],

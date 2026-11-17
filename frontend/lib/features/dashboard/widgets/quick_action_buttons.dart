@@ -51,12 +51,17 @@ class QuickActionButtons extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      loc.translate('quick_action_camera'),
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? AppColors.gold : AppColors.textPrimary,
+                    Flexible(
+                      child: Text(
+                        loc.translate('quick_action_camera'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? AppColors.gold : AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -100,12 +105,17 @@ class QuickActionButtons extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      loc.translate('quick_action_gallery'),
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    Flexible(
+                      child: Text(
+                        loc.translate('quick_action_gallery'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],

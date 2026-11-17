@@ -35,12 +35,16 @@ class OrganicTreatmentCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                loc.translate('organic_treatment'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.gold : AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  loc.translate('organic_treatment'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.gold : AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

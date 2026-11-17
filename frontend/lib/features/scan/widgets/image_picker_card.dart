@@ -108,7 +108,11 @@ class ImagePickerCard extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => onPickImage(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt_rounded, size: 20),
-                  label: Text(loc.translate('btn_take_photo')),
+                  label: Text(
+                    loc.translate('btn_take_photo'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -116,7 +120,11 @@ class ImagePickerCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => onPickImage(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library_rounded, size: 20),
-                  label: Text(loc.translate('btn_upload_gallery')),
+                  label: Text(
+                    loc.translate('btn_upload_gallery'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],

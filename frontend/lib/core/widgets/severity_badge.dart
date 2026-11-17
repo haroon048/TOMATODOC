@@ -43,13 +43,17 @@ class SeverityBadge extends StatelessWidget {
         children: [
           Icon(Icons.warning_amber_rounded, size: 14, color: fg),
           const SizedBox(width: 4),
-          Text(
-            'SEVERITY: $label',
-            style: TextStyle(
-              color: fg,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+          Flexible(
+            child: Text(
+              'SEVERITY: $label',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
         ],

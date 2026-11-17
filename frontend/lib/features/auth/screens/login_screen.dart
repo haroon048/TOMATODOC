@@ -224,9 +224,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      loc.translate('no_account_prompt'),
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    Flexible(
+                      child: Text(
+                        loc.translate('no_account_prompt'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                     TextButton(
                       onPressed: () {

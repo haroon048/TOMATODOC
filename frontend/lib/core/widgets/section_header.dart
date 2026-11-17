@@ -20,13 +20,17 @@ class SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: isDark ? AppColors.gold : AppColors.textPrimary,
-            letterSpacing: 0.3,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: isDark ? AppColors.gold : AppColors.textPrimary,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
         if (actionText != null && onActionTap != null)

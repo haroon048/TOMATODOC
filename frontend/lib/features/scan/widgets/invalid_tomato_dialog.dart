@@ -136,12 +136,16 @@ class InvalidTomatoDialog extends StatelessWidget {
                       color: isDark ? AppColors.gold : AppColors.primary,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Detected: $detectedSubject',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.cardBorder : AppColors.textPrimary,
+                    Flexible(
+                      child: Text(
+                        'Detected: $detectedSubject',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? AppColors.cardBorder : AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -186,6 +190,8 @@ class InvalidTomatoDialog extends StatelessWidget {
                       ),
                       label: Text(
                         'Try Again',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -211,6 +217,8 @@ class InvalidTomatoDialog extends StatelessWidget {
                     icon: const Icon(Icons.add_photo_alternate_rounded, size: 18),
                     label: Text(
                       onRetry != null ? 'New Image' : 'Try Another Image',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

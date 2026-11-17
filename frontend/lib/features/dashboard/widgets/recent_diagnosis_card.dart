@@ -66,20 +66,28 @@ class RecentDiagnosisCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text(
-                        '${record.confidence.toStringAsFixed(1)}% Confident',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? AppColors.primary : AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          '${record.confidence.toStringAsFixed(1)}% Confident',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? AppColors.primary : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        '•  $dateStr',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+                      Flexible(
+                        child: Text(
+                          '•  $dateStr',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+                          ),
                         ),
                       ),
                     ],

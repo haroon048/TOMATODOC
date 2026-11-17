@@ -187,9 +187,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      loc.translate('have_account_prompt'),
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    Flexible(
+                      child: Text(
+                        loc.translate('have_account_prompt'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                     TextButton(
                       onPressed: () {

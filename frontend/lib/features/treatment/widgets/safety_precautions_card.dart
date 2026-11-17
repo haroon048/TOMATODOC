@@ -35,12 +35,16 @@ class SafetyPrecautionsCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                loc.translate('safety_precautions'),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.gold : AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  loc.translate('safety_precautions'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.gold : AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],

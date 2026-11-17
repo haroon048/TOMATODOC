@@ -109,12 +109,16 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              loc.translate('app_title').toUpperCase(),
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                color: isDark ? AppColors.gold : AppColors.primary,
-                letterSpacing: 1.2,
+            Flexible(
+              child: Text(
+                loc.translate('app_title').toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: isDark ? AppColors.gold : AppColors.primary,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
           ],

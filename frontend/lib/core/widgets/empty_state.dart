@@ -58,7 +58,11 @@ class EmptyStateWidget extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(200, 48),
               ),
-              child: Text(buttonText!),
+              child: Text(
+                buttonText!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ],

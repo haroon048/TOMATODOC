@@ -39,12 +39,16 @@ class ConfidenceBadge extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome, size: 16, color: fg),
           const SizedBox(width: 6),
-          Text(
-            '${confidence.toStringAsFixed(1)}% Confidence',
-            style: TextStyle(
-              color: fg,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              '${confidence.toStringAsFixed(1)}% Confidence',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

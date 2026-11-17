@@ -20,13 +20,17 @@ class WelcomeBanner extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              'Hello, ${userName.isNotEmpty ? userName : "Farmer"}',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: isDark ? AppColors.gold : AppColors.primaryDark,
-                letterSpacing: 0.3,
+            Expanded(
+              child: Text(
+                'Hello, ${userName.isNotEmpty ? userName : "Farmer"}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: isDark ? AppColors.gold : AppColors.primaryDark,
+                  letterSpacing: 0.3,
+                ),
               ),
             ),
             const SizedBox(width: 8),

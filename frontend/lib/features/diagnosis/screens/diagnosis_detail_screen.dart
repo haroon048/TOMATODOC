@@ -22,7 +22,11 @@ class DiagnosisDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(record.diseaseName),
+        title: Text(
+          record.diseaseName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

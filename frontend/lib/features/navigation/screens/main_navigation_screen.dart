@@ -56,6 +56,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
             const SizedBox(height: 3),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight:
