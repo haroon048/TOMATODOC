@@ -1,0 +1,6 @@
+Tomato Disease Model - Final Test Results
+============================================================
+
+accuracy: 0.938654
+loss: 0.202810
+top_3_accuracy: 0.990152

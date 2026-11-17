@@ -1,0 +1,283 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../core/data/disease_repository.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/language_selector_button.dart';
+import '../../../core/widgets/theme_toggle_button.dart';
+import '../../../models/diagnosis_record.dart';
+import '../../../models/prediction_result.dart';
+import '../../../services/storage_service.dart';
+import '../../../services/voice_assistant_service.dart';
+import '../../history/providers/history_provider.dart';
+import '../../treatment/screens/treatment_screen.dart';
+import '../widgets/result_header_card.dart';
+import '../widgets/symptoms_causes_card.dart';
+import '../widgets/top_predictions_card.dart';
+
+class DiagnosisResultScreen extends ConsumerStatefulWidget {
+  final PredictionResult result;
+  final File? imageFile;
+  final Uint8List? imageBytes;
+
+  const DiagnosisResultScreen({
+    super.key,
+    required this.result,
+    this.imageFile,
+    this.imageBytes,
+  });
+
+  @override
+  ConsumerState<DiagnosisResultScreen> createState() => _DiagnosisResultScreenState();
+}
+
+class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
+  bool _isSaved = false;
+  bool _isSpeaking = false;
+  bool _autoSaveDone = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Auto-save the result to History once, so leaving the screen
+    // without tapping Save does not lose the diagnosis.
+    if (_autoSaveDone) return;
+    _autoSaveDone = true;
+    final langCode = ref.read(languageProvider).languageCode;
+    final prediction = PredictionDetail.fromClassIndex(
+      classIndex: widget.result.prediction?.classIndex ?? 2,
+      confidence: widget.result.prediction?.confidence ?? 0.0,
+      langCode: langCode,
+    );
+    _handleSaveResult(prediction, silent: true);
+  }
+
+  @override
+  void dispose() {
+    VoiceAssistantService.stopSpeech();
+    super.dispose();
+  }
+
+  void _toggleSpeech(String text, String langCode) {
+    if (_isSpeaking) {
+      VoiceAssistantService.stopSpeech();
+      setState(() => _isSpeaking = false);
+    } else {
+      VoiceAssistantService.speakText(text, langCode);
+      setState(() => _isSpeaking = true);
+    }
+  }
+
+  Future<void> _handleSaveResult(
+    PredictionDetail currentPrediction, {
+    bool silent = false,
+  }) async {
+    if (_isSaved) return;
+
+    final loc = AppLocalizations.of(context);
+    final recordId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    // Persist the photo inside the app's own storage so History keeps
+    // showing it after the camera/gallery temp file is gone.
+    final savedPath = await StorageService().persistHistoryPhoto(
+      imageFile: widget.imageFile,
+      imageBytes: widget.imageBytes,
+      id: recordId,
+    );
+
+    final record = DiagnosisRecord(
+      id: recordId,
+      imagePath: savedPath,
+      diseaseName: currentPrediction.name,
+      confidence: currentPrediction.confidence,
+      severity: currentPrediction.severity,
+      timestamp: DateTime.now(),
+      predictionDetail: currentPrediction,
+      topPredictions: widget.result.topPredictions,
+    );
+
+    await ref.read(historyProvider.notifier).addRecord(record);
+
+    if (!mounted) return;
+    setState(() => _isSaved = true);
+
+    if (silent) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(loc.translate('success_save')),
+        backgroundColor: AppColors.success,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final currentLocale = ref.watch(languageProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Dynamically localized prediction detail
+    final rawPred = widget.result.prediction;
+    final prediction = PredictionDetail.fromClassIndex(
+      classIndex: rawPred?.classIndex ?? 2,
+      confidence: rawPred?.confidence ?? 0.0,
+      langCode: currentLocale.languageCode,
+    );
+
+    // Dynamically localized top predictions
+    final localizedTopPredictions = widget.result.topPredictions.map((topItem) {
+      final topDisease = DiseaseRepository.getDisease(topItem.classIndex, currentLocale.languageCode);
+      return TopPredictionItem(
+        name: topDisease.displayName,
+        classIndex: topItem.classIndex,
+        confidence: topItem.confidence,
+      );
+    }).toList();
+
+    final speechSummary =
+        '${prediction.name}. ${prediction.description}. ${loc.translate('severity_label')}: ${prediction.severity}.';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          loc.translate('result_title'),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: isDark ? AppColors.gold : AppColors.textPrimary,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: const [
+          ThemeToggleButton(isCompact: true),
+          LanguageSelectorButton(isCompact: true),
+          SizedBox(width: 4),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Result Header (Image, Disease, Confidence %, Severity)
+              ResultHeaderCard(
+                prediction: prediction,
+                imageFile: widget.imageFile,
+                imageBytes: widget.imageBytes,
+              ),
+              const SizedBox(height: 14),
+
+              // Voice Readout Button for Farmers
+              Material(
+                color: isDark ? AppColors.darkCard : (_isSpeaking ? AppColors.accentLight : AppColors.primaryLight),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: isDark
+                        ? AppColors.gold.withValues(alpha: 0.5)
+                        : (_isSpeaking ? AppColors.accent : AppColors.primary),
+                    width: 1.5,
+                  ),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _toggleSpeech(speechSummary, currentLocale.languageCode),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _isSpeaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded,
+                          color: isDark ? AppColors.gold : (_isSpeaking ? AppColors.accent : AppColors.primary),
+                          size: 26,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _isSpeaking
+                                ? 'Speaking... (Tap to stop)'
+                                : loc.translate('btn_listen_audio'),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? AppColors.darkTextPrimary : (_isSpeaking ? AppColors.accent : AppColors.primaryDark),
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.play_arrow_rounded,
+                          color: isDark ? AppColors.gold : AppColors.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Overview, Symptoms, Causes
+              SymptomsCausesCard(
+                description: prediction.description,
+                symptoms: prediction.symptoms,
+                prevention: prediction.prevention,
+              ),
+              const SizedBox(height: 16),
+
+              // Top Predictions breakdown
+              TopPredictionsCard(
+                topPredictions: localizedTopPredictions,
+              ),
+              const SizedBox(height: 24),
+
+              // Action Buttons
+              AppButton(
+                text: loc.translate('btn_view_treatment').toUpperCase(),
+                icon: Icons.medication_rounded,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => TreatmentScreen(
+                        diseaseName: prediction.name,
+                        prediction: prediction,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      text: _isSaved ? 'SAVED ✓' : loc.translate('btn_save_result'),
+                      isOutlined: true,
+                      icon: _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      onPressed: () => _handleSaveResult(prediction),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AppButton(
+                      text: loc.translate('btn_scan_another'),
+                      isOutlined: true,
+                      icon: Icons.center_focus_strong_rounded,
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

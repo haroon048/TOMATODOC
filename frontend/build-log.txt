@@ -1,0 +1,121 @@
+﻿Launching lib\main.dart on 22120RN86G in debug mode...
+Running Gradle task 'assembleDebug'...                          
+flutter : WARNING: Your app uses the following plugins that apply Kotlin Gradle 
+Plugin (KGP): firebase_auth, firebase_core
+At line:1 char:1
++ flutter run -d 22120RN86G 2>&1 | Out-File -Encoding utf8 build-log.tx ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Your a..., firebase_core:Strin 
+   g) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Future versions of Flutter will fail to build if your app uses plugins that apply 
+KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports 
+Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a 
+guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-
+to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-
+to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this 
+guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/f
+or-plugin-authors
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+Invalid depfile: D:\TOMATODOC-v2\build-v2\frontend\.dart_tool\flutter_build\8df3dddcd
+0d7a9385fe943d8ad5cbe3a\kernel_snapshot_program.d
+lib/services/voice_assistant_service.dart:2:8: Error: Dart library 'dart:js_interop' 
+is not available on this platform.
+import 'dart:js_interop';
+       ^
+Context: The unavailable library 'dart:js_interop' is imported through these 
+packages:
+
+    package:frontend => dart:js_interop
+
+Detailed import paths for (some of) the these imports:
+
+    package:frontend/main.dart => package:frontend/app/app.dart => 
+package:frontend/features/splash/screens/splash_screen.dart => 
+package:frontend/features/navigation/screens/main_navigation_screen.dart => 
+package:frontend/features/scan/screens/scan_screen.dart => 
+package:frontend/features/diagnosis/screens/diagnosis_result_screen.dart => 
+package:frontend/services/voice_assistant_service.dart => dart:js_interop
+    package:frontend/main.dart => package:frontend/app/app.dart => 
+package:frontend/features/splash/screens/splash_screen.dart => 
+package:frontend/features/onboarding/screens/onboarding_screen.dart => 
+package:frontend/features/navigation/screens/main_navigation_screen.dart => 
+package:frontend/features/scan/screens/scan_screen.dart => 
+package:frontend/features/diagnosis/screens/diagnosis_result_screen.dart => 
+package:frontend/services/voice_assistant_service.dart => dart:js_interop
+
+lib/services/voice_assistant_service.dart:5:10: Error: Type 'JSObject' not found.
+external JSObject? get _speechSynthesis;
+         ^^^^^^^^
+lib/services/voice_assistant_service.dart:8:45: Error: Type 'JSObject' not found.
+extension type JSSpeechSynthesisUtterance._(JSObject _) implements JSObject {
+                                            ^^^^^^^^
+lib/services/voice_assistant_service.dart:8:68: Error: Type 'JSObject' not found.
+extension type JSSpeechSynthesisUtterance._(JSObject _) implements JSObject {
+                                                                   ^^^^^^^^
+lib/services/voice_assistant_service.dart:15:31: Error: Type 'JSObject' not found.
+extension _SynthMethodsExt on JSObject {
+                              ^^^^^^^^
+lib/services/voice_assistant_service.dart:8:68: Error: The type 'JSObject' can't be 
+implemented by an extension type.
+extension type JSSpeechSynthesisUtterance._(JSObject _) implements JSObject {
+                                                                   ^
+lib/services/voice_assistant_service.dart:4:2: Error: Couldn't find constructor 'JS'.
+@JS('speechSynthesis')
+ ^^
+lib/services/voice_assistant_service.dart:7:2: Error: Couldn't find constructor 'JS'.
+@JS('SpeechSynthesisUtterance')
+ ^^
+lib/services/voice_assistant_service.dart:8:45: Error: 'JSObject' isn't a type.
+extension type JSSpeechSynthesisUtterance._(JSObject _) implements JSObject {
+                                            ^^^^^^^^
+Unhandled exception:
+FileSystemException(uri=org-dartlang-untranslatable-uri:dart%3Ajs_interop; 
+message=StandardFileSystem only supports file:* and data:* URIs)
+#0      StandardFileSystem.entityForUri 
+(package:front_end/src/api_prototype/standard_file_system.dart:42)
+#1      asFileUri (package:vm/kernel_front_end.dart:1059)
+#2      writeDepfile (package:vm/kernel_front_end.dart:1220)
+<asynchronous suspension>
+#3      FrontendCompiler.compile (package:frontend_server/frontend_server.dart:932)
+<asynchronous suspension>
+#4      starter (package:frontend_server/starter.dart:108)
+<asynchronous suspension>
+#5      main 
+(file:///C:/b/s/w/ir/x/w/sdk/pkg/frontend_server/bin/frontend_server_starter.dart:13)
+<asynchronous suspension>
+
+Target kernel_snapshot_program failed: Exception
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileFlutterBuildDebug'.
+> Process 'command 'C:\flutter\bin\flutter.bat'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 15s
+Running Gradle task 'assembleDebug'...                             16.2s
+Error: Gradle task assembleDebug failed with exit code 1

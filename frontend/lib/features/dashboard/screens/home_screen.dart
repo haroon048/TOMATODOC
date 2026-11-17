@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/language_selector_button.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/theme_toggle_button.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../auth/widgets/login_required_dialog.dart';
+import '../../diagnosis/screens/diagnosis_detail_screen.dart';
+import '../../history/providers/history_provider.dart';
+import '../../library/screens/disease_library_screen.dart';
+import '../../scan/providers/scan_provider.dart';
+import '../widgets/hero_scan_card.dart';
+import '../widgets/quick_action_buttons.dart';
+import '../widgets/recent_diagnosis_card.dart';
+import '../widgets/sample_leaves_section.dart';
+import '../widgets/welcome_banner.dart';
+
+class HomeScreen extends ConsumerWidget {
+  final VoidCallback onNavigateToScan;
+  final VoidCallback onNavigateToHistory;
+
+  const HomeScreen({
+    super.key,
+    required this.onNavigateToScan,
+    required this.onNavigateToHistory,
+  });
+
+  Future<void> _handleScanTap(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      final loggedIn = await LoginRequiredDialog.show(context);
+      if (!loggedIn || !context.mounted) return;
+    }
+    onNavigateToScan();
+  }
+
+  Future<void> _handleQuickAction(
+      BuildContext context, WidgetRef ref, ImageSource source) async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      final loggedIn = await LoginRequiredDialog.show(context);
+      if (!loggedIn || !context.mounted) return;
+    }
+    ref.read(scanProvider.notifier).pickImage(source, context: context);
+    onNavigateToScan();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loc = AppLocalizations.of(context);
+    final historyAsync = ref.watch(historyProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final userName = context.watch<AuthProvider>().user?.fullName ?? 'Farmer';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                'assets/images/logo.webp',
+                width: 28,
+                height: 28,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              loc.translate('app_title').toUpperCase(),
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                color: isDark ? AppColors.gold : AppColors.primary,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          ThemeToggleButton(isCompact: true),
+          LanguageSelectorButton(isCompact: true),
+          SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(historyProvider.notifier).loadHistory();
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Welcome Banner
+                WelcomeBanner(
+                  userName: userName,
+                  welcomeText: loc.translate('home_welcome'),
+                ),
+                const SizedBox(height: 20),
+
+                // Hero Scan Card CTA
+                HeroScanCard(
+                  title: loc.translate('home_hero_title'),
+                  subtitle: loc.translate('home_hero_subtitle'),
+                  buttonText: loc.translate('btn_start_diagnosis'),
+                  onTap: () => _handleScanTap(context),
+                ),
+                const SizedBox(height: 20),
+
+                // Disease Encyclopedia Banner Card
+                Material(
+                  color: isDark ? AppColors.darkCard : AppColors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: isDark ? AppColors.gold.withValues(alpha: 0.4) : AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const DiseaseLibraryScreen(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark ? AppColors.gold.withValues(alpha: 0.15) : AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              color: isDark ? AppColors.gold : AppColors.primary,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  loc.translate('nav_library'),
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? AppColors.gold : AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  loc.translate('treatment_title'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: isDark ? AppColors.gold : AppColors.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Quick Actions (Camera / Gallery)
+                QuickActionButtons(
+                  onSourceSelected: (source) => _handleQuickAction(context, ref, source),
+                ),
+                const SizedBox(height: 28),
+
+                // Guest Sample Leaves
+                SampleLeavesSection(
+                  onNavigateToScan: () => _handleScanTap(context),
+                ),
+                const SizedBox(height: 28),
+
+                // Recent Diagnosis Section Header
+                SectionHeader(
+                  title: loc.translate('recent_diagnosis_title'),
+                  actionText: loc.translate('btn_view_all'),
+                  onActionTap: onNavigateToHistory,
+                ),
+                const SizedBox(height: 12),
+
+                // Recent Diagnosis Items List
+                historyAsync.when(
+                  loading: () => const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
+                  error: (_, __) => Text(
+                    loc.translate('error_general'),
+                    style: const TextStyle(color: AppColors.error),
+                  ),
+                  data: (records) {
+                    if (records.isEmpty) {
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkCard : AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.assignment_outlined,
+                              size: 40,
+                              color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              loc.translate('no_recent_diagnoses'),
+                              style: TextStyle(
+                                color: isDark ? AppColors.textMuted : AppColors.textSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // Show top 3 recent items
+                    final recentList = records.take(3).toList();
+                    return Column(
+                      children: recentList.map((record) {
+                        return RecentDiagnosisCard(
+                          record: record,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => DiagnosisDetailScreen(record: record),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
