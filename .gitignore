@@ -1,0 +1,29 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets - never commit these
+Backend/.env
+.env
+
+# Android
+local.properties
+*.keystore
+*.jks
+
+# IDE
+.idea/
+.vscode/
+
+# Backend runtime files
+Backend/uploads/
