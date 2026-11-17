@@ -94,6 +94,7 @@ const Map<String, String> urRomanTranslations = {
 
   // Treatment Screen
   'treatment_title': 'Ilaaj Aur Hifazati Tadabeer',
+  'about_disease': 'Is Bimari ke Baare Mein',
   'chemical_treatment': 'Chemical / Dawaai Ilaaj',
   'organic_treatment': 'Desi / Qudrati Ilaaj',
   'dosage_instructions': 'Dawa Ki Miqdaar Aur Tareeqa',

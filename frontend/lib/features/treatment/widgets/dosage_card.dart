@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/widgets/app_card.dart';
+import 'treatment_section_card.dart';
 
+/// Dosage & application, amber accent. The dosage text is bolder than
+/// body text — it is the number the farmer acts on.
 class DosageCard extends StatelessWidget {
   final String content;
 
@@ -15,50 +17,19 @@ class DosageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.gold.withValues(alpha: 0.15) : AppColors.warningLight,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.scale_rounded,
-                  color: isDark ? AppColors.gold : AppColors.warning,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  loc.translate('dosage_instructions'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.gold : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            content,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? AppColors.cardBorder : AppColors.textSecondary,
-              height: 1.45,
-            ),
-          ),
-        ],
+    return TreatmentSectionCard(
+      accent: AppColors.warning,
+      tint: AppColors.warningLight,
+      icon: Icons.scale_rounded,
+      title: loc.translate('dosage_instructions'),
+      child: Text(
+        content,
+        style: TextStyle(
+          fontSize: 14.5,
+          fontWeight: FontWeight.w600,
+          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          height: 1.5,
+        ),
       ),
     );
   }

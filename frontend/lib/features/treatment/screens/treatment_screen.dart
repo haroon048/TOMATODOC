@@ -9,9 +9,14 @@ import '../../../core/widgets/theme_toggle_button.dart';
 import '../../../models/prediction_result.dart';
 import '../widgets/chemical_treatment_card.dart';
 import '../widgets/dosage_card.dart';
+import '../widgets/info_list_card.dart';
 import '../widgets/organic_treatment_card.dart';
-import '../widgets/safety_precautions_card.dart';
+import '../widgets/treatment_section_card.dart';
 
+/// Treatment Guide, redesigned (Nov 17, 2026): a photo hero with the
+/// disease name on a gradient, then scannable sections — About, Symptoms,
+/// Chemical, Dosage, Organic, Safety, Prevention — each in its own
+/// accent-coloured card instead of four identical plain cards.
 class TreatmentScreen extends ConsumerWidget {
   final String diseaseName;
   final PredictionDetail prediction;
@@ -21,6 +26,82 @@ class TreatmentScreen extends ConsumerWidget {
     required this.diseaseName,
     required this.prediction,
   });
+
+  static const Map<String, String> _categoryByKey = {
+    'Healthy': 'Healthy',
+    'Bacterial_Spot': 'Bacterial',
+    'Early_Blight': 'Fungal',
+    'Late_Blight': 'Fungal',
+    'Leaf_Mold': 'Fungal',
+    'Powdery_Mildew': 'Fungal',
+    'Septoria_Leaf_Spot': 'Fungal',
+    'Target_Spot': 'Fungal',
+    'Tomato_Mosaic_Virus': 'Viral',
+    'Tomato_Yellow_Leaf_Curl_Virus': 'Viral',
+    'Spider_Mites': 'Pest',
+  };
+
+  String _categoryOf(String key) => _categoryByKey[key] ?? 'Fungal';
+
+  Color _categoryColor(String category) {
+    switch (category) {
+      case 'Healthy':
+        return AppColors.success;
+      case 'Fungal':
+        return AppColors.warning;
+      case 'Bacterial':
+        return AppColors.error;
+      case 'Viral':
+        return AppColors.accent;
+      case 'Pest':
+        return AppColors.gold;
+      default:
+        return AppColors.primary;
+    }
+  }
+
+  Color _severityDotColor(String severity) {
+    switch (severity.toLowerCase()) {
+      case 'high':
+        return AppColors.severityHigh;
+      case 'medium':
+        return AppColors.severityMedium;
+      default:
+        return AppColors.severityLow;
+    }
+  }
+
+  Widget _pill({required Color dotColor, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +130,15 @@ class TreatmentScreen extends ConsumerWidget {
         ? prediction.safetyPrecautions
         : localizedDisease.safetyPrecautions;
 
+    final safeIndex =
+        (prediction.classIndex >= 0 &&
+                prediction.classIndex < DiseaseRepository.classKeys.length)
+            ? prediction.classIndex
+            : 2;
+    final imageKey = DiseaseRepository.classKeys[safeIndex];
+    final category = _categoryOf(imageKey);
+    final isHealthy = safeIndex == 2;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -67,63 +157,124 @@ class TreatmentScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Disease Title Banner
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkCard : AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? AppColors.gold.withValues(alpha: 0.4) : AppColors.primary.withValues(alpha: 0.3),
-                    width: 1.5,
+              // Photo hero: leaf photo, name on a gradient, pills on top
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(
+                  height: 220,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/images/samples/$imageKey.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: isDark
+                              ? AppColors.darkCardBorder
+                              : AppColors.primaryLight,
+                          child: Icon(
+                            isHealthy
+                                ? Icons.eco_rounded
+                                : Icons.coronavirus_rounded,
+                            size: 64,
+                            color:
+                                isDark ? AppColors.gold : AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 96,
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Color.fromRGBO(0, 0, 0, 0.78),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 12,
+                        left: 12,
+                        child: _pill(
+                          dotColor: _severityDotColor(
+                              localizedDisease.severity),
+                          label: isHealthy
+                              ? 'Healthy'
+                              : localizedDisease.severity,
+                        ),
+                      ),
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: _pill(
+                          dotColor: _categoryColor(category),
+                          label: category,
+                        ),
+                      ),
+                      Positioned(
+                        left: 16,
+                        right: 16,
+                        bottom: 14,
+                        child: Text(
+                          diseaseName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: isDark ? AppColors.gold.withValues(alpha: 0.15) : AppColors.primaryLight,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.medical_services_rounded,
-                        color: isDark ? AppColors.gold : AppColors.primary,
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            diseaseName,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.gold : AppColors.primaryDark,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            loc.translate('treatment_title'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark ? AppColors.darkTextSecondary : AppColors.primary.withValues(alpha: 0.8),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(height: 16),
+
+              // About this disease
+              TreatmentSectionCard(
+                accent: AppColors.primary,
+                tint: AppColors.primaryLight,
+                icon: Icons.description_rounded,
+                title: loc.translate('about_disease'),
+                child: Text(
+                  localizedDisease.description,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary,
+                    height: 1.5,
+                  ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
+
+              // Symptoms to look for
+              InfoListCard(
+                accent: AppColors.primary,
+                tint: AppColors.primaryLight,
+                icon: Icons.visibility_rounded,
+                title: loc.translate('symptoms_heading'),
+                items: localizedDisease.symptoms,
+                itemIcon: Icons.check_circle_rounded,
+              ),
+              const SizedBox(height: 14),
 
               // Chemical Treatment
               ChemicalTreatmentCard(content: chemical),
@@ -137,8 +288,26 @@ class TreatmentScreen extends ConsumerWidget {
               OrganicTreatmentCard(content: organic),
               const SizedBox(height: 14),
 
-              // Safety Precautions
-              SafetyPrecautionsCard(precautions: precautions),
+              // Safety Precautions (numbered)
+              InfoListCard(
+                accent: AppColors.error,
+                tint: AppColors.errorLight,
+                icon: Icons.health_and_safety_rounded,
+                title: loc.translate('safety_precautions'),
+                items: precautions,
+                numbered: true,
+              ),
+              const SizedBox(height: 14),
+
+              // Prevention & Maintenance
+              InfoListCard(
+                accent: AppColors.success,
+                tint: AppColors.successLight,
+                icon: Icons.shield_rounded,
+                title: loc.translate('prevention_heading'),
+                items: localizedDisease.prevention,
+                itemIcon: Icons.verified_rounded,
+              ),
               const SizedBox(height: 16),
             ],
           ),

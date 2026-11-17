@@ -93,6 +93,7 @@ const Map<String, String> enTranslations = {
 
   // Treatment Screen
   'treatment_title': 'Treatment Guide',
+  'about_disease': 'About this Disease',
   'chemical_treatment': 'Chemical Treatment',
   'organic_treatment': 'Organic Treatment',
   'dosage_instructions': 'Dosage & Application',
