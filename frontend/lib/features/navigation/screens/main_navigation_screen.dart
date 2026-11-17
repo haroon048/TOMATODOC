@@ -15,7 +15,8 @@ class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
   @override
-  ConsumerState<MainNavigationScreen> createState() => _MainNavigationScreenState();
+  ConsumerState<MainNavigationScreen> createState() =>
+      _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
@@ -32,6 +33,84 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       }
     }
     setState(() => _currentIndex = index);
+  }
+
+  Widget _buildNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required Color activeColor,
+    required Color unselectedColor,
+  }) {
+    final isActive = _currentIndex == index;
+    final color = isActive ? activeColor : unselectedColor;
+    return Expanded(
+      child: InkWell(
+        onTap: () => _onTabTapped(index),
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(isActive ? activeIcon : icon, color: color, size: 24),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight:
+                    isActive ? FontWeight.bold : FontWeight.normal,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScanFab(bool isDark) {
+    final isActive = _currentIndex == 1;
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        gradient: isDark
+            ? const LinearGradient(
+                colors: [AppColors.gold, AppColors.goldDark],
+              )
+            : const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryDark],
+              ),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: isDark ? AppColors.darkBackground : Colors.white,
+          width: 3,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? AppColors.gold.withValues(alpha: 0.4)
+                : AppColors.primary.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _onTabTapped(1),
+          child: Icon(
+            Icons.center_focus_strong_rounded,
+            color: isDark ? AppColors.textPrimary : Colors.white,
+            size: isActive ? 32 : 30,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -53,13 +132,16 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final navBgColor = isDark ? AppColors.textPrimary : AppColors.surface;
     final navBorderColor = isDark ? AppColors.darkCard : AppColors.cardBorder;
     final activeColor = isDark ? AppColors.gold : AppColors.primary;
-    final unselectedColor = isDark ? AppColors.textSecondary : AppColors.textMuted;
+    final unselectedColor =
+        isDark ? AppColors.textSecondary : AppColors.textMuted;
 
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
         children: pages,
       ),
+      floatingActionButton: _buildScanFab(isDark),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: navBgColor,
@@ -72,73 +154,52 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: _onTabTapped,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: navBgColor,
-          selectedItemColor: activeColor,
-          unselectedItemColor: unselectedColor,
-          selectedLabelStyle: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 11.5,
-            color: activeColor,
-          ),
-          unselectedLabelStyle: TextStyle(
-            fontWeight: FontWeight.normal,
-            fontSize: 11,
-            color: unselectedColor,
-          ),
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home_outlined),
-              activeIcon: const Icon(Icons.home_rounded),
-              label: loc.translate('nav_home'),
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  gradient: isDark
-                      ? const LinearGradient(
-                          colors: [AppColors.gold, AppColors.goldDark],
-                        )
-                      : const LinearGradient(
-                          colors: [AppColors.primary, AppColors.primaryDark],
-                        ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark ? AppColors.gold.withValues(alpha: 0.4) : AppColors.primary.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+        child: BottomAppBar(
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 10,
+          color: navBgColor,
+          elevation: 0,
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                _buildNavItem(
+                  index: 0,
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                  label: loc.translate('nav_home'),
+                  activeColor: activeColor,
+                  unselectedColor: unselectedColor,
                 ),
-                child: Icon(
-                  Icons.center_focus_strong_rounded,
-                  color: isDark ? AppColors.textPrimary : Colors.white,
-                  size: 20,
+                _buildNavItem(
+                  index: 2,
+                  icon: Icons.menu_book_outlined,
+                  activeIcon: Icons.menu_book_rounded,
+                  label: loc.translate('nav_library'),
+                  activeColor: activeColor,
+                  unselectedColor: unselectedColor,
                 ),
-              ),
-              label: loc.translate('nav_scan'),
+                const SizedBox(width: 72),
+                _buildNavItem(
+                  index: 3,
+                  icon: Icons.history_outlined,
+                  activeIcon: Icons.history_rounded,
+                  label: loc.translate('nav_history'),
+                  activeColor: activeColor,
+                  unselectedColor: unselectedColor,
+                ),
+                _buildNavItem(
+                  index: 4,
+                  icon: Icons.settings_outlined,
+                  activeIcon: Icons.settings_rounded,
+                  label: loc.translate('nav_settings'),
+                  activeColor: activeColor,
+                  unselectedColor: unselectedColor,
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.menu_book_outlined),
-              activeIcon: const Icon(Icons.menu_book_rounded),
-              label: loc.translate('nav_library'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.history_outlined),
-              activeIcon: const Icon(Icons.history_rounded),
-              label: loc.translate('nav_history'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.settings_outlined),
-              activeIcon: const Icon(Icons.settings_rounded),
-              label: loc.translate('nav_settings'),
-            ),
-          ],
+          ),
         ),
       ),
     );

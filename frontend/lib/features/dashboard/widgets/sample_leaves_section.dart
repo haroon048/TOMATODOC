@@ -40,6 +40,19 @@ class SampleLeavesSection extends ConsumerWidget {
     onNavigateToScan();
   }
 
+  Color _severityColor(String severity) {
+    switch (severity.toLowerCase()) {
+      case 'high':
+        return AppColors.error;
+      case 'medium':
+        return AppColors.warning;
+      case 'low':
+        return AppColors.success;
+      default:
+        return AppColors.info;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = AppLocalizations.of(context);
@@ -50,13 +63,37 @@ class SampleLeavesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          loc.translate('sample_leaves_title'),
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                loc.translate('sample_leaves_title'),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ),
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.gold.withValues(alpha: 0.15)
+                    : AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${diseases.length} LEAVES',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.gold : AppColors.primary,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
@@ -66,15 +103,16 @@ class SampleLeavesSection extends ConsumerWidget {
             color: isDark ? AppColors.textMuted : AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         SizedBox(
-          height: 148,
+          height: 182,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: diseases.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final disease = diseases[index];
+              final severityColor = _severityColor(disease.severity);
               return GestureDetector(
                 onTap: () => _handleSampleTap(
                   context,
@@ -83,43 +121,91 @@ class SampleLeavesSection extends ConsumerWidget {
                   '${disease.key}.jpg',
                 ),
                 child: Container(
-                  width: 112,
+                  width: 132,
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isDark
                           ? AppColors.darkCardBorder
                           : AppColors.cardBorder,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isDark
+                            ? Colors.black26
+                            : AppColors.shadow,
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ClipRRect(
                         borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(14),
+                          top: Radius.circular(16),
                         ),
                         child: Image.asset(
                           'assets/images/samples/${disease.key}.jpg',
-                          height: 84,
-                          width: 112,
+                          height: 108,
+                          width: 132,
                           fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 108,
+                            width: 132,
+                            color: isDark
+                                ? AppColors.darkCardBorder
+                                : AppColors.primaryLight,
+                            child: const Icon(
+                              Icons.eco_rounded,
+                              size: 44,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
                         child: Text(
                           disease.displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
                             color: isDark
                                 ? Colors.white
                                 : AppColors.textPrimary,
                           ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: severityColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              disease.severity,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

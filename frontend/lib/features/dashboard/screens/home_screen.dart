@@ -49,6 +49,43 @@ class HomeScreen extends ConsumerWidget {
     onNavigateToScan();
   }
 
+  Widget _buildStatChip(
+      BuildContext context, String value, String label, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: isDark ? AppColors.gold : AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loc = AppLocalizations.of(context);
@@ -112,6 +149,27 @@ class HomeScreen extends ConsumerWidget {
                   subtitle: loc.translate('home_hero_subtitle'),
                   buttonText: loc.translate('btn_start_diagnosis'),
                   onTap: () => _handleScanTap(context),
+                ),
+                const SizedBox(height: 16),
+
+                // Stats Strip
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildStatChip(
+                          context, '11', 'Diseases', isDark),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildStatChip(
+                          context, '93.87%', 'Accuracy', isDark),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildStatChip(
+                          context, 'AI', 'Powered', isDark),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
 
