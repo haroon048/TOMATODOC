@@ -7,6 +7,7 @@ const Map<String, String> urRomanTranslations = {
   'nav_home': 'Home',
   'nav_scan': 'Scan',
   'nav_library': 'Bimari Guide',
+  'nav_library_short': 'Guide',
 
   // Disease Guide filters
   'cat_all': 'Sab',
