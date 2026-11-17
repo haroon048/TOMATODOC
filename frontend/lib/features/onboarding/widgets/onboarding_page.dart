@@ -11,15 +11,17 @@ class OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
-    final imageHeight = (screenHeight * 0.36).clamp(220.0, 360.0);
+    final imageHeight = (screenHeight * 0.48).clamp(280.0, 420.0);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+    return SingleChildScrollView(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
+            ),
             child: Image.asset(
               item.imagePath,
               height: imageHeight,
@@ -28,23 +30,31 @@ class OnboardingPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 36),
-          Text(
-            item.title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              color: isDark ? AppColors.gold : AppColors.primary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Text(
+              item.title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                color: isDark ? AppColors.gold : AppColors.primary,
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            item.description,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.6,
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Text(
+              item.description,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.6,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
+              ),
             ),
           ),
         ],

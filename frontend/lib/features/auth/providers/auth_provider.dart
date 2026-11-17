@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/user_model.dart';
 import '../../../services/auth_service.dart';
 
@@ -12,6 +13,9 @@ class AuthProvider extends ChangeNotifier {
   UserModel? _user;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _isGuest = false;
+
+  static const String _guestKey = 'guest_mode';
 
   AuthProvider() {
     _user = _authService.getCurrentUser();
@@ -23,8 +27,28 @@ class AuthProvider extends ChangeNotifier {
 
   UserModel? get user => _user;
   bool get isLoggedIn => _user != null;
+  bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  Future<void> loadGuestMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isGuest = prefs.getBool(_guestKey) ?? false;
+    notifyListeners();
+  }
+
+  Future<void> continueAsGuest() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_guestKey, true);
+    _isGuest = true;
+    notifyListeners();
+  }
+
+  Future<void> _clearGuestMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_guestKey);
+    _isGuest = false;
+  }
 
   Future<bool> login(String email, String password) async {
     _isLoading = true;
@@ -32,6 +56,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _user = await _authService.login(email: email, password: password);
+      await _clearGuestMode();
       _isLoading = false;
       notifyListeners();
       return true;
@@ -53,6 +78,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
       );
+      await _clearGuestMode();
       _isLoading = false;
       notifyListeners();
       return true;
@@ -68,6 +94,7 @@ class AuthProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     await _authService.logout();
+    await _clearGuestMode();
     _user = null;
     _isLoading = false;
     notifyListeners();

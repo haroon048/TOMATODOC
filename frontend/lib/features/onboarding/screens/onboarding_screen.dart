@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../navigation/screens/main_navigation_screen.dart';
+import '../../auth/screens/login_screen.dart';
 import '../providers/onboarding_provider.dart';
 import '../widgets/onboarding_page.dart';
 
@@ -27,7 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     await context.read<OnboardingProvider>().completeOnboarding();
     if (!context.mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      MaterialPageRoute(builder: (_) => const LoginScreen(isEntry: true)),
     );
   }
 

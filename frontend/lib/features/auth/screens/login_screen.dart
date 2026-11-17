@@ -4,12 +4,15 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool isEntry;
+
+  const LoginScreen({super.key, this.isEntry = false});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -29,6 +32,20 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  void _goHome() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+    );
+  }
+
+  void _finish(bool loggedIn) {
+    if (widget.isEntry) {
+      _goHome();
+    } else {
+      Navigator.of(context).pop(loggedIn);
+    }
+  }
+
   Future<void> _handleLogin() async {
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
@@ -45,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (success) {
-      Navigator.of(context).pop(true);
+      _finish(true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -54,6 +71,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _handleGuest() async {
+    await context.read<AuthProvider>().continueAsGuest();
+    if (!mounted) return;
+    _finish(false);
   }
 
   Future<void> _handleForgotPassword(BuildContext context) async {
@@ -86,26 +109,28 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.translate('btn_login')),
-      ),
+      appBar: widget.isEntry
+          ? null
+          : AppBar(
+              title: Text(loc.translate('btn_login')),
+            ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                SizedBox(height: widget.isEntry ? 32 : 8),
                 AuthLogoHeader(
                   title: loc.translate('login_title'),
                   subtitle: loc.translate('login_subtitle'),
                 ),
                 const SizedBox(height: 32),
-
-                // Email Field
                 AppTextField(
                   controller: _emailController,
                   label: loc.translate('email_label'),
@@ -123,8 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // Password Field
                 AppTextField(
                   controller: _passwordController,
                   label: loc.translate('password_label'),
@@ -150,17 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
-
-                // Login Button
-                AppButton(
-                  text: loc.translate('btn_login').toUpperCase(),
-                  isLoading: _isLoading,
-                  onPressed: _handleLogin,
-                ),
                 const SizedBox(height: 8),
-
-                // Forgot Password
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -174,18 +187,40 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
-
-                // Continue as Guest
+                const SizedBox(height: 16),
+                AppButton(
+                  text: loc.translate('btn_login').toUpperCase(),
+                  isLoading: _isLoading,
+                  onPressed: _handleLogin,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'OR',
+                        style: TextStyle(
+                          color: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 20),
                 AppButton(
                   text: 'CONTINUE AS GUEST',
                   isOutlined: true,
                   icon: Icons.person_outline_rounded,
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: _handleGuest,
                 ),
                 const SizedBox(height: 24),
-
-                // Register Redirect
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -197,7 +232,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: () {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
-                            builder: (_) => const RegisterScreen(),
+                            builder: (_) =>
+                                RegisterScreen(isEntry: widget.isEntry),
                           ),
                         );
                       },
@@ -211,6 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
               ],
             ),
           ),

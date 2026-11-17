@@ -74,7 +74,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final user = context.watch<AuthProvider>().user;
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
+    final isGuest = auth.isGuest;
     final currentLocale = ref.watch(languageProvider);
     final themeMode = ref.watch(themeModeProvider);
 
@@ -103,9 +105,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       radius: 28,
                       backgroundColor: AppColors.primaryLight,
                       child: Text(
-                        (user?.fullName.isNotEmpty ?? false)
-                            ? user!.fullName[0].toUpperCase()
-                            : 'F',
+                        user != null && user.fullName.isNotEmpty
+                            ? user.fullName[0].toUpperCase()
+                            : (isGuest ? 'G' : 'F'),
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -119,7 +121,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.fullName ?? 'TomatoDoc Farmer',
+                            user?.fullName ??
+                                (isGuest ? 'Guest' : 'TomatoDoc Farmer'),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -127,7 +130,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            user?.email ?? 'farmer@tomatodoc.ai',
+                            user?.email ??
+                                (isGuest
+                                    ? 'Browsing as guest'
+                                    : 'farmer@tomatodoc.ai'),
                             style: const TextStyle(
                               fontSize: 12.5,
                               color: AppColors.textSecondary,
@@ -259,21 +265,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: AppConstants.appVersion,
               ),
 
-              if (user != null) ...[
+              if (user != null || isGuest) ...[
                 const SizedBox(height: 20),
                 _buildSectionTitle(loc.translate('account_section')),
-                SettingsTile(
-                  icon: Icons.edit_outlined,
-                  title: loc.translate('edit_profile'),
-                  subtitle: user.fullName,
-                  onTap: () => EditProfileDialog.show(context),
-                ),
-                SettingsTile(
-                  icon: Icons.lock_outline_rounded,
-                  title: loc.translate('change_password'),
-                  subtitle: loc.translate('change_password_sub'),
-                  onTap: () => ChangePasswordDialog.show(context),
-                ),
+                if (user != null) ...[
+                  SettingsTile(
+                    icon: Icons.edit_outlined,
+                    title: loc.translate('edit_profile'),
+                    subtitle: user.fullName,
+                    onTap: () => EditProfileDialog.show(context),
+                  ),
+                  SettingsTile(
+                    icon: Icons.lock_outline_rounded,
+                    title: loc.translate('change_password'),
+                    subtitle: loc.translate('change_password_sub'),
+                    onTap: () => ChangePasswordDialog.show(context),
+                  ),
+                ],
                 SettingsTile(
                   icon: Icons.logout_rounded,
                   title: loc.translate('logout_label'),
@@ -289,6 +297,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     );
                     await context.read<AuthProvider>().logout();
                     if (context.mounted) Navigator.of(context).pop();
+                    if (context.mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const LoginScreen(isEntry: true),
+                        ),
+                        (route) => false,
+                      );
+                    }
                   },
                 ),
               ],

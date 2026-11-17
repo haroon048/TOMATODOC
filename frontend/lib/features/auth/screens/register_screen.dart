@@ -4,12 +4,15 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final bool isEntry;
+
+  const RegisterScreen({super.key, this.isEntry = false});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -34,6 +37,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  void _goHome() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+    );
+  }
+
   Future<void> _handleRegister() async {
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
@@ -51,7 +60,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = false);
 
     if (success) {
-      Navigator.of(context).pop(true);
+      if (widget.isEntry) {
+        _goHome();
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -67,24 +80,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final loc = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.translate('btn_register')),
-      ),
+      appBar: widget.isEntry
+          ? null
+          : AppBar(
+              title: Text(loc.translate('btn_register')),
+            ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                SizedBox(height: widget.isEntry ? 32 : 8),
                 AuthLogoHeader(
                   title: loc.translate('btn_register'),
                   subtitle: loc.translate('login_subtitle'),
                 ),
                 const SizedBox(height: 28),
-
-                // Name Field
                 AppTextField(
                   controller: _nameController,
                   label: loc.translate('full_name_label'),
@@ -98,8 +112,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // Email Field
                 AppTextField(
                   controller: _emailController,
                   label: loc.translate('email_label'),
@@ -117,8 +129,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // Password Field
                 AppTextField(
                   controller: _passwordController,
                   label: loc.translate('password_label'),
@@ -145,8 +155,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // Confirm Password Field
                 AppTextField(
                   controller: _confirmPasswordController,
                   label: loc.translate('confirm_password_label'),
@@ -170,16 +178,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-
-                // Submit Button
                 AppButton(
                   text: loc.translate('btn_register').toUpperCase(),
                   isLoading: _isLoading,
                   onPressed: _handleRegister,
                 ),
                 const SizedBox(height: 24),
-
-                // Login Redirect
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -191,7 +195,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: () {
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
+                            builder: (_) =>
+                                LoginScreen(isEntry: widget.isEntry),
                           ),
                         );
                       },
@@ -205,6 +210,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
               ],
             ),
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../auth/screens/login_screen.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 import '../../onboarding/screens/onboarding_screen.dart';
@@ -33,13 +35,20 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _navigateToNext() async {
     final onboarding = context.read<OnboardingProvider>();
+    final auth = context.read<AuthProvider>();
     await onboarding.loadFirstRunFlag();
+    await auth.loadGuestMode();
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
 
-    final next = onboarding.isFirstRun
-        ? const OnboardingScreen()
-        : const MainNavigationScreen();
+    final Widget next;
+    if (onboarding.isFirstRun) {
+      next = const OnboardingScreen();
+    } else if (auth.isLoggedIn || auth.isGuest) {
+      next = const MainNavigationScreen();
+    } else {
+      next = const LoginScreen(isEntry: true);
+    }
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
