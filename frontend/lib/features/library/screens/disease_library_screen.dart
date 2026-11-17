@@ -9,6 +9,7 @@ import '../../../core/widgets/language_selector_button.dart';
 import '../../../core/widgets/theme_toggle_button.dart';
 import '../../treatment/screens/treatment_screen.dart';
 import '../../../models/prediction_result.dart';
+import '../widgets/category_filter_chip.dart';
 import '../widgets/disease_grid_card.dart';
 
 /// Disease Guide, redesigned (Nov 17, 2026): a visual photo grid instead
@@ -61,6 +62,23 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
 
   String _categoryOf(LocalizedDisease disease) =>
       _categoryByKey[disease.key] ?? 'Fungal';
+
+  Color _categoryColor(String category) {
+    switch (category) {
+      case 'Healthy':
+        return AppColors.success;
+      case 'Fungal':
+        return AppColors.warning;
+      case 'Bacterial':
+        return AppColors.error;
+      case 'Viral':
+        return AppColors.accent;
+      case 'Pest':
+        return AppColors.gold;
+      default:
+        return AppColors.primary;
+    }
+  }
 
   void _openTreatment(BuildContext context, LocalizedDisease disease) {
     final currentLocale = ref.read(languageProvider);
@@ -159,7 +177,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
 
           // Category filter chips
           SizedBox(
-            height: 40,
+            height: 34,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -167,43 +185,12 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final category = _categories[index];
-                final count = category == 'All'
-                    ? allDiseases.length
-                    : allDiseases
-                        .where((d) => _categoryOf(d) == category)
-                        .length;
-                final selected = _selectedCategory == category;
-                return ChoiceChip(
-                  label: Text(
-                    '${loc.translate(_categoryLabelKey[category]!)} ($count)',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight:
-                          selected ? FontWeight.bold : FontWeight.w600,
-                      color: selected
-                          ? Colors.white
-                          : (isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary),
-                    ),
-                  ),
-                  selected: selected,
-                  selectedColor:
-                      isDark ? AppColors.gold : AppColors.primary,
-                  backgroundColor:
-                      isDark ? AppColors.darkCard : AppColors.surface,
-                  side: BorderSide(
-                    color: selected
-                        ? Colors.transparent
-                        : (isDark
-                            ? AppColors.darkCardBorder
-                            : AppColors.cardBorder),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  onSelected: (_) =>
-                      setState(() => _selectedCategory = category),
+                return CategoryFilterChip(
+                  label: loc.translate(_categoryLabelKey[category]!),
+                  dotColor: _categoryColor(category),
+                  selected: _selectedCategory == category,
+                  isDark: isDark,
+                  onTap: () => setState(() => _selectedCategory = category),
                 );
               },
             ),
@@ -225,7 +212,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
-                      childAspectRatio: 0.72,
+                      childAspectRatio: 0.80,
                     ),
                     itemCount: filteredDiseases.length,
                     itemBuilder: (context, index) {

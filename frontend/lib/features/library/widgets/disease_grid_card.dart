@@ -50,7 +50,6 @@ class DiseaseGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHealthy = disease.classIndex == 2;
-    final categoryColor = _categoryColor();
 
     return Material(
       color: isDark ? AppColors.darkCard : AppColors.surface,
@@ -70,11 +69,11 @@ class DiseaseGridCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Leaf photo with severity pill
+            // Leaf photo with severity pill (top) + category pill (bottom)
             Stack(
               children: [
                 SizedBox(
-                  height: 112,
+                  height: 120,
                   width: double.infinity,
                   child: Image.asset(
                     'assets/images/samples/${disease.key}.jpg',
@@ -125,13 +124,56 @@ class DiseaseGridCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                Positioned(
+                  left: 8,
+                  bottom: 8,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 141),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: _categoryColor(),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              category,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-            // Name + category
+            // Name only, vertically centred — no empty gap under the photo
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -144,39 +186,6 @@ class DiseaseGridCard extends StatelessWidget {
                         color:
                             isDark ? AppColors.gold : AppColors.textPrimary,
                       ),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: categoryColor.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              category,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: categoryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 13,
-                          color: isDark
-                              ? AppColors.gold
-                              : AppColors.textMuted,
-                        ),
-                      ],
                     ),
                   ],
                 ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/features/library/screens/disease_library_screen.dart';
+import 'package:frontend/features/library/widgets/category_filter_chip.dart';
 import 'package:frontend/features/library/widgets/disease_grid_card.dart';
 
 /// Disease Guide grid (Nov 17, 2026 redesign): photo cards on a narrow
@@ -43,13 +44,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder chipWithLabel(String label) => find.byWidgetPredicate(
+        (w) => w is CategoryFilterChip && w.label == label,
+      );
+
   // The filter chips live in a lazy horizontal list, so chips past the
   // first two are only built once scrolled into view. Drag in small steps
   // until the wanted chip is built.
-  Future<void> revealChip(WidgetTester tester, String label) async {
-    for (var i = 0;
-        i < 6 && find.text(label).evaluate().isEmpty;
-        i++) {
+  Future<void> revealChip(WidgetTester tester, Finder chip) async {
+    for (var i = 0; i < 6 && chip.evaluate().isEmpty; i++) {
       await tester.drag(find.byType(ListView), const Offset(-100, 0));
       await tester.pumpAndSettle();
     }
@@ -60,16 +63,18 @@ void main() {
     await pumpGrid(tester, largeText: true);
 
     expect(find.byType(DiseaseGridCard), findsNWidgets(11));
-    expect(find.text('All (11)'), findsOneWidget);
-    await revealChip(tester, 'Fungal (6)');
-    expect(find.text('Fungal (6)'), findsOneWidget);
+    expect(chipWithLabel('All'), findsOneWidget);
+    final fungalChip = chipWithLabel('Fungal');
+    await revealChip(tester, fungalChip);
+    expect(fungalChip, findsOneWidget);
   });
 
   testWidgets('Fungal filter narrows the grid to 6 cards', (tester) async {
     await pumpGrid(tester);
 
-    await revealChip(tester, 'Fungal (6)');
-    await tester.tap(find.text('Fungal (6)'));
+    final fungalChip = chipWithLabel('Fungal');
+    await revealChip(tester, fungalChip);
+    await tester.tap(fungalChip);
     await tester.pumpAndSettle();
 
     expect(find.byType(DiseaseGridCard), findsNWidgets(6));
