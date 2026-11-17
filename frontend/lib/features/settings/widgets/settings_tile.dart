@@ -10,6 +10,10 @@ class SettingsTile extends StatelessWidget {
   final Color? iconColor;
   final Color? textColor;
 
+  /// When true, renders just the row (no outer card/border/margin) so
+  /// several tiles can live inside one grouped card with dividers.
+  final bool grouped;
+
   const SettingsTile({
     super.key,
     required this.icon,
@@ -19,6 +23,7 @@ class SettingsTile extends StatelessWidget {
     this.onTap,
     this.iconColor,
     this.textColor,
+    this.grouped = false,
   });
 
   @override
@@ -30,6 +35,50 @@ class SettingsTile extends StatelessWidget {
     final secondaryTextColor = isDark ? AppColors.textMuted : AppColors.textSecondary;
     final effectiveIconColor = iconColor ?? (isDark ? AppColors.gold : AppColors.primary);
 
+    final tile = ListTile(
+      onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: effectiveIconColor.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: effectiveIconColor,
+          size: 22,
+        ),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: primaryTextColor,
+        ),
+      ),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle!,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: secondaryTextColor,
+              ),
+            )
+          : null,
+      trailing: trailing ??
+          (onTap != null
+              ? Icon(
+                  Icons.chevron_right_rounded,
+                  color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+                )
+              : null),
+    );
+
+    if (grouped) return tile;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -39,47 +88,7 @@ class SettingsTile extends StatelessWidget {
           side: BorderSide(color: cardBorderColor, width: 1.2),
         ),
         elevation: isDark ? 0 : 1,
-        child: ListTile(
-          onTap: onTap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: effectiveIconColor.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: effectiveIconColor,
-              size: 22,
-            ),
-          ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: primaryTextColor,
-            ),
-          ),
-          subtitle: subtitle != null
-              ? Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: secondaryTextColor,
-                  ),
-                )
-              : null,
-          trailing: trailing ??
-              (onTap != null
-                  ? Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? AppColors.textSecondary : AppColors.textMuted,
-                    )
-                  : null),
-        ),
+        child: tile,
       ),
     );
   }
