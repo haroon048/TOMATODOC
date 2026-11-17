@@ -34,6 +34,8 @@ const Map<String, String> urRomanTranslations = {
   'full_name_label': 'Poora Naam',
   'full_name_hint': 'maslan: Ali Khan',
   'btn_login': 'Login Karein',
+  'signing_in': 'Sign in ho raha hai…',
+  'creating_account': 'Account ban raha hai…',
   'btn_register': 'Account Banayein',
   'no_account_prompt': 'Account nahi hai?',
   'have_account_prompt': 'Pehle se account hai?',

@@ -8,6 +8,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
+import '../widgets/loading_dialog.dart';
 import 'register_screen.dart';
 
 /// Login (Nov 17, 2026): gradient brand header on top, the form in a
@@ -27,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _isGuestLoading = false;
 
   @override
   void dispose() {
@@ -54,6 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
+    LoadingDialog.show(context, loc.translate('signing_in'));
 
     final auth = context.read<AuthProvider>();
     final success = await auth.login(
@@ -61,6 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordController.text,
     );
 
+    if (mounted) LoadingDialog.hide(context);
     if (!mounted) return;
     setState(() => _isLoading = false);
 
@@ -77,8 +81,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleGuest() async {
+    setState(() => _isGuestLoading = true);
     await context.read<AuthProvider>().continueAsGuest();
     if (!mounted) return;
+    setState(() => _isGuestLoading = false);
     _finish(false);
   }
 
@@ -135,6 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Form(
                       key: _formKey,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       child: AppCard(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -233,6 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               text: 'CONTINUE AS GUEST',
                               isOutlined: true,
                               icon: Icons.person_outline_rounded,
+                              isLoading: _isGuestLoading,
                               onPressed: _handleGuest,
                             ),
                           ],

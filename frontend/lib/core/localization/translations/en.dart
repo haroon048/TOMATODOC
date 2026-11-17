@@ -34,6 +34,8 @@ const Map<String, String> enTranslations = {
   'full_name_label': 'Full Name',
   'full_name_hint': 'e.g. Ali Khan',
   'btn_login': 'Login',
+  'signing_in': 'Signing in…',
+  'creating_account': 'Creating your account…',
   'btn_register': 'Create Account',
   'no_account_prompt': "Don't have an account?",
   'have_account_prompt': 'Already have an account?',

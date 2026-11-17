@@ -8,6 +8,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
+import '../widgets/loading_dialog.dart';
 import 'login_screen.dart';
 
 /// Sign Up (Nov 17, 2026): same gradient header + form card as Login.
@@ -50,6 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
+    LoadingDialog.show(context, loc.translate('creating_account'));
 
     final auth = context.read<AuthProvider>();
     final success = await auth.register(
@@ -58,6 +60,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _passwordController.text,
     );
 
+    if (mounted) LoadingDialog.hide(context);
     if (!mounted) return;
     setState(() => _isLoading = false);
 
@@ -102,6 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Form(
                       key: _formKey,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       child: AppCard(
                         padding: const EdgeInsets.all(20),
                         child: Column(
