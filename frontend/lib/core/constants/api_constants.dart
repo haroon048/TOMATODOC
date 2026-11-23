@@ -1,25 +1,18 @@
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'backend_config.dart';
 
 class ApiConstants {
-  // Dynamic Base URL based on platform.
-  // If the user saved a custom backend URL in Settings (real phone +
-  // laptop on the same WiFi), that URL wins over the platform default.
+  // Default backend for USB debugging: the phone reaches the laptop
+  // backend through `adb reverse` on port 8000. A URL saved in Settings
+  // still wins over this default (e.g. ngrok link or laptop WiFi IP).
+  static const String defaultBackendUrl = 'http://127.0.0.1:8000';
+
+  // Dynamic Base URL: saved custom URL first, USB default otherwise.
   static String get baseUrl {
     final custom = BackendConfig.customBaseUrl;
     if (custom != null && custom.isNotEmpty) {
       return custom;
     }
-    if (kIsWeb) {
-      return 'http://127.0.0.1:8000';
-    }
-    try {
-      if (Platform.isAndroid) {
-        return 'http://10.0.2.2:8000'; // Android emulator mapping to host
-      }
-    } catch (_) {}
-    return 'http://127.0.0.1:8000'; // Windows / Desktop / Web default
+    return defaultBackendUrl;
   }
 
   // Endpoint Paths
