@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/theme_provider.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/network/direct_http_client.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_card.dart';
@@ -40,8 +40,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _checkBackend() async {
     setState(() => _backendStatus = BackendStatus.checking);
+    final client = DirectHttpClient.create();
     try {
-      final response = await http
+      final response = await client
           .get(Uri.parse('${ApiConstants.baseUrl}/health'))
           .timeout(const Duration(seconds: 3));
       if (!mounted) return;
@@ -51,6 +52,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _backendStatus = BackendStatus.unreachable);
+    } finally {
+      client.close();
     }
   }
 

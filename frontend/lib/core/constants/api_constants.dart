@@ -20,6 +20,9 @@ class ApiConstants {
   static String get healthEndpoint => '$baseUrl/health';
 
   // Request Timeouts
+  // Note: receive covers the whole /predict/ round trip, including the
+  // backend's Gemini validation stage (up to ~40s when Gemini is slow),
+  // so it must be longer than the old 30s.
   static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  static const Duration receiveTimeout = Duration(seconds: 90);
 }

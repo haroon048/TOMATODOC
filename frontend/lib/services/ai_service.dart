@@ -3,10 +3,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../core/constants/api_constants.dart';
+import '../core/network/direct_http_client.dart';
 import '../models/prediction_result.dart';
 
 class AIService {
@@ -18,10 +19,16 @@ class AIService {
     String filename = 'leaf_image.jpg',
     String langCode = 'en',
   }) async {
+    // DIRECT client: bypasses any system proxy/VPN on the phone, which can
+    // never reach the phone's own loopback (127.0.0.1 via adb reverse).
+    final client = DirectHttpClient.create(
+      connectionTimeout: ApiConstants.connectTimeout,
+    );
     try {
       final uri = Uri.parse(ApiConstants.predictEndpoint).replace(
         queryParameters: {'lang': langCode},
       );
+      debugPrint('[AIService] POST $uri');
       final request = http.MultipartRequest('POST', uri);
 
       final lowerName = filename.toLowerCase();
@@ -67,7 +74,7 @@ class AIService {
         throw Exception('No image provided for analysis.');
       }
 
-      final streamedResponse = await request.send().timeout(
+      final streamedResponse = await client.send(request).timeout(
             ApiConstants.receiveTimeout,
           );
 
@@ -80,12 +87,17 @@ class AIService {
         final errorMsg = _extractErrorMessage(response.body);
         throw Exception(errorMsg ?? 'Server responded with status ${response.statusCode}');
       }
-    } on SocketException {
+    } on SocketException catch (e) {
+      debugPrint('[AIService] SocketException: $e (osError: ${e.osError})');
       throw Exception('Unable to connect to AI server. Please verify backend server is running and device network is active.');
     } on http.ClientException catch (e) {
+      debugPrint('[AIService] ClientException: ${e.message}');
       throw Exception('Network error during analysis: ${e.message}');
     } catch (e) {
+      debugPrint('[AIService] Error: $e');
       throw Exception(e.toString().replaceAll('Exception: ', ''));
+    } finally {
+      client.close();
     }
   }
 
