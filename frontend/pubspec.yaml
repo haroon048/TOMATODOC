@@ -31,6 +31,9 @@ dependencies:
   # Local Storage & Persistence
   shared_preferences: ^2.2.3
 
+  # Voice Readout (Text-to-Speech on Android/iOS)
+  flutter_tts: ^4.2.5
+
   # PDF Report Generation & Printing
   pdf: ^3.10.8
   printing: ^5.13.1

@@ -21,10 +21,18 @@ class ResultHeaderCard extends StatelessWidget {
     this.imagePath,
   });
 
+  Color _meterColor(double confidence) {
+    if (confidence >= 85) return AppColors.primary;
+    if (confidence >= 60) return AppColors.warning;
+    return AppColors.error;
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final meterColor = _meterColor(prediction.confidence);
+    final meterValue = (prediction.confidence / 100).clamp(0.0, 1.0);
 
     Widget imageWidget;
     if (imageBytes != null) {
@@ -48,7 +56,7 @@ class ResultHeaderCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
           width: 1.5,
@@ -65,7 +73,7 @@ class ResultHeaderCard extends StatelessWidget {
         children: [
           // Leaf Image Display
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
             child: SizedBox(
               height: 220,
               width: double.infinity,
@@ -73,7 +81,7 @@ class ResultHeaderCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
             child: Column(
               children: [
                 Text(
@@ -82,20 +90,21 @@ class ResultHeaderCard extends StatelessWidget {
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: isDark ? AppColors.gold : AppColors.textMuted,
-                    letterSpacing: 1.0,
+                    letterSpacing: 1.2,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   prediction.name,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
                     color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
                 // Confidence and Severity Badges
                 Wrap(
@@ -110,6 +119,33 @@ class ResultHeaderCard extends StatelessWidget {
                     SeverityBadge(severity: prediction.severity),
                   ],
                 ),
+                const SizedBox(height: 18),
+
+                // Confidence meter: bar + percent, colour follows the band
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: meterValue,
+                          minHeight: 9,
+                          backgroundColor: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+                          valueColor: AlwaysStoppedAnimation<Color>(meterColor),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '${prediction.confidence.toStringAsFixed(1)}%',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: meterColor,
+                      ),
+                    ),
+                  ],
+                ),
 
                 if (prediction.confidenceMessage.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -118,6 +154,7 @@ class ResultHeaderCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12.5,
+                      height: 1.5,
                       color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
                       fontStyle: FontStyle.italic,
                     ),

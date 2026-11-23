@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/language_selector_button.dart';
 import '../../../core/widgets/theme_toggle_button.dart';
@@ -182,55 +183,37 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     );
   }
 
-  void _showClearHistoryDialog(BuildContext context) {
+  Future<void> _showClearHistoryDialog(BuildContext context) async {
     final loc = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(loc.translate('confirm_clear_title')),
-        content: Text(loc.translate('confirm_clear_body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(loc.translate('btn_cancel')),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () async {
-              await ref.read(historyProvider.notifier).clearAll();
-              if (ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: Text(loc.translate('btn_clear')),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      icon: Icons.delete_sweep_rounded,
+      iconGradient: const [AppColors.error, Color(0xFFB91C1C)],
+      title: loc.translate('confirm_clear_title'),
+      body: loc.translate('confirm_clear_body'),
+      confirmLabel: loc.translate('btn_clear'),
+      cancelLabel: loc.translate('btn_cancel'),
+      confirmColor: AppColors.error,
     );
+    if (confirmed && context.mounted) {
+      await ref.read(historyProvider.notifier).clearAll();
+    }
   }
 
-  void _confirmDelete(BuildContext context, DiagnosisRecord record) {
+  Future<void> _confirmDelete(BuildContext context, DiagnosisRecord record) async {
     final loc = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(loc.translate('delete_record_title')),
-        content: Text(
-          '“${record.diseaseName}” ${loc.translate('delete_record_body')}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(loc.translate('btn_cancel')),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () async {
-              await ref.read(historyProvider.notifier).deleteRecord(record.id);
-              if (ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: Text(loc.translate('btn_delete')),
-          ),
-        ],
-      ),
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      icon: Icons.delete_outline_rounded,
+      iconGradient: const [AppColors.error, Color(0xFFB91C1C)],
+      title: loc.translate('delete_record_title'),
+      body: '“${record.diseaseName}” ${loc.translate('delete_record_body')}',
+      confirmLabel: loc.translate('btn_delete'),
+      cancelLabel: loc.translate('btn_cancel'),
+      confirmColor: AppColors.error,
     );
+    if (confirmed && context.mounted) {
+      await ref.read(historyProvider.notifier).deleteRecord(record.id);
+    }
   }
 }

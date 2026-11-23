@@ -15,6 +15,36 @@ class SymptomsCausesCard extends StatelessWidget {
     required this.prevention,
   });
 
+  Widget _buildSectionHeader(IconData icon, String title, Color headingColor, bool isDark) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(
+            icon,
+            size: 17,
+            color: isDark ? AppColors.gold : AppColors.primaryDark,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: headingColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -28,38 +58,34 @@ class SymptomsCausesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Overview Description
-          Text(
+          _buildSectionHeader(
+            Icons.article_outlined,
             loc.translate('disease_overview'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: headingColor,
-            ),
+            headingColor,
+            isDark,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             description,
             style: TextStyle(
               fontSize: 14,
               color: bodyColor,
-              height: 1.45,
+              height: 1.55,
             ),
           ),
 
           if (symptoms.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               child: Divider(color: dividerColor),
             ),
-            Text(
+            _buildSectionHeader(
+              Icons.check_circle_outline_rounded,
               loc.translate('symptoms_heading'),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: headingColor,
-              ),
+              headingColor,
+              isDark,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             ...symptoms.map(
               (item) => _buildListItem(
                 item,
@@ -72,18 +98,16 @@ class SymptomsCausesCard extends StatelessWidget {
 
           if (prevention.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               child: Divider(color: dividerColor),
             ),
-            Text(
+            _buildSectionHeader(
+              Icons.shield_outlined,
               loc.translate('prevention_heading'),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: headingColor,
-              ),
+              headingColor,
+              isDark,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             ...prevention.map(
               (item) => _buildListItem(
                 item,
@@ -100,7 +124,7 @@ class SymptomsCausesCard extends StatelessWidget {
 
   Widget _buildListItem(String text, IconData icon, Color iconColor, Color textColor) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6.0),
+      padding: const EdgeInsets.only(bottom: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -112,7 +136,7 @@ class SymptomsCausesCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.5,
                 color: textColor,
-                height: 1.35,
+                height: 1.45,
               ),
             ),
           ),

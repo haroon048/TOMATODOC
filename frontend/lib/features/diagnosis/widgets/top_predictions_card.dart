@@ -31,49 +31,77 @@ class TopPredictionsCard extends StatelessWidget {
               color: isDark ? AppColors.gold : AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 12),
-          ...topPredictions.map((item) {
+          const SizedBox(height: 14),
+          ...topPredictions.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
             final percent = (item.confidence / 100).clamp(0.0, 1.0);
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Column(
+              padding: const EdgeInsets.only(bottom: 14.0),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.name,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primaryLight,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '${index + 1}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? AppColors.primary : AppColors.primaryDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${item.confidence.toStringAsFixed(1)}%',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? AppColors.primary : AppColors.primaryDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 7),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: percent,
+                            minHeight: 9,
+                            backgroundColor: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              percent > 0.5
+                                  ? (isDark ? AppColors.primary : AppColors.primaryDark)
+                                  : (isDark ? AppColors.gold : AppColors.accent),
+                            ),
                           ),
                         ),
-                      ),
-                      Text(
-                        '${item.confidence.toStringAsFixed(1)}%',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? AppColors.primary : AppColors.primaryDark,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: percent,
-                      minHeight: 7,
-                      backgroundColor: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        percent > 0.5
-                            ? (isDark ? AppColors.primary : AppColors.primaryDark)
-                            : (isDark ? AppColors.gold : AppColors.accent),
-                      ),
+                      ],
                     ),
                   ),
                 ],

@@ -160,7 +160,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 18.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -170,50 +170,69 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
                 imageFile: widget.imageFile,
                 imageBytes: widget.imageBytes,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
 
               // Voice Readout Button for Farmers
-              Material(
-                color: isDark ? AppColors.darkCard : (_isSpeaking ? AppColors.accentLight : AppColors.primaryLight),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: isDark
-                        ? AppColors.gold.withValues(alpha: 0.5)
-                        : (_isSpeaking ? AppColors.accent : AppColors.primary),
-                    width: 1.5,
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: _isSpeaking
+                        ? [AppColors.gold, AppColors.goldDark]
+                        : [AppColors.primary, AppColors.primaryDark],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (_isSpeaking ? AppColors.gold : AppColors.primary).withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => _toggleSpeech(speechSummary, currentLocale.languageCode),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _isSpeaking ? Icons.stop_circle_rounded : Icons.volume_up_rounded,
-                          color: isDark ? AppColors.gold : (_isSpeaking ? AppColors.accent : AppColors.primary),
-                          size: 26,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _isSpeaking
-                                ? 'Speaking... (Tap to stop)'
-                                : loc.translate('btn_listen_audio'),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.darkTextPrimary : (_isSpeaking ? AppColors.accent : AppColors.primaryDark),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => _toggleSpeech(speechSummary, currentLocale.languageCode),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              _isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
+                              color: Colors.white,
+                              size: 24,
                             ),
                           ),
-                        ),
-                        Icon(
-                          Icons.play_arrow_rounded,
-                          color: isDark ? AppColors.gold : AppColors.primary,
-                        ),
-                      ],
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              _isSpeaking
+                                  ? 'Speaking... (Tap to stop)'
+                                  : loc.translate('btn_listen_audio'),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            _isSpeaking ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded,
+                            color: Colors.white.withValues(alpha: 0.9),
+                            size: 28,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
