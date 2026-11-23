@@ -1,25 +1,19 @@
-import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'backend_config.dart';
 
 class ApiConstants {
-  // Dynamic Base URL based on platform.
-  // If the user saved a custom backend URL in Settings (real phone +
-  // laptop on the same WiFi), that URL wins over the platform default.
+  // Deployed backend (Hugging Face Spaces, free). The app connects to this
+  // automatically — no URL typing needed in Settings. A URL saved in
+  // Settings still wins over this default (e.g. laptop backend on WiFi).
+  static const String deployedBackendUrl =
+      'https://haroon048-tomatodoc-backend.hf.space';
+
+  // Dynamic Base URL: saved custom URL first, deployed backend by default.
   static String get baseUrl {
     final custom = BackendConfig.customBaseUrl;
     if (custom != null && custom.isNotEmpty) {
       return custom;
     }
-    if (kIsWeb) {
-      return 'http://127.0.0.1:8000';
-    }
-    try {
-      if (Platform.isAndroid) {
-        return 'http://10.0.2.2:8000'; // Android emulator mapping to host
-      }
-    } catch (_) {}
-    return 'http://127.0.0.1:8000'; // Windows / Desktop / Web default
+    return deployedBackendUrl;
   }
 
   // Endpoint Paths
