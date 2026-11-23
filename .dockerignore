@@ -1,0 +1,9 @@
+frontend/
+.git/
+__pycache__/
+*.pyc
+.venv/
+venv/
+Backend/.env
+.env
+Backend/uploads/
