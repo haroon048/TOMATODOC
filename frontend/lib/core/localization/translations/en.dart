@@ -151,12 +151,12 @@ const Map<String, String> enTranslations = {
   'error_general': 'An unexpected error occurred. Please try again.',
 
   // Onboarding
-  'onboarding_scan_title': 'Scan Karo',
-  'onboarding_scan_desc': 'Take a photo of the tomato leaf — from the camera or the gallery. A clear, bright photo gives a better result.',
-  'onboarding_detect_title': 'AI Will Detect',
-  'onboarding_detect_desc': 'Our AI will identify the leaf disease and tell you with confidence what happened to the leaf.',
-  'onboarding_treatment_title': 'Treatment & Healthy Crop',
-  'onboarding_treatment_desc': 'Get the treatment, medicine quantity and prevention tips — so your crop stays healthy.',
+  'onboarding_scan_title': 'Scan Your Leaf',
+  'onboarding_scan_desc': 'Take a photo of the tomato leaf with your camera or pick one from the gallery. A clear, well-lit photo gives the most accurate result.',
+  'onboarding_detect_title': 'AI Detects the Disease',
+  'onboarding_detect_desc': 'Our AI analyses the leaf and identifies the disease, along with a confidence score for every result.',
+  'onboarding_treatment_title': 'Treatment & Healthy Crops',
+  'onboarding_treatment_desc': 'Get the right treatment, medicine dosage and prevention tips — so your crop stays healthy and productive.',
   'btn_skip': 'Skip',
   'btn_get_started': 'GET STARTED',
   'btn_next': 'NEXT',

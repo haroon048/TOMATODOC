@@ -17,40 +17,53 @@ class OnboardingPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(32),
-              bottomRight: Radius.circular(32),
+          // Full illustration, no cropping: the artwork is landscape, so
+          // BoxFit.cover would cut the farmer off at the sides. Contain
+          // shows the whole picture on a matching pale-green backdrop.
+          Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFFE8F5E0),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(32),
+                bottomRight: Radius.circular(32),
+              ),
             ),
-            child: Image.asset(
-              item.imagePath,
-              height: imageHeight,
-              width: double.infinity,
-              fit: BoxFit.cover,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(32),
+                bottomRight: Radius.circular(32),
+              ),
+              child: Image.asset(
+                item.imagePath,
+                height: imageHeight,
+                width: double.infinity,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 32),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Text(
               item.title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
                 color: isDark ? AppColors.gold : AppColors.primary,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Text(
               item.description,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 15,
-                height: 1.6,
+                fontSize: 16,
+                height: 1.7,
                 color: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.textSecondary,

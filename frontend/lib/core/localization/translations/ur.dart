@@ -130,4 +130,15 @@ const Map<String, String> urTranslations = {
   'error_network': 'سرور سے رابطہ نہیں ہو سکا۔ نیٹ ورک چیک کریں۔',
   'error_invalid_image': 'برائے مہربانی ٹماٹر کے پتے کی درست تصویر منتخب کریں۔',
   'error_general': 'غیر متوقع خرابی پیش آئی۔ دوبارہ کوشش کریں۔',
+
+  // Onboarding
+  'onboarding_scan_title': 'پتہ اسکین کریں',
+  'onboarding_scan_desc': 'ٹماٹر کے پتے کی تصویر لیں — کیمرے سے یا گیلری سے۔ صاف اور روشن تصویر بہترین نتیجہ دیتی ہے۔',
+  'onboarding_detect_title': 'AI بیماری پہچانے گا',
+  'onboarding_detect_desc': 'ہماری AI پتے کی بیماری پہچان کر اعتماد کے ساتھ بتائے گی کہ پتے کو کیا ہوا ہے۔',
+  'onboarding_treatment_title': 'علاج اور صحت مند فصل',
+  'onboarding_treatment_desc': 'بیماری کا علاج، دوا کی مقدار اور بچاؤ کی معلومات حاصل کریں — تاکہ فصل صحت مند رہے۔',
+  'btn_skip': 'چھوڑیں',
+  'btn_get_started': 'شروع کریں',
+  'btn_next': 'اگلا',
 };
