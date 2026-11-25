@@ -14,6 +14,7 @@ import '../../../models/prediction_result.dart';
 import '../../../services/storage_service.dart';
 import '../../../services/voice_assistant_service.dart';
 import '../../history/providers/history_provider.dart';
+import '../../reports/screens/report_preview_screen.dart';
 import '../../treatment/screens/treatment_screen.dart';
 import '../widgets/result_header_card.dart';
 import '../widgets/symptoms_causes_card.dart';
@@ -39,6 +40,8 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
   bool _isSaved = false;
   bool _isSpeaking = false;
   bool _autoSaveDone = false;
+  DiagnosisRecord? _savedRecord;
+  Future<void>? _saveFuture;
 
   @override
   void didChangeDependencies() {
@@ -77,7 +80,30 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     bool silent = false,
   }) async {
     if (_isSaved) return;
+    if (_saveFuture != null) {
+      await _saveFuture;
+      return;
+    }
+    _saveFuture = _performSave(currentPrediction, silent: silent);
+    await _saveFuture;
+  }
 
+  Future<void> _handleGenerateReport(PredictionDetail currentPrediction) async {
+    if (_savedRecord == null) {
+      await _handleSaveResult(currentPrediction, silent: true);
+    }
+    if (!mounted || _savedRecord == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReportPreviewScreen(record: _savedRecord!),
+      ),
+    );
+  }
+
+  Future<void> _performSave(
+    PredictionDetail currentPrediction, {
+    bool silent = false,
+  }) async {
     final loc = AppLocalizations.of(context);
     final recordId = DateTime.now().millisecondsSinceEpoch.toString();
 
@@ -101,6 +127,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     );
 
     await ref.read(historyProvider.notifier).addRecord(record);
+    _savedRecord = record;
 
     if (!mounted) return;
     setState(() => _isSaved = true);
@@ -291,6 +318,13 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              AppButton(
+                text: loc.translate('btn_generate_report').toUpperCase(),
+                isOutlined: true,
+                icon: Icons.picture_as_pdf_rounded,
+                onPressed: () => _handleGenerateReport(prediction),
               ),
               const SizedBox(height: 20),
             ],
