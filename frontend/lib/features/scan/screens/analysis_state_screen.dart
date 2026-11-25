@@ -9,12 +9,14 @@ class AnalysisStateScreen extends StatelessWidget {
   final File? imageFile;
   final Uint8List? imageBytes;
   final String currentStep;
+  final VoidCallback onCancel;
 
   const AnalysisStateScreen({
     super.key,
     this.imageFile,
     this.imageBytes,
     required this.currentStep,
+    required this.onCancel,
   });
 
   @override
@@ -22,15 +24,20 @@ class AnalysisStateScreen extends StatelessWidget {
     final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onCancel();
+      },
+      child: Scaffold(
+        backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                 // Preview Box
                 Container(
                   width: 190,
@@ -85,10 +92,30 @@ class AnalysisStateScreen extends StatelessWidget {
                     color: isDark ? AppColors.textMuted : AppColors.textMuted,
                   ),
                 ),
+                const SizedBox(height: 28),
+                OutlinedButton.icon(
+                  onPressed: onCancel,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  label: Text(loc.translate('btn_cancel')),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 13,
+                    ),
+                    side: BorderSide(
+                      color: isDark ? AppColors.gold : AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         ),
+      ),
       ),
     );
   }

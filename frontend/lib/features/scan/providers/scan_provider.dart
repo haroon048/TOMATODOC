@@ -47,14 +47,17 @@ class ScanState {
     bool clearImage = false,
     bool clearResult = false,
     bool clearError = false,
+    bool clearStep = false,
+    bool clearValidation = false,
   }) {
     return ScanState(
       selectedImage: clearImage ? null : (selectedImage ?? this.selectedImage),
       imageBytes: clearImage ? null : (imageBytes ?? this.imageBytes),
       imageName: clearImage ? null : (imageName ?? this.imageName),
       isAnalyzing: isAnalyzing ?? this.isAnalyzing,
-      currentStep: currentStep ?? this.currentStep,
-      validationStatus: validationStatus ?? this.validationStatus,
+      currentStep: clearStep ? null : (currentStep ?? this.currentStep),
+      validationStatus:
+          clearValidation ? null : (validationStatus ?? this.validationStatus),
       detectedSubject: detectedSubject ?? this.detectedSubject,
       result: clearResult ? null : (result ?? this.result),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -65,6 +68,7 @@ class ScanState {
 class ScanNotifier extends StateNotifier<ScanState> {
   final AIService _aiService;
   final ImagePicker _picker = ImagePicker();
+  int _analysisToken = 0;
 
   ScanNotifier(this._aiService) : super(ScanState());
 
@@ -162,11 +166,23 @@ class ScanNotifier extends StateNotifier<ScanState> {
   }
 
   void clearSelectedImage() {
+    _analysisToken++;
     state = ScanState();
+  }
+
+  void cancelAnalysis() {
+    _analysisToken++;
+    state = state.copyWith(
+      isAnalyzing: false,
+      clearStep: true,
+      clearValidation: true,
+    );
   }
 
   Future<PredictionResult?> analyzeImage([String langCode = 'en']) async {
     if (state.selectedImage == null && state.imageBytes == null) return null;
+
+    final token = ++_analysisToken;
 
     state = state.copyWith(
       isAnalyzing: true,
@@ -182,6 +198,8 @@ class ScanNotifier extends StateNotifier<ScanState> {
         filename: state.imageName ?? 'leaf_image.jpg',
         langCode: langCode,
       );
+
+      if (token != _analysisToken) return null;
 
       // Check validation outcome from the gateway
       if (result.imageValid == false || result.status == 'invalid_image' || result.status == 'invalid_quality') {
@@ -213,6 +231,8 @@ class ScanNotifier extends StateNotifier<ScanState> {
       );
       await Future.delayed(const Duration(milliseconds: 500));
 
+      if (token != _analysisToken) return null;
+
       state = state.copyWith(
         isAnalyzing: false,
         result: result,
@@ -220,6 +240,8 @@ class ScanNotifier extends StateNotifier<ScanState> {
 
       return result;
     } catch (e) {
+      if (token != _analysisToken) return null;
+
       state = state.copyWith(
         isAnalyzing: false,
         validationStatus: 'error',

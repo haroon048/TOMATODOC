@@ -26,6 +26,12 @@ class ScanScreen extends ConsumerWidget {
 
     if (!context.mounted) return;
 
+    if (result == null &&
+        !ref.read(scanProvider).isAnalyzing &&
+        ref.read(scanProvider).errorMessage == null) {
+      return;
+    }
+
     if (result != null && result.isTomatoValid && result.prediction != null) {
       final scanState = ref.read(scanProvider);
       Navigator.of(context).push(
@@ -107,6 +113,7 @@ class ScanScreen extends ConsumerWidget {
         imageFile: scanState.selectedImage,
         imageBytes: scanState.imageBytes,
         currentStep: scanState.currentStep ?? loc.translate('analyzing_title'),
+        onCancel: () => ref.read(scanProvider.notifier).cancelAnalysis(),
       );
     }
 
