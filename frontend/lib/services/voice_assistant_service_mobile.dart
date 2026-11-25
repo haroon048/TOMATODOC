@@ -2,6 +2,8 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../core/data/disease_repository.dart';
+
 /// Text-to-speech for Android / iOS / macOS / Windows via flutter_tts.
 ///
 /// The old stub did nothing on mobile, so the "Listen" button on the
@@ -35,7 +37,7 @@ class VoiceAssistantService {
     try {
       await _tts.stop();
       await _tts.setLanguage(_languageFor(langCode));
-      await _tts.setSpeechRate(0.7);
+      await _tts.setSpeechRate(0.55);
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);
@@ -44,6 +46,36 @@ class VoiceAssistantService {
 
   static void speakText(String text, String langCode) {
     unawaited(_speak(text, langCode));
+  }
+
+  static Future<void> _speakDisease(int classIndex, String langCode) async {
+    try {
+      await _tts.stop();
+      var voice = DiseaseRepository.speechVoice(langCode);
+      var text = DiseaseRepository.speechText(classIndex, langCode);
+      if (voice == 'ur-PK' && !await _isVoiceAvailable(voice)) {
+        voice = 'en-US';
+        text = DiseaseRepository.speechText(classIndex, 'en');
+      }
+      await _tts.setLanguage(voice);
+      await _tts.setSpeechRate(0.55);
+      await _tts.setPitch(1.0);
+      await _tts.setVolume(1.0);
+      await _tts.speak(text);
+    } catch (_) {}
+  }
+
+  static Future<bool> _isVoiceAvailable(String voice) async {
+    try {
+      final result = await _tts.isLanguageAvailable(voice);
+      return result == true || result == 1;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static void speakDisease({required int classIndex, required String langCode}) {
+    unawaited(_speakDisease(classIndex, langCode));
   }
 
   static void stopSpeech() {

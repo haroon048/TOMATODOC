@@ -391,4 +391,46 @@ class DiseaseRepository {
       ),
     },
   };
+
+  static const Map<String, String> _urSpeechLines = {
+    'Bacterial_Spot':
+        'بیکٹیریل اسپاٹ۔ بیکٹیریا کی بیماری جس سے پتوں اور پھلوں پر گہرے کالے دھبے بن جاتے ہیں۔',
+    'Early_Blight':
+        'ایرلی بلائٹ۔ فنگس کی بیماری جس میں پتوں پر نشانے جیسے حلقے بنتے ہیں۔',
+    'Healthy':
+        'صحت مند پودا۔ یہ ٹماٹر کا پتا بالکل صحت مند اور بیماریوں سے پاک ہے۔',
+    'Late_Blight':
+        'لیٹ بلائٹ۔ نہایت خطرناک بیماری جو دنوں میں پورا پودا اور پھل گلا کر کالا کر دیتی ہے۔',
+    'Leaf_Mold':
+        'لیف مولڈ۔ زیادہ نمی اور ٹنل میں پھپھوندی بنانے والی بیماری۔',
+    'Powdery_Mildew':
+        'پاؤڈری ملڈیو۔ پتوں پر سفید آٹے جیسا پاؤڈر جم جاتا ہے۔',
+    'Septoria_Leaf_Spot':
+        'سیپٹوریا لیف اسپاٹ۔ پتوں پر بے شمار چھوٹے کالے دھبے جو پتوں کو جھاڑ دیتے ہیں۔',
+    'Spider_Mites':
+        'اسپائیڈر مائٹس۔ باریک کیڑے جو پتوں کا رس چوستے ہیں اور جالا بناتے ہیں۔',
+    'Target_Spot':
+        'ٹارگٹ اسپاٹ۔ پتوں اور پھلوں پر بڑے گول دائروں والے دھبے۔',
+    'Tomato_Mosaic_Virus':
+        'موزیک وائرس۔ خطرناک وائرس جو پتوں کو بدشکل اور قد چھوٹا کر دیتا ہے۔',
+    'Tomato_Yellow_Leaf_Curl_Virus':
+        'یلو لیف کرل وائرس۔ سفید مکھی سے پھیلنے والا وائرس جو پتوں کو الٹ کر پیلا کر دیتا ہے۔',
+  };
+
+  static String urSpeechLine(int classIndex) {
+    final safeIndex =
+        (classIndex >= 0 && classIndex < classKeys.length) ? classIndex : 2;
+    return _urSpeechLines[classKeys[safeIndex]] ?? _urSpeechLines['Healthy']!;
+  }
+
+  static String speechText(int classIndex, String langCode) {
+    if (langCode.startsWith('ur')) return urSpeechLine(classIndex);
+    final disease = getDisease(classIndex, 'en');
+    return '${disease.displayName}. ${disease.description}';
+  }
+
+  static String speechVoice(String langCode) {
+    if (langCode.startsWith('ur')) return 'ur-PK';
+    return 'en-US';
+  }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:js_interop';
 
+import '../core/data/disease_repository.dart';
+
 @JS('speechSynthesis')
 external JSObject? get _speechSynthesis;
 
@@ -27,7 +29,7 @@ class VoiceAssistantService {
 
       synth.cancel();
       final utterance = JSSpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
+      utterance.rate = 0.55;
       utterance.pitch = 1.0;
 
       switch (langCode) {
@@ -49,6 +51,24 @@ class VoiceAssistantService {
           break;
       }
 
+      synth.speak(utterance);
+    } catch (_) {}
+  }
+
+  static void speakDisease({required int classIndex, required String langCode}) {
+    if (!kIsWeb) return;
+
+    try {
+      final synth = _speechSynthesis;
+      if (synth == null) return;
+
+      synth.cancel();
+      final utterance = JSSpeechSynthesisUtterance(
+        DiseaseRepository.speechText(classIndex, langCode),
+      );
+      utterance.rate = 0.55;
+      utterance.pitch = 1.0;
+      utterance.lang = DiseaseRepository.speechVoice(langCode);
       synth.speak(utterance);
     } catch (_) {}
   }

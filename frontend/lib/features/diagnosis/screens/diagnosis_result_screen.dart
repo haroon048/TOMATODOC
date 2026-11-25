@@ -65,12 +65,15 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     super.dispose();
   }
 
-  void _toggleSpeech(String text, String langCode) {
+  void _toggleSpeech(int classIndex, String langCode) {
     if (_isSpeaking) {
       VoiceAssistantService.stopSpeech();
       setState(() => _isSpeaking = false);
     } else {
-      VoiceAssistantService.speakText(text, langCode);
+      VoiceAssistantService.speakDisease(
+        classIndex: classIndex,
+        langCode: langCode,
+      );
       setState(() => _isSpeaking = true);
     }
   }
@@ -165,9 +168,6 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
       );
     }).toList();
 
-    final speechSummary =
-        '${prediction.name}. ${prediction.description}. ${loc.translate('severity_label')}: ${prediction.severity}.';
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -222,7 +222,10 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () => _toggleSpeech(speechSummary, currentLocale.languageCode),
+                    onTap: () => _toggleSpeech(
+                      prediction.classIndex,
+                      currentLocale.languageCode,
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                       child: Row(
