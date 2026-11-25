@@ -48,19 +48,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor:
+          isDark ? AppColors.darkBackground : AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => _finish(context),
-                child: Text(
-                  loc.translate('btn_skip'),
-                  style: TextStyle(
-                    color: isDark ? AppColors.gold : AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8, right: 20),
+                child: TextButton(
+                  onPressed: () => _finish(context),
+                  style: TextButton.styleFrom(
+                    backgroundColor: isDark
+                        ? AppColors.darkCard
+                        : AppColors.primaryLight,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  child: Text(
+                    loc.translate('btn_skip'),
+                    style: TextStyle(
+                      color: isDark ? AppColors.gold : AppColors.primaryDark,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ),

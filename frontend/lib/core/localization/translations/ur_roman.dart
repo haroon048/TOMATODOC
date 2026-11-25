@@ -152,11 +152,11 @@ const Map<String, String> urRomanTranslations = {
   'error_general': 'Ghair mutawaqqo khata aai. Dobara koshish karein.',
 
   // Onboarding
-  'onboarding_scan_title': 'Scan Karo',
+  'onboarding_scan_title': 'Patta Scan Karo',
   'onboarding_scan_desc': 'Tamatar ke patte ki photo lo — camera se ya gallery se. Saaf aur roshan photo behtar natija deti hai.',
-  'onboarding_detect_title': 'AI Detect Karega',
+  'onboarding_detect_title': 'AI Beemari Pehchane Ga',
   'onboarding_detect_desc': 'Hamari AI patte ki beemari pehchan kar confidence ke saath batayegi ke patte ko kya hua hai.',
-  'onboarding_treatment_title': 'Ilaaj Aur Healthy Fasal',
+  'onboarding_treatment_title': 'Ilaaj Aur Sehatmand Fasal',
   'onboarding_treatment_desc': 'Beemari ka ilaj, dawaai ki miqdaar aur bachao ki maloomat pao — taake fasal sehatmand rahe.',
   'btn_skip': 'Skip',
   'btn_get_started': 'SHURU KARO',

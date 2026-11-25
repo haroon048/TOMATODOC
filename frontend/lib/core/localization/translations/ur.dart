@@ -133,7 +133,7 @@ const Map<String, String> urTranslations = {
 
   // Onboarding
   'onboarding_scan_title': 'پتہ اسکین کریں',
-  'onboarding_scan_desc': 'ٹماٹر کے پتے کی تصویر لیں — کیمرے سے یا گیلری سے۔ صاف اور روشن تصویر بہترین نتیجہ دیتی ہے۔',
+  'onboarding_scan_desc': 'ٹماٹر کے پتے کی صاف تصویر لیں — کیمرے سے یا گیلری سے۔',
   'onboarding_detect_title': 'AI بیماری پہچانے گا',
   'onboarding_detect_desc': 'ہماری AI پتے کی بیماری پہچان کر اعتماد کے ساتھ بتائے گی کہ پتے کو کیا ہوا ہے۔',
   'onboarding_treatment_title': 'علاج اور صحت مند فصل',

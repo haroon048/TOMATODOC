@@ -152,11 +152,11 @@ const Map<String, String> enTranslations = {
 
   // Onboarding
   'onboarding_scan_title': 'Scan Your Leaf',
-  'onboarding_scan_desc': 'Take a photo of the tomato leaf with your camera or pick one from the gallery. A clear, well-lit photo gives the most accurate result.',
+  'onboarding_scan_desc': 'Take a clear photo of the tomato leaf with your camera or from the gallery.',
   'onboarding_detect_title': 'AI Detects the Disease',
-  'onboarding_detect_desc': 'Our AI analyses the leaf and identifies the disease, along with a confidence score for every result.',
+  'onboarding_detect_desc': 'Our AI reads the leaf and finds the disease — with a confidence score for every result.',
   'onboarding_treatment_title': 'Treatment & Healthy Crops',
-  'onboarding_treatment_desc': 'Get the right treatment, medicine dosage and prevention tips — so your crop stays healthy and productive.',
+  'onboarding_treatment_desc': 'Get the right treatment, dosage and prevention tips to keep your crop healthy.',
   'btn_skip': 'Skip',
   'btn_get_started': 'GET STARTED',
   'btn_next': 'NEXT',
