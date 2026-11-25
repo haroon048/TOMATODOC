@@ -166,6 +166,9 @@ const Map<String, String> enTranslations = {
   'login_required_body': 'Please login first to scan and detect disease. As a guest you can still explore the rest of the app.',
   'btn_login_now': 'Login Now',
   'btn_later': 'Later',
+  'login_benefit_scan': 'Scan leaves & detect disease',
+  'login_benefit_history': 'Save your diagnosis history',
+  'login_benefit_treatment': 'Get treatment & care tips',
   'sample_leaves_title': 'Try a Sample Leaf',
   'sample_leaves_subtitle': "Don't have your own photo? Tap a sample to test it.",
 

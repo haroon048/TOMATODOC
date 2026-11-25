@@ -167,6 +167,9 @@ const Map<String, String> urRomanTranslations = {
   'login_required_body': 'Scan aur disease detection ke liye pehle login karo. Guest ke tor par app ki baaki cheezein dekh sakte ho.',
   'btn_login_now': 'Login Karo',
   'btn_later': 'Baad Mein',
+  'login_benefit_scan': 'Patte scan karo aur bimari pehchano',
+  'login_benefit_history': 'Apni diagnosis history save karo',
+  'login_benefit_treatment': 'Ilaaj aur dekhbhaal ke mashware pao',
   'sample_leaves_subtitle': 'Apni photo nahi hai? Kisi sample par tap karo aur test karo.',
 
   // Forgot password / profile / backend
