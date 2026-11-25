@@ -15,7 +15,6 @@ class HomeHeader extends ConsumerWidget {
   });
 
   Widget _circleButton({
-    required bool isDark,
     required IconData icon,
     required VoidCallback onTap,
     required String tooltip,
@@ -24,27 +23,18 @@ class HomeHeader extends ConsumerWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: Colors.white.withValues(alpha: 0.18),
         shape: BoxShape.circle,
         border: Border.all(
-          color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+          color: Colors.white.withValues(alpha: 0.35),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.25)
-                : AppColors.shadow,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: IconButton(
         onPressed: onTap,
         icon: Icon(
           icon,
           size: 20,
-          color: isDark ? AppColors.gold : AppColors.primary,
+          color: Colors.white,
         ),
         tooltip: tooltip,
         padding: EdgeInsets.zero,
@@ -55,29 +45,30 @@ class HomeHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDarkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
     final initial = userName.isNotEmpty ? userName[0].toUpperCase() : 'F';
+    final topPadding = MediaQuery.of(context).padding.top;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20, topPadding + 14, 20, 20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isDark
-              ? [AppColors.darkCard, AppColors.darkSurface]
-              : [AppColors.primaryLight, AppColors.accentLight],
+          colors: Theme.of(context).brightness == Brightness.dark
+              ? [AppColors.primaryDark, const Color(0xFF065F46)]
+              : [const Color(0xFF34D399), const Color(0xFF059669)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.gold.withValues(alpha: 0.45),
+            width: 2,
+          ),
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.25)
-                : AppColors.shadow,
+            color: AppColors.primaryDark.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -89,23 +80,12 @@ class HomeHeader extends ConsumerWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: Colors.white.withValues(alpha: 0.22),
               shape: BoxShape.circle,
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.9),
                 width: 2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.35),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             alignment: Alignment.center,
             child: Text(
@@ -126,13 +106,11 @@ class HomeHeader extends ConsumerWidget {
                   'Hello, $userName',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.primaryDark,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -143,9 +121,7 @@ class HomeHeader extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.textSecondary,
+                    color: Colors.white.withValues(alpha: 0.85),
                   ),
                 ),
               ],
@@ -153,7 +129,6 @@ class HomeHeader extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           _circleButton(
-            isDark: isDark,
             icon: isDarkMode
                 ? Icons.light_mode_rounded
                 : Icons.dark_mode_rounded,
@@ -162,7 +137,6 @@ class HomeHeader extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           _circleButton(
-            isDark: isDark,
             icon: Icons.translate_rounded,
             tooltip: 'Change language',
             onTap: () {

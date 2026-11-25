@@ -6,7 +6,6 @@ import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/core/widgets/app_button.dart';
 import 'package:frontend/core/widgets/section_header.dart';
 import 'package:frontend/features/dashboard/widgets/home_header.dart';
-import 'package:frontend/features/dashboard/widgets/quick_action_buttons.dart';
 import 'package:frontend/features/dashboard/widgets/recent_diagnosis_card.dart';
 import 'package:frontend/features/scan/widgets/image_picker_card.dart';
 import 'package:frontend/features/scan/widgets/invalid_tomato_dialog.dart';
@@ -94,14 +93,6 @@ void main() {
       );
       expect(find.text('Try Again'), findsOneWidget);
       expect(find.text('New Image'), findsOneWidget);
-    });
-
-    testWidgets('QuickActionButtons do not overflow', (tester) async {
-      await _pump(
-        tester,
-        QuickActionButtons(onSourceSelected: (_) {}),
-      );
-      expect(find.byType(QuickActionButtons), findsOneWidget);
     });
 
     testWidgets('RecentDiagnosisCard with long name does not overflow',

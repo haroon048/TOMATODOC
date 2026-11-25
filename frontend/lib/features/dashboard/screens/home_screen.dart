@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -10,10 +9,8 @@ import '../../auth/widgets/login_required_dialog.dart';
 import '../../diagnosis/screens/diagnosis_detail_screen.dart';
 import '../../history/providers/history_provider.dart';
 import '../../library/screens/disease_library_screen.dart';
-import '../../scan/providers/scan_provider.dart';
 import '../widgets/hero_scan_card.dart';
 import '../widgets/home_header.dart';
-import '../widgets/quick_action_buttons.dart';
 import '../widgets/recent_diagnosis_card.dart';
 import '../widgets/sample_leaves_section.dart';
 
@@ -33,17 +30,6 @@ class HomeScreen extends ConsumerWidget {
       final loggedIn = await LoginRequiredDialog.show(context);
       if (!loggedIn || !context.mounted) return;
     }
-    onNavigateToScan();
-  }
-
-  Future<void> _handleQuickAction(
-      BuildContext context, WidgetRef ref, ImageSource source) async {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      final loggedIn = await LoginRequiredDialog.show(context);
-      if (!loggedIn || !context.mounted) return;
-    }
-    ref.read(scanProvider.notifier).pickImage(source, context: context);
     onNavigateToScan();
   }
 
@@ -95,26 +81,27 @@ class HomeScreen extends ConsumerWidget {
         (auth.isGuest ? 'Guest' : 'Farmer');
 
     return Scaffold(
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(historyProvider.notifier).loadHistory();
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header: avatar + greeting + theme/language
-                HomeHeader(
-                  userName: userName,
-                  subtitle: loc.translate('home_welcome'),
-                ),
-                const SizedBox(height: 20),
-
-                // Hero Scan Card CTA
-                HeroScanCard(
+      body: Column(
+        children: [
+          HomeHeader(
+            userName: userName,
+            subtitle: loc.translate('home_welcome'),
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  await ref.read(historyProvider.notifier).loadHistory();
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Hero Scan Card CTA
+                      HeroScanCard(
                   title: loc.translate('home_hero_title'),
                   subtitle: loc.translate('home_hero_subtitle'),
                   buttonText: loc.translate('btn_start_diagnosis'),
@@ -214,12 +201,6 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // Quick Actions (Camera / Gallery)
-                QuickActionButtons(
-                  onSourceSelected: (source) => _handleQuickAction(context, ref, source),
-                ),
-                const SizedBox(height: 28),
-
                 // Guest Sample Leaves
                 SampleLeavesSection(
                   onNavigateToScan: () => _handleScanTap(context),
@@ -300,6 +281,9 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ),
+        ),
+        ),
+      ],
       ),
     );
   }
