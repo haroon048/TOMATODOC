@@ -35,7 +35,7 @@ class VoiceAssistantService {
     try {
       await _tts.stop();
       await _tts.setLanguage(_languageFor(langCode));
-      await _tts.setSpeechRate(0.9);
+      await _tts.setSpeechRate(0.7);
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);

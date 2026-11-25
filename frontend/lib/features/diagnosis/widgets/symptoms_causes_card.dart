@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_decorations.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_card.dart';
 
@@ -52,19 +53,30 @@ class SymptomsCausesCard extends StatelessWidget {
     final headingColor = isDark ? AppColors.gold : AppColors.textPrimary;
     final bodyColor = isDark ? AppColors.cardBorder : AppColors.textSecondary;
     final dividerColor = isDark ? AppColors.darkCardBorder : AppColors.divider;
+    final chevronColor = isDark ? AppColors.gold : AppColors.primaryDark;
+    final tileShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppDecorations.borderRadiusLg),
+    );
 
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        shape: tileShape,
+        collapsedShape: tileShape,
+        backgroundColor: Colors.transparent,
+        collapsedBackgroundColor: Colors.transparent,
+        iconColor: chevronColor,
+        collapsedIconColor: chevronColor,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: _buildSectionHeader(
+          Icons.article_outlined,
+          loc.translate('disease_overview'),
+          headingColor,
+          isDark,
+        ),
         children: [
-          // Overview Description
-          _buildSectionHeader(
-            Icons.article_outlined,
-            loc.translate('disease_overview'),
-            headingColor,
-            isDark,
-          ),
-          const SizedBox(height: 10),
           Text(
             description,
             style: TextStyle(
@@ -73,7 +85,6 @@ class SymptomsCausesCard extends StatelessWidget {
               height: 1.55,
             ),
           ),
-
           if (symptoms.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -95,7 +106,6 @@ class SymptomsCausesCard extends StatelessWidget {
               ),
             ),
           ],
-
           if (prevention.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),

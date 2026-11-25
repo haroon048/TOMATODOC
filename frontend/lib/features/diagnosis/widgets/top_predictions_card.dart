@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_decorations.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../models/prediction_result.dart';
@@ -19,19 +20,51 @@ class TopPredictionsCard extends StatelessWidget {
 
     if (topPredictions.isEmpty) return const SizedBox.shrink();
 
+    final chevronColor = isDark ? AppColors.gold : AppColors.primaryDark;
+    final tileShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppDecorations.borderRadiusLg),
+    );
+
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            loc.translate('top_predictions'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.gold : AppColors.textPrimary,
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        shape: tileShape,
+        collapsedShape: tileShape,
+        backgroundColor: Colors.transparent,
+        collapsedBackgroundColor: Colors.transparent,
+        iconColor: chevronColor,
+        collapsedIconColor: chevronColor,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.primary.withValues(alpha: 0.18) : AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                Icons.bar_chart_rounded,
+                size: 17,
+                color: isDark ? AppColors.gold : AppColors.primaryDark,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                loc.translate('top_predictions'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.gold : AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        children: [
           ...topPredictions.asMap().entries.map((entry) {
             final index = entry.key;
             final item = entry.value;
