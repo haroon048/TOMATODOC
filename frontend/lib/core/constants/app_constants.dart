@@ -8,6 +8,7 @@ class AppConstants {
   static const String keyUserData = 'user_data';
   static const String keyLanguage = 'selected_language';
   static const String keyDiagnosisHistory = 'diagnosis_history';
+  static const String keyAssistantChatHistory = 'assistant_chat_history';
 
   // Languages
   static const String langEnglish = 'en';

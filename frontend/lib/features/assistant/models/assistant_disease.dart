@@ -11,6 +11,15 @@ class AssistantDisease {
     required this.recommendations,
   });
 
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'severity': severity,
+      'description': description,
+      'recommendations': recommendations,
+    };
+  }
+
   factory AssistantDisease.fromJson(Map<String, dynamic> json) {
     final recs = json['recommendations'];
     return AssistantDisease(

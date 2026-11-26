@@ -1,16 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../services/voice_assistant_service.dart';
 import '../models/chat_message.dart';
 import '../services/assistant_service.dart';
 
 class AssistantProvider extends ChangeNotifier {
+  static const int _maxStoredMessages = 50;
+
   final AssistantService _service;
   final SpeechToText _speech = SpeechToText();
 
   AssistantProvider({AssistantService? service})
-      : _service = service ?? AssistantService();
+      : _service = service ?? AssistantService() {
+    historyReady = _loadHistory();
+  }
+
+  late final Future<void> historyReady;
 
   final List<ChatMessage> _messages = [];
   List<ChatMessage> get messages => List.unmodifiable(_messages);
@@ -41,6 +51,7 @@ class AssistantProvider extends ChangeNotifier {
     final priorHistory = List<ChatMessage>.unmodifiable(_messages);
     _errorMessage = null;
     _messages.add(ChatMessage(isUser: true, text: trimmed));
+    await _saveHistory();
     _isTyping = true;
     notifyListeners();
     try {
@@ -57,6 +68,7 @@ class AssistantProvider extends ChangeNotifier {
           suggestions: reply.suggestions,
         ),
       );
+      await _saveHistory();
       _speak(reply.reply, langCode);
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -64,6 +76,45 @@ class AssistantProvider extends ChangeNotifier {
       _isTyping = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonStr = prefs.getString(AppConstants.keyAssistantChatHistory);
+      if (jsonStr == null || jsonStr.isEmpty) return;
+      final List<dynamic> decoded = json.decode(jsonStr);
+      final loaded = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(ChatMessage.fromJson)
+          .toList();
+      _messages
+        ..clear()
+        ..addAll(_trimmed(loaded));
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> _saveHistory() async {
+    try {
+      final trimmed = _trimmed(_messages);
+      if (trimmed.length != _messages.length) {
+        _messages
+          ..clear()
+          ..addAll(trimmed);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final jsonList = trimmed.map((m) => m.toJson()).toList();
+      await prefs.setString(
+        AppConstants.keyAssistantChatHistory,
+        json.encode(jsonList),
+      );
+    } catch (_) {}
+  }
+
+  List<ChatMessage> _trimmed(List<ChatMessage> messages) {
+    if (messages.length <= _maxStoredMessages) return messages;
+    return messages.sublist(messages.length - _maxStoredMessages);
   }
 
   Future<bool> startListening({required String langCode}) async {
