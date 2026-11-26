@@ -207,4 +207,10 @@ const Map<String, String> urRomanTranslations = {
   'assistant_listening': 'Sun raha hun… bolein',
   'assistant_empty': 'Tamatar ke patton ki beemariyon ke bare mein poochein — mic dabayein aur bolein, ya neeche likhein.',
   'assistant_mic_unavailable': 'Is device par mic available nahi hai.',
+  'mic_permission_needed':
+      'Bolne ke liye mic ki permission chahiye. App settings mein TOMATODOC ke liye Microphone allow karen.',
+  'speech_recognizer_unavailable':
+      'Is device par voice recognition available nahi hai. Check karen ke Google app install aur update hai.',
+  'voice_data_missing':
+      'Is zaban ki voice is phone par install nahi hai. Settings → Text-to-speech → Install voice data se install karen.',
 };

@@ -65,15 +65,26 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     super.dispose();
   }
 
-  void _toggleSpeech(int classIndex, String langCode) {
+  Future<void> _toggleSpeech(int classIndex, String langCode) async {
     if (_isSpeaking) {
       VoiceAssistantService.stopSpeech();
       setState(() => _isSpeaking = false);
     } else {
-      VoiceAssistantService.speakDisease(
+      final native = await VoiceAssistantService.speakDisease(
         classIndex: classIndex,
         langCode: langCode,
       );
+      if (!mounted) return;
+      if (!native) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).translate('voice_data_missing'),
+            ),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
       setState(() => _isSpeaking = true);
     }
   }

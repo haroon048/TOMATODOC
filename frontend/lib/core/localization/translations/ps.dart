@@ -209,4 +209,10 @@ const Map<String, String> psTranslations = {
   'assistant_listening': 'اورېدلم… ووایاست',
   'assistant_empty': 'د رومیانو د پاڼو د ناروغیو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
   'assistant_mic_unavailable': 'په دې آله کې مایک نشته.',
+  'mic_permission_needed':
+      'د ویلو لپاره د مایک اجازه پکار ده. د اپ په تنظیماتو کې د TOMATODOC لپاره Microphone ته اجازه ورکړئ.',
+  'speech_recognizer_unavailable':
+      'په دې آله کې د غږ پېژندنه نشته. وګورئ چې د Google اپ نصب او تازه دی.',
+  'voice_data_missing':
+      'د دې ژبې غږ په دې آله کې نشته. Settings → Text-to-speech → Install voice data کې یې نصب کړئ.',
 };

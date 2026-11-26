@@ -33,40 +33,75 @@ class VoiceAssistantService {
     }
   }
 
-  static double _rateForVoice(String voice) {
-    return voice.startsWith('en') ? 0.6 : 0.7;
+  static const Map<String, double> _speechRates = {
+    'en': 0.6,
+    'ur': 0.7,
+    'ur_roman': 0.7,
+    'ps': 0.7,
+    'pa': 0.7,
+    'sd': 0.7,
+  };
+
+  static double _rateForVoice(String langCode) {
+    return _speechRates[langCode] ?? 0.7;
   }
 
-  static Future<void> _speak(String text, String langCode) async {
+  static Future<bool> _speak(String text, String langCode) async {
     try {
+      final nativeVoice = _languageFor(langCode);
+      var voice = nativeVoice;
+      var native = true;
+      if (!await _isVoiceAvailable(nativeVoice)) {
+        native = false;
+        voice = await _fallbackVoice(langCode);
+      }
       await _tts.stop();
-      await _tts.setLanguage(_languageFor(langCode));
-      await _tts.setSpeechRate(_rateForVoice(_languageFor(langCode)));
+      await _tts.setLanguage(voice);
+      await _tts.setSpeechRate(_rateForVoice(langCode));
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);
-    } catch (_) {}
+      return native;
+    } catch (_) {
+      return false;
+    }
   }
 
-  static void speakText(String text, String langCode) {
-    unawaited(_speak(text, langCode));
+  static Future<String> _fallbackVoice(String langCode) async {
+    if ((langCode == 'pa' || langCode == 'ps') &&
+        await _isVoiceAvailable('ur-PK')) {
+      return 'ur-PK';
+    }
+    return 'en-US';
   }
 
-  static Future<void> _speakDisease(int classIndex, String langCode) async {
+  static Future<bool> speakText(String text, String langCode) {
+    return _speak(text, langCode);
+  }
+
+  static Future<bool> _speakDisease(int classIndex, String langCode) async {
     try {
       await _tts.stop();
       var voice = DiseaseRepository.speechVoice(langCode);
       var text = DiseaseRepository.speechText(classIndex, langCode);
-      if (voice == 'ur-PK' && !await _isVoiceAvailable(voice)) {
-        voice = 'en-US';
-        text = DiseaseRepository.speechText(classIndex, 'en');
+      var native = true;
+      if (!await _isVoiceAvailable(voice)) {
+        native = false;
+        if (voice == 'ur-PK') {
+          voice = 'en-US';
+          text = DiseaseRepository.speechText(classIndex, 'en');
+        }
       }
       await _tts.setLanguage(voice);
-      await _tts.setSpeechRate(_rateForVoice(voice));
+      final effectiveLang = voice == 'en-US' ? 'en' : langCode;
+      await _tts.setSpeechRate(_rateForVoice(effectiveLang));
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);
-    } catch (_) {}
+      return native;
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<bool> _isVoiceAvailable(String voice) async {
@@ -78,11 +113,13 @@ class VoiceAssistantService {
     }
   }
 
-  static void speakDisease({required int classIndex, required String langCode}) {
-    unawaited(_speakDisease(classIndex, langCode));
+  static Future<bool> speakDisease({required int classIndex, required String langCode}) {
+    return _speakDisease(classIndex, langCode);
   }
 
   static void stopSpeech() {
-    unawaited(_tts.stop());
+    try {
+      unawaited(_tts.stop().catchError((_) {}));
+    } catch (_) {}
   }
 }

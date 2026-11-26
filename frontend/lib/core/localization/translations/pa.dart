@@ -207,4 +207,10 @@ const Map<String, String> paTranslations = {
   'assistant_listening': 'سن رہیا ہاں… بولو',
   'assistant_empty': 'ٹماٹر دے پتیاں دیاں بیماریاں بارے پچھو — مائیک دباؤ تے بولو، یا تھلے لکھو۔',
   'assistant_mic_unavailable': 'ایس ڈیوائس تے مائیک دستیاب نہیں ہے۔',
+  'mic_permission_needed':
+      'بولن لئی مائیک دی اجازت چاہیدی اے۔ ایپ سیٹنگز وچ TOMATODOC لئی Microphone دی اجازت دیو۔',
+  'speech_recognizer_unavailable':
+      'ایس ڈیوائس تے آواز پہچانن دی سہولت دستیاب نہیں ہے۔ چیک کرو کہ Google ایپ انسٹال تے اپ ڈیٹ ہے۔',
+  'voice_data_missing':
+      'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے۔ Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
 };

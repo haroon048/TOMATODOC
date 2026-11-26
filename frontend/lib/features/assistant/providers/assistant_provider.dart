@@ -1,12 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../services/voice_assistant_service.dart';
 import '../models/chat_message.dart';
+import '../models/mic_issue.dart';
 import '../services/assistant_service.dart';
 
 class AssistantProvider extends ChangeNotifier {
@@ -15,12 +20,45 @@ class AssistantProvider extends ChangeNotifier {
   final AssistantService _service;
   final SpeechToText _speech = SpeechToText();
 
-  AssistantProvider({AssistantService? service})
-      : _service = service ?? AssistantService() {
+  static String historyKeyForUser(String? uid) {
+    if (uid == null) {
+      return '${AppConstants.keyAssistantChatHistory}_guest';
+    }
+    return '${AppConstants.keyAssistantChatHistory}_$uid';
+  }
+
+  static String? _firebaseUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Stream<String?> _firebaseAuthChanges() {
+    try {
+      return FirebaseAuth.instance
+          .authStateChanges()
+          .map((user) => user?.uid);
+    } catch (_) {
+      return const Stream.empty();
+    }
+  }
+
+  AssistantProvider({
+    AssistantService? service,
+    String? userId,
+    Stream<String?>? authStateChanges,
+  }) : _service = service ?? AssistantService() {
+    _currentUserId = userId ?? _firebaseUid();
     historyReady = _loadHistory();
+    _authSubscription =
+        (authStateChanges ?? _firebaseAuthChanges()).listen(_onAuthChanged);
   }
 
   late final Future<void> historyReady;
+  StreamSubscription<String?>? _authSubscription;
+  String? _currentUserId;
 
   final List<ChatMessage> _messages = [];
   List<ChatMessage> get messages => List.unmodifiable(_messages);
@@ -37,12 +75,28 @@ class AssistantProvider extends ChangeNotifier {
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
+  bool _voiceNotice = false;
+  bool get voiceNotice => _voiceNotice;
+
+  MicIssue? _micIssue;
+  MicIssue? get micIssue => _micIssue;
+
   String _recognizedText = '';
   String get recognizedText => _recognizedText;
 
   List<String> get suggestions {
     if (_messages.isEmpty || _messages.last.isUser) return <String>[];
     return _messages.last.suggestions;
+  }
+
+  Future<void> _onAuthChanged(String? uid) async {
+    if (uid == _currentUserId) return;
+    await historyReady;
+    await _saveHistory();
+    _currentUserId = uid;
+    _messages.clear();
+    await _loadHistory();
+    notifyListeners();
   }
 
   Future<void> sendMessage(String text, {required String langCode}) async {
@@ -69,7 +123,7 @@ class AssistantProvider extends ChangeNotifier {
         ),
       );
       await _saveHistory();
-      _speak(reply.reply, langCode);
+      _lastLangCode = langCode;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
     } finally {
@@ -81,7 +135,8 @@ class AssistantProvider extends ChangeNotifier {
   Future<void> _loadHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonStr = prefs.getString(AppConstants.keyAssistantChatHistory);
+      await prefs.remove(AppConstants.keyAssistantChatHistory);
+      final jsonStr = prefs.getString(historyKeyForUser(_currentUserId));
       if (jsonStr == null || jsonStr.isEmpty) return;
       final List<dynamic> decoded = json.decode(jsonStr);
       final loaded = decoded
@@ -106,7 +161,7 @@ class AssistantProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final jsonList = trimmed.map((m) => m.toJson()).toList();
       await prefs.setString(
-        AppConstants.keyAssistantChatHistory,
+        historyKeyForUser(_currentUserId),
         json.encode(jsonList),
       );
     } catch (_) {}
@@ -118,30 +173,82 @@ class AssistantProvider extends ChangeNotifier {
   }
 
   Future<bool> startListening({required String langCode}) async {
+    _micIssue = null;
     try {
-      _speechAvailable = await _speech.initialize();
-      if (!_speechAvailable) {
+      var status = await Permission.microphone.status;
+      if (status.isDenied) {
+        status = await Permission.microphone.request();
+      }
+      if (!status.isGranted) {
+        _micIssue = MicIssue.permission;
+        _speechAvailable = false;
         notifyListeners();
         return false;
       }
-      _recognizedText = '';
+    } catch (_) {
+      // Permission plugin unavailable (e.g. web) — fall through to the
+      // recognizer's own permission request inside initialize().
+    }
+    try {
+      _speechAvailable = await _speech.initialize();
+    } on PlatformException catch (_) {
+      _micIssue = MicIssue.recognizer;
+      _speechAvailable = false;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _micIssue = MicIssue.recognizer;
+      _speechAvailable = false;
+      notifyListeners();
+      return false;
+    }
+    if (!_speechAvailable) {
+      _micIssue = MicIssue.recognizer;
+      notifyListeners();
+      return false;
+    }
+    final localeId = await _resolveListenLocale(langCode);
+    _recognizedText = '';
+    try {
       await _speech.listen(
         listenOptions: SpeechListenOptions(
-          localeId: _speechLocale(langCode),
+          localeId: localeId,
         ),
         onResult: (result) {
           _recognizedText = result.recognizedWords;
           notifyListeners();
         },
       );
-      _isListening = true;
-      notifyListeners();
-      return true;
     } catch (_) {
+      _micIssue = MicIssue.recognizer;
       _isListening = false;
       notifyListeners();
       return false;
     }
+    _isListening = true;
+    notifyListeners();
+    return true;
+  }
+
+  Future<String> _resolveListenLocale(String langCode) async {
+    final desired = _speechLocale(langCode);
+    try {
+      final offered = await _speech.locales();
+      if (offered.any((locale) => locale.localeId == desired)) {
+        return desired;
+      }
+      final prefix = desired.split('-').first;
+      final sameLanguage = offered
+          .where((locale) => locale.localeId.split('-').first == prefix)
+          .toList();
+      if (sameLanguage.isNotEmpty) return sameLanguage.first.localeId;
+      const fallback = 'en-US';
+      if (offered.any((locale) => locale.localeId == fallback)) {
+        return fallback;
+      }
+      if (offered.isNotEmpty) return offered.first.localeId;
+    } catch (_) {}
+    return desired;
   }
 
   Future<void> stopListening() async {
@@ -152,22 +259,39 @@ class AssistantProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void speakMessage(ChatMessage message) {
+  Future<void> speakMessage(ChatMessage message) async {
     if (message.isUser || message.text.isEmpty) return;
-    VoiceAssistantService.speakText(message.text, _lastLangCode);
+    final native = await VoiceAssistantService.speakText(
+      message.text,
+      _lastLangCode,
+    );
+    if (!native && !_voiceNotice) {
+      _voiceNotice = true;
+      notifyListeners();
+    }
   }
 
   String _lastLangCode = 'en';
 
-  void clearError() {
-    _errorMessage = null;
+  void clearVoiceNotice() {
+    _voiceNotice = false;
     notifyListeners();
   }
 
-  void _speak(String text, String langCode) {
-    if (text.isEmpty) return;
-    _lastLangCode = langCode;
-    VoiceAssistantService.speakText(text, langCode);
+  void clearMicIssue() {
+    _micIssue = null;
+    notifyListeners();
+  }
+
+  Future<void> openMicSettings() async {
+    try {
+      await openAppSettings();
+    } catch (_) {}
+  }
+
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
   }
 
   String _speechLocale(String langCode) {
@@ -181,6 +305,7 @@ class AssistantProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _authSubscription?.cancel();
     _speech.cancel();
     VoiceAssistantService.stopSpeech();
     super.dispose();

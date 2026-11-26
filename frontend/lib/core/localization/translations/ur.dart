@@ -209,4 +209,10 @@ const Map<String, String> urTranslations = {
   'assistant_listening': 'سن رہا ہوں… بولیں',
   'assistant_empty': 'ٹماٹر کے پتوں کی بیماریوں کے بارے میں پوچھیں — مائیک دبائیں اور بولیں، یا نیچے لکھیں۔',
   'assistant_mic_unavailable': 'اس ڈیوائس پر مائیک دستیاب نہیں ہے۔',
+  'mic_permission_needed':
+      'بولنے کے لیے مائیک کی اجازت چاہیے۔ ایپ سیٹنگز میں TOMATODOC کے لیے Microphone کی اجازت دیں۔',
+  'speech_recognizer_unavailable':
+      'اس ڈیوائس پر آواز پہچاننے کی سہولت دستیاب نہیں ہے۔ چیک کریں کہ Google ایپ انسٹال اور اپ ڈیٹ ہے۔',
+  'voice_data_missing':
+      'اس زبان کی آواز اس فون پر انسٹال نہیں ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
 };

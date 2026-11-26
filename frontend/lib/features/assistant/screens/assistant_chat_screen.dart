@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../models/mic_issue.dart';
 import '../providers/assistant_provider.dart';
 import '../widgets/chat_bubble.dart';
 
@@ -44,6 +45,41 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
         SnackBar(content: Text(message)),
       );
     }
+    if (_provider.voiceNotice && mounted) {
+      _provider.clearVoiceNotice();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).translate('voice_data_missing'),
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+    if (_provider.micIssue != null && mounted) {
+      final issue = _provider.micIssue!;
+      _provider.clearMicIssue();
+      final loc = AppLocalizations.of(context);
+      if (issue == MicIssue.permission) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(loc.translate('mic_permission_needed')),
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: loc.translate('nav_settings'),
+              onPressed: () => _provider.openMicSettings(),
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(loc.translate('speech_recognizer_unavailable')),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
@@ -75,14 +111,7 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
       }
       return;
     }
-    final ok = await _provider.startListening(langCode: langCode);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).translate('assistant_mic_unavailable')),
-        ),
-      );
-    }
+    await _provider.startListening(langCode: langCode);
   }
 
   Widget _buildTypingBubble(bool isDark) {

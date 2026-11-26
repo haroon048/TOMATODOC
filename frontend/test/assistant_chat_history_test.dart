@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/core/constants/app_constants.dart';
 import 'package:frontend/features/assistant/models/assistant_disease.dart';
 import 'package:frontend/features/assistant/models/chat_message.dart';
+import 'package:frontend/features/assistant/models/mic_issue.dart';
 import 'package:frontend/features/assistant/providers/assistant_provider.dart';
 import 'package:frontend/features/assistant/services/assistant_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +99,7 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       final saved =
-          prefs.getString(AppConstants.keyAssistantChatHistory) ?? '';
+          prefs.getString(AssistantProvider.historyKeyForUser(null)) ?? '';
       final List<dynamic> decoded = json.decode(saved);
       expect(decoded.length, 2);
       expect(decoded.first['text'], 'Mere patte par safed daagh hain');
@@ -124,7 +125,7 @@ void main() {
         (i) => ChatMessage(isUser: i.isEven, text: 'Message $i').toJson(),
       );
       await prefs.setString(
-        AppConstants.keyAssistantChatHistory,
+        AssistantProvider.historyKeyForUser(null),
         json.encode(seeded),
       );
 
@@ -140,10 +141,133 @@ void main() {
 
       await provider.sendMessage('One more', langCode: 'en');
       final saved =
-          prefs.getString(AppConstants.keyAssistantChatHistory) ?? '';
+          prefs.getString(AssistantProvider.historyKeyForUser(null)) ?? '';
       final List<dynamic> decoded = json.decode(saved);
       expect(decoded.length, 50);
       expect(decoded.last['text'], 'Reply');
+    });
+  });
+
+  group('AssistantProvider per-user history', () {
+    test('two user ids get separate histories', () async {
+      final providerA = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Reply A'),
+        ),
+        userId: 'userA',
+      );
+      await providerA.historyReady;
+      await providerA.sendMessage('Hello from A', langCode: 'en');
+
+      final providerB = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Reply B'),
+        ),
+        userId: 'userB',
+      );
+      await providerB.historyReady;
+      expect(providerB.messages, isEmpty);
+      await providerB.sendMessage('Hello from B', langCode: 'en');
+
+      final reopenedA = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: ''),
+        ),
+        userId: 'userA',
+      );
+      await reopenedA.historyReady;
+      expect(reopenedA.messages.length, 2);
+      expect(reopenedA.messages.first.text, 'Hello from A');
+      expect(reopenedA.messages.last.text, 'Reply A');
+
+      final prefs = await SharedPreferences.getInstance();
+      final savedB =
+          prefs.getString(AssistantProvider.historyKeyForUser('userB')) ?? '';
+      final decodedB = json.decode(savedB) as List<dynamic>;
+      expect(decodedB.length, 2);
+      expect(decodedB.first['text'], 'Hello from B');
+      expect(decodedB.last['text'], 'Reply B');
+    });
+
+    test('guest history is separate from logged-in history', () async {
+      final guest = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Guest reply'),
+        ),
+      );
+      await guest.historyReady;
+      await guest.sendMessage('Hello guest', langCode: 'en');
+
+      final userA = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Reply A'),
+        ),
+        userId: 'userA',
+      );
+      await userA.historyReady;
+      expect(userA.messages, isEmpty);
+
+      final reopenedGuest = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: ''),
+        ),
+      );
+      await reopenedGuest.historyReady;
+      expect(reopenedGuest.messages.length, 2);
+      expect(reopenedGuest.messages.first.text, 'Hello guest');
+    });
+
+    test('switching users does not leak messages', () async {
+      final authChanges = StreamController<String?>();
+      final provider = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Reply A'),
+        ),
+        userId: 'userA',
+        authStateChanges: authChanges.stream,
+      );
+      await provider.historyReady;
+      await provider.sendMessage('Hello from A', langCode: 'en');
+      expect(provider.messages.length, 2);
+
+      authChanges.add('userB');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(provider.messages, isEmpty);
+
+      await provider.sendMessage('Hello from B', langCode: 'en');
+      expect(provider.messages.length, 2);
+      expect(provider.messages.first.text, 'Hello from B');
+
+      authChanges.add('userA');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(provider.messages.length, 2);
+      expect(provider.messages.first.text, 'Hello from A');
+      expect(provider.messages.last.text, 'Reply A');
+
+      final prefs = await SharedPreferences.getInstance();
+      final savedB =
+          prefs.getString(AssistantProvider.historyKeyForUser('userB')) ?? '';
+      final decodedB = json.decode(savedB) as List<dynamic>;
+      expect(decodedB.first['text'], 'Hello from B');
+
+      await authChanges.close();
+      provider.dispose();
+    });
+  });
+
+  group('AssistantProvider microphone failures', () {
+    test('startListening fails as recognizer issue when no platform',
+        () async {
+      final provider = AssistantProvider(
+        service: FakeHistoryAssistantService(
+          reply: const AssistantReply(reply: 'Reply'),
+        ),
+      );
+      await provider.historyReady;
+      final ok = await provider.startListening(langCode: 'ur_roman');
+      expect(ok, isFalse);
+      expect(provider.micIssue, MicIssue.recognizer);
+      provider.dispose();
     });
   });
 }

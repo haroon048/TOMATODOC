@@ -207,4 +207,10 @@ const Map<String, String> sdTranslations = {
   'assistant_listening': 'ٻڌي رهيو آهيان… ڳالهايو',
   'assistant_empty': 'ٽماٽي جي پنن جي بيمارين بابت پڇو — مائيڪ دٻايو ۽ ڳالهايو، يا هيٺ لکو.',
   'assistant_mic_unavailable': 'هن ڊوائيس تي مائيڪ دستياب ناهي.',
+  'mic_permission_needed':
+      'ڳالهائڻ لاءِ مائيڪ جي اجازت گهرجي. ايپ سيٽنگز ۾ TOMATODOC لاءِ Microphone جي اجازت ڏيو.',
+  'speech_recognizer_unavailable':
+      'هن ڊوائيس تي آواز سڃاڻڻ جي سهولت دستياب ناهي. چيڪ ڪريو ته Google ايپ انسٽال ۽ اپڊيٽ ٿيل آهي.',
+  'voice_data_missing':
+      'هن ٻوليءَ جو آواز هن فون تي انسٽال ناهي. Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
 };

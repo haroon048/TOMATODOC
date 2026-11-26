@@ -207,4 +207,10 @@ const Map<String, String> enTranslations = {
   'assistant_listening': 'Listening… speak now',
   'assistant_empty': 'Ask me about tomato leaf diseases — tap the mic and speak, or type below.',
   'assistant_mic_unavailable': 'Microphone is not available on this device.',
+  'mic_permission_needed':
+      'Microphone permission is needed to speak. Allow Microphone for TOMATODOC in app settings.',
+  'speech_recognizer_unavailable':
+      'Speech recognition is not available on this device. Check that the Google app is installed and updated.',
+  'voice_data_missing':
+      'The voice for this language is not installed on this phone. Install it from Settings → Text-to-speech → Install voice data.',
 };
