@@ -13,7 +13,7 @@ const Map<String, String> psTranslations = {
   // Auth Screens
   'login_title': 'ښه راغلاست',
   'login_subtitle': 'د رومیانو د پاڼو د ارزونې او ریکارډ لپاره ننوځئ',
-  'email_label': 'بریښنالیک پته',
+  'email_label': 'برېښنالیک پته',
   'email_hint': 'enter@email.com',
   'password_label': 'پټنوم (پاسورډ)',
   'password_hint': '••••••••',
@@ -27,8 +27,8 @@ const Map<String, String> psTranslations = {
   'have_account_prompt': 'مخکې حساب لرئ؟',
 
   // Validation
-  'err_email_required': 'بریښنالیک اړین دی',
-  'err_email_invalid': 'سم بریښنالیک داخل کړئ',
+  'err_email_required': 'برېښنالیک اړین دی',
+  'err_email_invalid': 'سم برېښنالیک داخل کړئ',
   'err_password_required': 'پاسورډ اړین دی',
   'err_password_min': 'پاسورډ باید لږترلږه ۶ توری وی',
   'err_password_mismatch': 'پاسورډونه سره سمون نه خوری',
@@ -53,7 +53,7 @@ const Map<String, String> psTranslations = {
   'btn_take_photo': 'انځور واخلئ (Camera)',
   'btn_upload_gallery': 'له ګالری غوره کړئ',
   'btn_change_image': 'انځور بدل کړئ',
-  'btn_analyze_leaf': 'پاڼه وڅیړئ (AI)',
+  'btn_analyze_leaf': 'پاڼه وڅېړئ (AI)',
   'supported_formats': 'فارمیټ: JPG, PNG, WEBP',
   'quality_tip_title': 'د غوره پایلې لپاره:',
   'quality_tip_1': 'لمر یا رڼا باید کافی وی',
@@ -62,9 +62,9 @@ const Map<String, String> psTranslations = {
 
   // Analysis State
   'analyzing_title': 'AI ارزونه کوی...',
-  'analyzing_step_1': 'انځور پورته کیږی...',
-  'analyzing_step_2': 'AI موډل نښې څیړی...',
-  'analyzing_step_3': 'درملنه چمتو کیږی...',
+  'analyzing_step_1': 'انځور پورته کېږی...',
+  'analyzing_step_2': 'AI موډل نښې څېړی...',
+  'analyzing_step_3': 'درملنه چمتو کېږی...',
   'please_wait': 'مهربانی وکړئ لږ انتظار وکړئ',
 
   // Result Screen
