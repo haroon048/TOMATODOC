@@ -37,7 +37,7 @@ class VoiceAssistantService {
     try {
       await _tts.stop();
       await _tts.setLanguage(_languageFor(langCode));
-      await _tts.setSpeechRate(1.0);
+      await _tts.setSpeechRate(0.8);
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);
@@ -58,7 +58,7 @@ class VoiceAssistantService {
         text = DiseaseRepository.speechText(classIndex, 'en');
       }
       await _tts.setLanguage(voice);
-      await _tts.setSpeechRate(1.0);
+      await _tts.setSpeechRate(0.8);
       await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
       await _tts.speak(text);
