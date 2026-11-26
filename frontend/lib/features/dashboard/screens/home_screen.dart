@@ -85,6 +85,7 @@ class HomeScreen extends ConsumerWidget {
         children: [
           HomeHeader(
             userName: userName,
+            photoUrl: auth.user?.photoUrl,
             subtitle: loc.translate('home_welcome'),
           ),
           Expanded(

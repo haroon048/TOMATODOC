@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_model.dart';
 
@@ -14,6 +15,7 @@ class AuthService {
       id: user.uid,
       fullName: user.displayName ?? _nameFromEmail(user.email ?? ''),
       email: user.email ?? '',
+      photoUrl: user.photoURL,
     );
   }
 
@@ -21,6 +23,27 @@ class AuthService {
     final nameStr = email.split('@').first;
     if (nameStr.isEmpty) return 'User';
     return nameStr[0].toUpperCase() + nameStr.substring(1);
+  }
+
+  Future<void> _syncProfileDoc({
+    String? fullName,
+    String? email,
+    String? photoUrl,
+  }) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return;
+      final data = <String, dynamic>{
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      if (fullName != null) data['fullName'] = fullName;
+      if (email != null) data['email'] = email;
+      if (photoUrl != null) data['photoUrl'] = photoUrl;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set(data, SetOptions(merge: true));
+    } catch (_) {}
   }
 
   Stream<UserModel?> get authStateChanges =>
@@ -56,6 +79,7 @@ class AuthService {
     await credential.user?.reload();
     final user = _mapUser(_auth.currentUser);
     if (user == null) throw Exception('Registration failed. Please try again.');
+    await _syncProfileDoc(fullName: fullName, email: email);
     return user;
   }
 
@@ -74,6 +98,38 @@ class AuthService {
     await user.reload();
     final updated = _mapUser(_auth.currentUser);
     if (updated == null) throw Exception('Profile update failed.');
+    await _syncProfileDoc(fullName: fullName);
+    return updated;
+  }
+
+  Future<void> updateEmailAddress(String newEmail) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    await user.verifyBeforeUpdateEmail(newEmail);
+  }
+
+  Future<void> reauthenticate(String password) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    final email = user.email;
+    if (email == null || email.isEmpty) {
+      throw Exception('No email on this account.');
+    }
+    final credential = EmailAuthProvider.credential(
+      email: email,
+      password: password,
+    );
+    await user.reauthenticateWithCredential(credential);
+  }
+
+  Future<UserModel> updatePhotoUrl(String photoUrl) async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    await user.updatePhotoURL(photoUrl);
+    await user.reload();
+    final updated = _mapUser(_auth.currentUser);
+    if (updated == null) throw Exception('Profile update failed.');
+    await _syncProfileDoc(photoUrl: photoUrl);
     return updated;
   }
 

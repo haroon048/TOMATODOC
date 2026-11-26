@@ -281,16 +281,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     CircleAvatar(
                       radius: 32,
                       backgroundColor: Colors.white,
-                      child: Text(
-                        user != null && user.fullName.isNotEmpty
-                            ? user.fullName[0].toUpperCase()
-                            : (isGuest ? 'G' : 'F'),
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryDark,
-                        ),
-                      ),
+                      backgroundImage: user?.photoUrl != null
+                          ? NetworkImage(user!.photoUrl!)
+                          : null,
+                      child: user?.photoUrl == null
+                          ? Text(
+                              user != null && user.fullName.isNotEmpty
+                                  ? user.fullName[0].toUpperCase()
+                                  : (isGuest ? 'G' : 'F'),
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryDark,
+                              ),
+                            )
+                          : null,
                     ),
                     const SizedBox(width: 16),
                     Expanded(

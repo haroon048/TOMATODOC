@@ -6,11 +6,13 @@ import '../../settings/widgets/language_selector_dialog.dart';
 
 class HomeHeader extends ConsumerWidget {
   final String userName;
+  final String? photoUrl;
   final String subtitle;
 
   const HomeHeader({
     super.key,
     required this.userName,
+    this.photoUrl,
     required this.subtitle,
   });
 
@@ -86,16 +88,24 @@ class HomeHeader extends ConsumerWidget {
                 color: Colors.white.withValues(alpha: 0.9),
                 width: 2,
               ),
+              image: photoUrl != null
+                  ? DecorationImage(
+                      image: NetworkImage(photoUrl!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             ),
             alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+            child: photoUrl == null
+                ? Text(
+                    initial,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  )
+                : null,
           ),
           const SizedBox(width: 14),
           Expanded(

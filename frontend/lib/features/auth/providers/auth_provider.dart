@@ -13,6 +13,8 @@ class AuthProvider extends ChangeNotifier {
   UserModel? _user;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _profileNotice;
+  bool _needsReauth = false;
   bool _isGuest = false;
 
   static const String _guestKey = 'guest_mode';
@@ -30,6 +32,8 @@ class AuthProvider extends ChangeNotifier {
   bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  String? get profileNotice => _profileNotice;
+  bool get needsReauth => _needsReauth;
 
   Future<void> loadGuestMode() async {
     final prefs = await SharedPreferences.getInstance();
@@ -117,12 +121,93 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> updateProfile(String fullName) async {
+  Future<bool> updateProfile({
+    required String fullName,
+    String? email,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    _profileNotice = null;
+    _needsReauth = false;
+    notifyListeners();
+    final ok = await _applyProfileUpdate(
+      fullName: fullName,
+      email: email,
+    );
+    _isLoading = false;
+    notifyListeners();
+    return ok;
+  }
+
+  Future<bool> reauthenticateAndUpdateProfile({
+    required String fullName,
+    String? email,
+    required String password,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    _profileNotice = null;
+    _needsReauth = false;
+    notifyListeners();
+    try {
+      await _authService.reauthenticate(password);
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = _friendlyError(e);
+      _needsReauth = false;
+      notifyListeners();
+      return false;
+    }
+    final ok = await _applyProfileUpdate(
+      fullName: fullName,
+      email: email,
+    );
+    _isLoading = false;
+    notifyListeners();
+    return ok;
+  }
+
+  Future<bool> _applyProfileUpdate({
+    required String fullName,
+    String? email,
+  }) async {
+    try {
+      final current = _user;
+      if (current == null) {
+        _errorMessage = 'No user logged in.';
+        return false;
+      }
+      final emailChanged =
+          email != null && email.isNotEmpty && email != current.email;
+      if (fullName != current.fullName) {
+        _user = await _authService.updateDisplayName(fullName);
+      }
+      if (emailChanged) {
+        await _authService.updateEmailAddress(email);
+        _profileNotice =
+            'Verification link sent to $email. Confirm it to complete the email change.';
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      final message = e.toString();
+      if (message.contains('requires-recent-login')) {
+        _needsReauth = true;
+        _errorMessage = 'Please enter your current password to continue.';
+      } else {
+        _errorMessage = _friendlyError(e);
+      }
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> updatePhotoUrl(String photoUrl) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
-      _user = await _authService.updateDisplayName(fullName);
+      _user = await _authService.updatePhotoUrl(photoUrl);
       _isLoading = false;
       notifyListeners();
       return true;
@@ -156,7 +241,8 @@ class AuthProvider extends ChangeNotifier {
     if (message.contains('user-not-found')) {
       return 'No account found with this email.';
     }
-    if (message.contains('wrong-password')) {
+    if (message.contains('wrong-password') ||
+        message.contains('invalid-credential')) {
       return 'Wrong password. Please try again.';
     }
     if (message.contains('email-already-in-use')) {
