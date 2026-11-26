@@ -29,7 +29,7 @@ class VoiceAssistantService {
 
       synth.cancel();
       final utterance = JSSpeechSynthesisUtterance(text);
-      utterance.rate = 0.55;
+      utterance.rate = 1.0;
       utterance.pitch = 1.0;
 
       switch (langCode) {
@@ -66,7 +66,7 @@ class VoiceAssistantService {
       final utterance = JSSpeechSynthesisUtterance(
         DiseaseRepository.speechText(classIndex, langCode),
       );
-      utterance.rate = 0.55;
+      utterance.rate = 1.0;
       utterance.pitch = 1.0;
       utterance.lang = DiseaseRepository.speechVoice(langCode);
       synth.speak(utterance);

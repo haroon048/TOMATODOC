@@ -153,6 +153,7 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
       listenable: _provider,
       builder: (context, _) {
         return Scaffold(
+          resizeToAvoidBottomInset: true,
           appBar: AppBar(
             title: Row(
               children: [
@@ -187,33 +188,35 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
             children: [
               Expanded(
                 child: _provider.messages.isEmpty && !_provider.isTyping
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.mic_rounded,
-                                size: 56,
-                                color: AppColors.primary,
+                    ? MediaQuery.of(context).viewInsets.bottom > 0
+                        ? const SizedBox.shrink()
+                        : Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.mic_rounded,
+                                    size: 56,
+                                    color: AppColors.primary,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    loc.translate('assistant_empty'),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.textSecondary,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 16),
-                              Text(
-                                loc.translate('assistant_empty'),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.textSecondary,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
+                            ),
+                          )
                     : ListView.builder(
                         controller: _scrollController,
                         padding: const EdgeInsets.symmetric(
@@ -237,11 +240,11 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
               ),
               _buildSuggestions(_provider),
               Container(
-                padding: EdgeInsets.only(
+                padding: const EdgeInsets.only(
                   left: 12,
                   right: 12,
                   top: 8,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+                  bottom: 12,
                 ),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkSurface : AppColors.surface,
