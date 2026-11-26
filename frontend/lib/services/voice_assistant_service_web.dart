@@ -20,6 +20,26 @@ extension _SynthMethodsExt on JSObject {
 }
 
 class VoiceAssistantService {
+  static String _languageFor(String langCode) {
+    switch (langCode) {
+      case 'ur':
+      case 'ur_roman':
+        return 'ur-PK';
+      case 'sd':
+        return 'ur-PK';
+      case 'pa':
+        return 'pa-PK';
+      case 'ps':
+        return 'ps-AF';
+      default:
+        return 'en-US';
+    }
+  }
+
+  static double _rateForVoice(String voice) {
+    return voice.startsWith('en') ? 0.6 : 0.8;
+  }
+
   static void speakText(String text, String langCode) {
     if (!kIsWeb) return;
 
@@ -29,27 +49,10 @@ class VoiceAssistantService {
 
       synth.cancel();
       final utterance = JSSpeechSynthesisUtterance(text);
-      utterance.rate = 0.8;
+      final lang = _languageFor(langCode);
+      utterance.rate = _rateForVoice(lang);
       utterance.pitch = 1.0;
-
-      switch (langCode) {
-        case 'ur':
-        case 'ur_roman':
-          utterance.lang = 'ur-PK';
-          break;
-        case 'sd':
-          utterance.lang = 'ur-PK';
-          break;
-        case 'pa':
-          utterance.lang = 'pa-PK';
-          break;
-        case 'ps':
-          utterance.lang = 'ps-AF';
-          break;
-        default:
-          utterance.lang = 'en-US';
-          break;
-      }
+      utterance.lang = lang;
 
       synth.speak(utterance);
     } catch (_) {}
@@ -63,12 +66,13 @@ class VoiceAssistantService {
       if (synth == null) return;
 
       synth.cancel();
+      final voice = DiseaseRepository.speechVoice(langCode);
       final utterance = JSSpeechSynthesisUtterance(
         DiseaseRepository.speechText(classIndex, langCode),
       );
-      utterance.rate = 0.8;
+      utterance.rate = _rateForVoice(voice);
       utterance.pitch = 1.0;
-      utterance.lang = DiseaseRepository.speechVoice(langCode);
+      utterance.lang = voice;
       synth.speak(utterance);
     } catch (_) {}
   }
