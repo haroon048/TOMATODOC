@@ -6,6 +6,9 @@ const Map<String, String> paTranslations = {
   // Common Navigation
   'nav_home': 'ہوم',
   'nav_scan': 'سکین',
+  'step_detect': 'تشخیص',
+  'step_treat': 'علاج',
+  'step_scanning': 'سکین ہو رہیا اے...',
   'nav_library': 'بیماری گائیڈ',
   'nav_history': 'پرانا ریکارڈ',
   'nav_settings': 'سیٹنگز',

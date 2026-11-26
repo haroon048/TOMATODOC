@@ -6,6 +6,9 @@ const Map<String, String> sdTranslations = {
   // Common Navigation
   'nav_home': 'مکيه صفحو',
   'nav_scan': 'اسڪين',
+  'step_detect': 'تشخيص',
+  'step_treat': 'علاج',
+  'step_scanning': 'اسڪين ٿي رهيو آهي...',
   'nav_library': 'بيمارين جي گائيڊ',
   'nav_history': 'تاريخ',
   'nav_settings': 'سيٽنگون',

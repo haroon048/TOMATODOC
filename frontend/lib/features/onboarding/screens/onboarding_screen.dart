@@ -39,6 +39,75 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  Widget _stepCard({
+    required IconData icon,
+    required String label,
+    required bool isDark,
+    Widget? iconOverride,
+  }) {
+    return Expanded(
+      child: Container(
+        height: 96,
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkCard : AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(24),
+          border: isDark
+              ? Border.all(color: AppColors.darkCardBorder, width: 1)
+              : null,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            iconOverride ??
+                Icon(icon, size: 28, color: AppColors.primary),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: TextStyle(
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.primaryDark,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _treatIcon() {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.eco_rounded, size: 26, color: AppColors.primary),
+          Positioned(
+            right: -4,
+            bottom: -2,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.5),
+              ),
+              child: const Icon(
+                Icons.add_rounded,
+                size: 10,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -53,33 +122,64 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8, right: 20),
-                child: TextButton(
-                  onPressed: () => _finish(context),
-                  style: TextButton.styleFrom(
-                    backgroundColor: isDark
-                        ? AppColors.darkCard
-                        : AppColors.primaryLight,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Row(
+                children: [
+                  Image.asset(
+                    'assets/images/logo.webp',
+                    width: 40,
+                    height: 40,
+                  ),
+                  const SizedBox(width: 10),
+                  RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'TOMATO',
+                          style: TextStyle(
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.primaryDark,
+                          ),
+                        ),
+                        const TextSpan(
+                          text: 'DOC',
+                          style: TextStyle(color: AppColors.primary),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Text(
-                    loc.translate('btn_skip'),
-                    style: TextStyle(
-                      color: isDark ? AppColors.gold : AppColors.primaryDark,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => _finish(context),
+                    style: TextButton.styleFrom(
+                      backgroundColor: isDark
+                          ? AppColors.darkCard
+                          : AppColors.primaryLight,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    child: Text(
+                      loc.translate('btn_skip'),
+                      style: TextStyle(
+                        color: isDark ? AppColors.gold : AppColors.primaryDark,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
             Expanded(
@@ -92,6 +192,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  _stepCard(
+                    icon: Icons.crop_free_rounded,
+                    label: loc.translate('nav_scan'),
+                    isDark: isDark,
+                  ),
+                  const SizedBox(width: 10),
+                  _stepCard(
+                    icon: Icons.search_rounded,
+                    label: loc.translate('step_detect'),
+                    isDark: isDark,
+                  ),
+                  const SizedBox(width: 10),
+                  _stepCard(
+                    icon: Icons.eco_rounded,
+                    label: loc.translate('step_treat'),
+                    isDark: isDark,
+                    iconOverride: _treatIcon(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -110,7 +236,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 28),
               child: AppButton(
@@ -127,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
           ],
         ),
       ),

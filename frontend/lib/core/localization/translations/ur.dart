@@ -6,6 +6,9 @@ const Map<String, String> urTranslations = {
   // Common Navigation
   'nav_home': 'ہوم',
   'nav_scan': 'سکین',
+  'step_detect': 'تشخیص',
+  'step_treat': 'علاج',
+  'step_scanning': 'سکین ہو رہا ہے...',
   'nav_library': 'بیماری گائیڈ',
   'nav_history': 'ہسٹری',
   'nav_settings': 'سیٹنگز',

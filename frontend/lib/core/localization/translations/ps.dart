@@ -6,6 +6,9 @@ const Map<String, String> psTranslations = {
   // Common Navigation
   'nav_home': 'کور',
   'nav_scan': 'سکین',
+  'step_detect': 'تشخیص',
+  'step_treat': 'درملنه',
+  'step_scanning': 'سکین کېږي...',
   'nav_library': 'د ناروغیو لارښود',
   'nav_history': 'تاریخچه',
   'nav_settings': 'تنظیمات',

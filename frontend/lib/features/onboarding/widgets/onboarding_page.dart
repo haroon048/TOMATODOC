@@ -7,11 +7,44 @@ class OnboardingPage extends StatelessWidget {
 
   const OnboardingPage({super.key, required this.item});
 
+  Widget _corner({
+    required bool top,
+    required bool left,
+    required Color color,
+  }) {
+    return Positioned(
+      top: top ? 14 : null,
+      bottom: top ? null : 14,
+      left: left ? 14 : null,
+      right: left ? null : 14,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          border: Border(
+            top: top
+                ? BorderSide(color: color, width: 3)
+                : BorderSide.none,
+            bottom: top
+                ? BorderSide.none
+                : BorderSide(color: color, width: 3),
+            left: left
+                ? BorderSide(color: color, width: 3)
+                : BorderSide.none,
+            right: left
+                ? BorderSide.none
+                : BorderSide(color: color, width: 3),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
-    final cardHeight = (screenHeight * 0.42).clamp(280.0, 360.0);
+    final cardHeight = (screenHeight * 0.36).clamp(240.0, 300.0);
 
     return SingleChildScrollView(
       child: Column(
@@ -48,33 +81,81 @@ class OnboardingPage extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(28),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Image.asset(
-                    item.imagePath,
-                    fit: BoxFit.contain,
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Image.asset(
+                        item.imagePath,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    _corner(top: true, left: true, color: AppColors.primary),
+                    _corner(top: true, left: false, color: AppColors.primary),
+                    _corner(top: false, left: true, color: AppColors.primary),
+                    _corner(top: false, left: false, color: AppColors.primary),
+                    if (item.badgeLabel != null)
+                      Positioned(
+                        bottom: 16,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.darkCard.withValues(alpha: 0.9)
+                                  : Colors.white.withValues(alpha: 0.88),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.autorenew_rounded,
+                                  size: 16,
+                                  color: AppColors.primaryDark,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  item.badgeLabel!,
+                                  style: const TextStyle(
+                                    color: AppColors.primaryDark,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
               item.title,
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.start,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
                 color: isDark
                     ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary,
+                    : AppColors.primaryDark,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
@@ -89,7 +170,7 @@ class OnboardingPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
         ],
       ),
     );

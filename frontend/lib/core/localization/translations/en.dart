@@ -6,6 +6,9 @@ const Map<String, String> enTranslations = {
   // Common Navigation
   'nav_home': 'Home',
   'nav_scan': 'Scan',
+  'step_detect': 'Detect',
+  'step_treat': 'Treat',
+  'step_scanning': 'Scanning...',
   'nav_library': 'Disease Guide',
   'nav_library_short': 'Guide',
 

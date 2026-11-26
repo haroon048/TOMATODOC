@@ -17,6 +17,7 @@ class OnboardingProvider extends ChangeNotifier {
           imagePath: 'assets/images/onboarding_scan.webp',
           title: loc.translate('onboarding_scan_title'),
           description: loc.translate('onboarding_scan_desc'),
+          badgeLabel: loc.translate('step_scanning'),
         ),
         OnboardingItem(
           imagePath: 'assets/images/onboarding_detect.webp',
