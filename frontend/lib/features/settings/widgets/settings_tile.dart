@@ -77,7 +77,15 @@ class SettingsTile extends StatelessWidget {
               : null),
     );
 
-    if (grouped) return tile;
+    if (grouped) {
+      return Material(
+        color: cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: tile,
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
