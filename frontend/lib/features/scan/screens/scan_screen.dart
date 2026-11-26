@@ -34,12 +34,15 @@ class ScanScreen extends ConsumerWidget {
 
     if (result != null && result.isTomatoValid && result.prediction != null) {
       final scanState = ref.read(scanProvider);
+      final imageFile = scanState.selectedImage;
+      final imageBytes = scanState.imageBytes;
+      notifier.clearSelectedImage();
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => DiagnosisResultScreen(
             result: result,
-            imageFile: scanState.selectedImage,
-            imageBytes: scanState.imageBytes,
+            imageFile: imageFile,
+            imageBytes: imageBytes,
           ),
         ),
       );
