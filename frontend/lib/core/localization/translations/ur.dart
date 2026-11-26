@@ -10,6 +10,18 @@ const Map<String, String> urTranslations = {
   'step_treat': 'علاج',
   'step_scanning': 'سکین ہو رہا ہے...',
   'nav_library': 'بیماری گائیڈ',
+  'nav_library_short': 'گائیڈ',
+
+  // Disease Guide filters
+  'cat_all': 'تمام',
+  'cat_healthy': 'صحت مند',
+  'cat_fungal': 'فنگس',
+  'cat_bacterial': 'بیکٹیریا',
+  'cat_viral': 'وائرس',
+  'cat_pest': 'کیڑے',
+  'library_no_results': 'کوئی بیماری نہیں ملی',
+  'library_no_results_sub': 'دوسری تلاش یا فلٹر آزمائیں',
+  'search_disease_hint': 'بیماری تلاش کریں...',
   'nav_history': 'ہسٹری',
   'nav_settings': 'سیٹنگز',
 
@@ -26,6 +38,8 @@ const Map<String, String> urTranslations = {
   'full_name_hint': 'مثال: علی خان',
   'btn_login': 'لاگ ان کریں',
   'btn_register': 'اکاؤنٹ بنائیں',
+  'signing_in': 'سائن ان ہو رہا ہے…',
+  'creating_account': 'اکاؤنٹ بن رہا ہے…',
   'no_account_prompt': 'کیا آپ کا اکاؤنٹ نہیں ہے؟',
   'have_account_prompt': 'پہلے سے اکاؤنٹ موجود ہے؟',
 
@@ -52,6 +66,10 @@ const Map<String, String> urTranslations = {
   // Scan Screen
   'scan_title': 'ٹماٹر کا پتہ سکین کریں',
   'scan_instructions': 'ٹماٹر کے ایک پتے کی صاف اور روشن تصویر لیں یا گیلری سے منتخب کریں۔',
+  'camera_label': 'کیمرہ',
+  'gallery_label': 'گیلری',
+  'take_photo_sub': 'اپنے کیمرے سے تصویر لیں',
+  'gallery_sub': 'اپنے فون سے منتخب کریں',
   'btn_take_photo': 'تصویر لیں',
   'btn_upload_gallery': 'گیلری سے اپ لوڈ کریں',
   'btn_change_image': 'تصویر تبدیل کریں',
@@ -85,6 +103,7 @@ const Map<String, String> urTranslations = {
 
   // Treatment Screen
   'treatment_title': 'علاج کی رہنمائی',
+  'about_disease': 'اس بیماری کے بارے میں',
   'chemical_treatment': 'کیمیائی علاج',
   'organic_treatment': 'نامیاتی (قدرتی) علاج',
   'dosage_instructions': 'خوارک اور استعمال کی ہدایات',
@@ -115,6 +134,8 @@ const Map<String, String> urTranslations = {
   'account_section': 'اکاؤنٹ',
   'profile_label': 'صارف کا پروفائل',
   'logout_label': 'لاگ آؤٹ',
+  'logout_confirm_title': 'لاگ آؤٹ',
+  'logout_confirm_body': 'کیا آپ واقعی اپنے اکاؤنٹ سے لاگ آؤٹ کرنا چاہتے ہیں؟',
   'language_section': 'زبان',
   'current_language': 'اردو',
   'switch_language': 'زبان منتخب کریں',
@@ -145,7 +166,44 @@ const Map<String, String> urTranslations = {
   'btn_get_started': 'شروع کریں',
   'btn_next': 'اگلا',
 
+  // Login gate & samples
+  'login_required_title': 'لاگ ان ضروری ہے',
+  'login_required_body': 'پتے سکین کرنے اور بیماری معلوم کرنے کے لیے پہلے لاگ ان کریں۔ مہمان کے طور پر آپ ایپ کا باقی حصہ دیکھ سکتے ہیں۔',
+  'btn_login_now': 'ابھی لاگ ان کریں',
+  'btn_later': 'بعد میں',
+  'login_benefit_scan': 'پتے سکین کریں اور بیماری معلوم کریں',
+  'login_benefit_history': 'اپنی تشخیص کی ہسٹری محفوظ کریں',
+  'login_benefit_treatment': 'علاج اور دیکھ بھال کی تجاویز حاصل کریں',
+  'sample_leaves_title': 'نمونے کا پتہ آزمائیں',
+  'sample_leaves_subtitle': 'اپنی تصویر نہیں ہے؟ جانچنے کے لیے کسی نمونے پر ٹیپ کریں۔',
+
   // Voice Assistant
+  // Forgot password / profile / backend
+  'forgot_password': 'پاسورڈ بھول گئے؟',
+  'forgot_password_enter_email': 'برائے مہربانی پہلے اپنا ای میل درج کریں۔',
+  'reset_email_sent': 'پاسورڈ ری سیٹ کرنے والی ای میل بھیج دی گئی ہے۔ اپنا ان باکس چیک کریں۔',
+  'edit_profile': 'پروفائل ایڈٹ کریں',
+  'backend_section': 'بیک اینڈ / سرور',
+  'backend_url_label': 'بیک اینڈ URL',
+  'backend_status_connected': 'منسلک',
+  'backend_status_unreachable': 'ناقابل رسائی',
+  'backend_status_checking': 'چیک ہو رہا ہے…',
+  'danger_zone': 'خطرناک زون',
+  'theme_light': 'روشن',
+  'theme_dark': 'تاریک',
+  'btn_save': 'محفوظ کریں',
+  'new_password_label': 'نیا پاسورڈ',
+  'confirm_new_password_label': 'نیا پاسورڈ تصدیق کریں',
+  'profile_updated': 'پروفائل اپڈیٹ ہو گیا۔',
+  'password_changed': 'پاسورڈ تبدیل ہو گیا۔',
+  'password_min': 'پاسورڈ کم از کم 6 حروف کا ہونا چاہیے۔',
+  'password_mismatch': 'پاسورڈ میچ نہیں کر رہے۔',
+
+  // History delete
+  'delete_record_title': 'یہ ریکارڈ حذف کریں؟',
+  'delete_record_body': 'ہسٹری سے ہٹا دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔',
+  'btn_delete': 'حذف کریں',
+
   'assistant_title': 'وائس اسسٹنٹ',
   'assistant_input_hint': 'اپنا سوال لکھیں یا بولیں…',
   'assistant_listening': 'سن رہا ہوں… بولیں',

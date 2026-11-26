@@ -10,6 +10,18 @@ const Map<String, String> paTranslations = {
   'step_treat': 'علاج',
   'step_scanning': 'سکین ہو رہیا اے...',
   'nav_library': 'بیماری گائیڈ',
+  'nav_library_short': 'گائیڈ',
+
+  // Disease Guide filters
+  'cat_all': 'سارے',
+  'cat_healthy': 'صحت مند',
+  'cat_fungal': 'فنگس',
+  'cat_bacterial': 'بیکٹیریا',
+  'cat_viral': 'وائرس',
+  'cat_pest': 'کیڑے',
+  'library_no_results': 'کوئی بیماری نئیں لبھی',
+  'library_no_results_sub': 'ہور تلاش یا فلٹر آزماؤ',
+  'search_disease_hint': 'بیماری لبھو...',
   'nav_history': 'پرانا ریکارڈ',
   'nav_settings': 'سیٹنگز',
 
@@ -26,6 +38,8 @@ const Map<String, String> paTranslations = {
   'full_name_hint': 'جیویں: علی خان',
   'btn_login': 'لاگ ان کرو',
   'btn_register': 'کھاتا بناؤ',
+  'signing_in': 'لاگ ان ہو ریا اے…',
+  'creating_account': 'کھاتا بن ریا اے…',
   'no_account_prompt': 'کھاتا نئیں بنیا؟',
   'have_account_prompt': 'پہلاں توں کھاتا ہے؟',
 
@@ -53,6 +67,10 @@ const Map<String, String> paTranslations = {
   // Scan Screen
   'scan_title': 'ٹماٹر دا پتہ سکین کرو',
   'scan_instructions': 'ٹماٹر دے اک پتے دی صاف فوٹو کھچو یا گیلری توں چُنو۔',
+  'camera_label': 'کیمرہ',
+  'gallery_label': 'گیلری',
+  'take_photo_sub': 'کیمرے نال فوٹو کھچو',
+  'gallery_sub': 'اپنے فون چوں چُنو',
   'btn_take_photo': 'فوٹو کھچو (Camera)',
   'btn_upload_gallery': 'گیلری چوں چُنو',
   'btn_change_image': 'فوٹو بدلو',
@@ -86,6 +104,7 @@ const Map<String, String> paTranslations = {
 
   // Treatment Screen
   'treatment_title': 'علاج تے بچاؤ دے طریقے',
+  'about_disease': 'ایس بیماری بارے',
   'chemical_treatment': 'دوائی نال علاج',
   'organic_treatment': 'دیسی / قدرتی علاج',
   'dosage_instructions': 'دوائی دی مقدار تے طریقہ',
@@ -116,6 +135,8 @@ const Map<String, String> paTranslations = {
   'account_section': 'کھاتا',
   'profile_label': 'پروفائل',
   'logout_label': 'لاگ آؤٹ',
+  'logout_confirm_title': 'لاگ آؤٹ',
+  'logout_confirm_body': 'کی تسیں اپنے کھاتے چوں لاگ آؤٹ کرنا چاہندے او؟',
   'language_section': 'بولی (Language)',
   'current_language': 'پنجابی',
   'switch_language': 'بولی چُنو',
@@ -136,6 +157,51 @@ const Map<String, String> paTranslations = {
   'error_general': 'کوئی خرابی ہو گئی اے۔',
 
   // Voice Assistant
+  // Onboarding
+  'onboarding_scan_title': 'اپنا پتہ سکین کرو',
+  'onboarding_scan_desc': 'ٹماٹر دے پتے دی صاف فوٹو کھچو — کیمرے نال یا گیلری چوں۔',
+  'onboarding_detect_title': 'AI بیماری لبھے گا',
+  'onboarding_detect_desc': 'ساڈی AI پتہ پڑھ کے بیماری لبھدی اے — ہر نتیجے نال اعتماد دا نمبر۔',
+  'onboarding_treatment_title': 'علاج تے صحت مند فصل',
+  'onboarding_treatment_desc': 'صحیح علاج، دوائی دی مقدار تے بچاؤ دیاں تدبیراں پاؤ — تاکہ فصل صحت مند رہے۔',
+  'btn_skip': 'چھڈو',
+  'btn_get_started': 'شروع کرو',
+  'btn_next': 'اگلا',
+
+  // Login gate & samples
+  'login_required_title': 'لاگ ان ضروری اے',
+  'login_required_body': 'پتے سکین کرن تے بیماری لبھن لئی پہلاں لاگ ان کرو۔ مہمان دے طور تے تسیں ایپ دا باقی حصہ ویکھ سکدے او۔',
+  'btn_login_now': 'ہنے لاگ ان کرو',
+  'btn_later': 'بعد چ',
+  'login_benefit_scan': 'پتے سکین کرو تے بیماری لبھو',
+  'login_benefit_history': 'اپنی تشخیص دی ہسٹری سانبھ لوو',
+  'login_benefit_treatment': 'علاج تے دیکھ بھال دیاں تدبیراں پاؤ',
+  'sample_leaves_subtitle': 'اپنی فوٹو نئیں اے؟ ٹیسٹ کرن لئی کسے سیمپل تے ٹچ کرو۔',
+
+  // Forgot password / profile / backend
+  'forgot_password': 'پاسورڈ بھل گیا؟',
+  'forgot_password_enter_email': 'پہلاں اپنی ای میل لکھو۔',
+  'reset_email_sent': 'پاسورڈ بدلن دی ای میل بھیج دتی گئی اے۔ اپنا ان باکس ویکھو۔',
+  'edit_profile': 'پروفائل بدلو',
+  'backend_section': 'بیک اینڈ / سرور',
+  'backend_url_label': 'بیک اینڈ URL',
+  'backend_status_connected': 'جُڑیا ہویا',
+  'backend_status_unreachable': 'نئیں جُڑیا',
+  'backend_status_checking': 'چیک ہو ریا اے…',
+  'danger_zone': 'خطرے والا حصہ',
+  'theme_light': 'روشن',
+  'theme_dark': 'ہنیرا',
+  'btn_save': 'سانبھ لوو',
+  'new_password_label': 'نواں پاسورڈ',
+  'confirm_new_password_label': 'نواں پاسورڈ پکا کرو',
+  'profile_updated': 'پروفائل اپڈیٹ ہو گیا۔',
+  'password_changed': 'پاسورڈ بدل گیا۔',
+  'password_min': 'پاسورڈ گھٹو گھٹ 6 اکھراں دا ہووے۔',
+  'password_mismatch': 'پاسورڈ رلدے نئیں پئے۔',
+  'delete_record_title': 'ایہ ریکارڈ ڈیلیٹ کر دئیے؟',
+  'delete_record_body': 'ہسٹری چوں ہٹا دتا جائے گا۔ ایہ واپس نئیں ہو سکدا۔',
+  'btn_delete': 'ڈیلیٹ کرو',
+
   'assistant_title': 'وائس اسسٹنٹ',
   'assistant_input_hint': 'اپنا سوال لکھو یا بولو…',
   'assistant_listening': 'سن رہیا ہاں… بولو',

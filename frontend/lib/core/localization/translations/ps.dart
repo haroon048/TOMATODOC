@@ -8,8 +8,20 @@ const Map<String, String> psTranslations = {
   'nav_scan': 'سکین',
   'step_detect': 'تشخیص',
   'step_treat': 'درملنه',
-  'step_scanning': 'سکین کېږي...',
+  'step_scanning': 'سکین کېږی...',
   'nav_library': 'د ناروغیو لارښود',
+  'nav_library_short': 'لارښود',
+
+  // Disease Guide filters
+  'cat_all': 'ټول',
+  'cat_healthy': 'روغ',
+  'cat_fungal': 'فنګسی',
+  'cat_bacterial': 'باکټریایی',
+  'cat_viral': 'وایروسی',
+  'cat_pest': 'آفتونه',
+  'library_no_results': 'کومه ناروغی ونه موندل شوه',
+  'library_no_results_sub': 'بله پلټنه یا فلټر وازمایئ',
+  'search_disease_hint': 'ناروغی ولټوئ...',
   'nav_history': 'تاریخچه',
   'nav_settings': 'تنظیمات',
 
@@ -26,6 +38,8 @@ const Map<String, String> psTranslations = {
   'full_name_hint': 'لکه: علی خان',
   'btn_login': 'ننوتل',
   'btn_register': 'حساب جوړول',
+  'signing_in': 'ننوتل کېږی…',
+  'creating_account': 'حساب جوړېږی…',
   'no_account_prompt': 'حساب نه لرئ؟',
   'have_account_prompt': 'مخکې حساب لرئ؟',
 
@@ -53,6 +67,10 @@ const Map<String, String> psTranslations = {
   // Scan Screen
   'scan_title': 'د رومیانو پاڼه سکین کړئ',
   'scan_instructions': 'د یوې پاڼې روښانه انځور واخلئ یا له ګالری څخه غوره کړئ.',
+  'camera_label': 'کیمره',
+  'gallery_label': 'ګالری',
+  'take_photo_sub': 'له خپلې کیمرې انځور واخلئ',
+  'gallery_sub': 'له خپل ټلیفون څخه غوره کړئ',
   'btn_take_photo': 'انځور واخلئ (Camera)',
   'btn_upload_gallery': 'له ګالری غوره کړئ',
   'btn_change_image': 'انځور بدل کړئ',
@@ -86,6 +104,7 @@ const Map<String, String> psTranslations = {
 
   // Treatment Screen
   'treatment_title': 'د درملنې او مخنیوی لارې',
+  'about_disease': 'د دې ناروغۍ په اړه',
   'chemical_treatment': 'کیمیاوی درملنه',
   'organic_treatment': 'طبیعی / عضوی درملنه',
   'dosage_instructions': 'د درملو اندازه او طریقه',
@@ -116,6 +135,8 @@ const Map<String, String> psTranslations = {
   'account_section': 'حساب',
   'profile_label': 'پروفایل',
   'logout_label': 'وتل',
+  'logout_confirm_title': 'وتل',
+  'logout_confirm_body': 'ایا تاسو باوری یاست چې له خپل حساب څخه ووځئ؟',
   'language_section': 'ژبه (Language)',
   'current_language': 'پښتو',
   'switch_language': 'ژبه غوره کړئ',
@@ -136,9 +157,56 @@ const Map<String, String> psTranslations = {
   'error_general': 'ناڅاپی تېروتنه رامنځته شوه.',
 
   // Voice Assistant
+  // Onboarding
+  'onboarding_scan_title': 'خپله پاڼه سکین کړئ',
+  'onboarding_scan_desc': 'د رومیانو د پاڼې روښانه انځور واخلئ — له کیمرې یا له ګالری څخه.',
+  'onboarding_detect_title': 'AI ناروغی پېژنی',
+  'onboarding_detect_desc': 'زموږ AI پاڼه لولی او ناروغی پیدا کوی — د هرې پایلې لپاره د باور نمرې سره.',
+  'onboarding_treatment_title': 'درملنه او صحتمند فصل',
+  'onboarding_treatment_desc': 'سمه درملنه، د درملو اندازه او د مخنیوی لارښوونې ترلاسه کړئ ترڅو ستاسو فصل روغ پاتې شی.',
+  'btn_skip': 'تېر شئ',
+  'btn_get_started': 'پیل کړئ',
+  'btn_next': 'بل',
+
+  // Login gate & samples
+  'login_required_title': 'ننوتل اړین دی',
+  'login_required_body': 'مهربانی وکړئ لومړی ننوځئ ترڅو پاڼې سکین او ناروغی معلومه کړئ. د مېلمه په توګه تاسو کولای شئ د اپلیکیشن نورې برخې وګورئ.',
+  'btn_login_now': 'اوس ننوځئ',
+  'btn_later': 'وروسته',
+  'login_benefit_scan': 'پاڼې سکین کړئ او ناروغی معلومه کړئ',
+  'login_benefit_history': 'خپل د تشخیص تاریخچه خوندی کړئ',
+  'login_benefit_treatment': 'د درملنې او ساتنې لارښوونې ترلاسه کړئ',
+  'sample_leaves_subtitle': 'خپل انځور نه لرئ؟ د ازموینې لپاره یوه نمونه لمس کړئ.',
+
+  // Forgot password / profile / backend
+  'forgot_password': 'پاسورډ مو هېر کړی؟',
+  'forgot_password_enter_email': 'مهربانی وکړئ لومړی خپل برېښنالیک ولیکئ.',
+  'reset_email_sent': 'د پاسورډ د بیا جوړولو برېښنالیک ولېږل شو. خپل ان باکس وګورئ.',
+  'edit_profile': 'پروفایل سمول',
+  'backend_section': 'بیک اینډ / سرور',
+  'backend_url_label': 'د بیک اینډ پته (URL)',
+  'backend_status_connected': 'وصل شوی',
+  'backend_status_unreachable': 'لاسرسی نشته',
+  'backend_status_checking': 'کتل کېږی…',
+  'danger_zone': 'خطرناکه برخه',
+  'theme_light': 'روښانه',
+  'theme_dark': 'تیاره',
+  'btn_save': 'خوندی کول',
+  'new_password_label': 'نوی پاسورډ',
+  'confirm_new_password_label': 'نوی پاسورډ تایید کړئ',
+  'profile_updated': 'پروفایل تازه شو.',
+  'password_changed': 'پاسورډ بدل شو.',
+  'password_min': 'پاسورډ باید لږترلږه 6 توری وی.',
+  'password_mismatch': 'پاسورډونه سره سمون نه خوری.',
+
+  // History delete
+  'delete_record_title': 'دا ریکارډ ړنګ کړئ؟',
+  'delete_record_body': 'به له تاریخچې څخه لرې شی. دا بېرته نه کېږی.',
+  'btn_delete': 'ړنګول',
+
   'assistant_title': 'غږیز مرستیال',
   'assistant_input_hint': 'خپله پوښتنه ولیکئ یا ووایاست…',
   'assistant_listening': 'اورېدلم… ووایاست',
-  'assistant_empty': 'د روميانو د پاڼو د ناروغيو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
+  'assistant_empty': 'د رومیانو د پاڼو د ناروغیو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
   'assistant_mic_unavailable': 'په دې آله کې مایک نشته.',
 };

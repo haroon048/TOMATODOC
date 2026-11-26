@@ -10,6 +10,18 @@ const Map<String, String> sdTranslations = {
   'step_treat': 'علاج',
   'step_scanning': 'اسڪين ٿي رهيو آهي...',
   'nav_library': 'بيمارين جي گائيڊ',
+  'nav_library_short': 'گائيڊ',
+
+  // Disease Guide filters
+  'cat_all': 'سڀ',
+  'cat_healthy': 'صحتمند',
+  'cat_fungal': 'فنگس',
+  'cat_bacterial': 'بيڪٽيريا',
+  'cat_viral': 'وائرس',
+  'cat_pest': 'ڪيڙا',
+  'library_no_results': 'ڪا بيماري ناهي ملي',
+  'library_no_results_sub': 'ٻي ڳولا يا فلٽر آزمايو',
+  'search_disease_hint': 'بيماري ڳوليو...',
   'nav_history': 'تاريخ',
   'nav_settings': 'سيٽنگون',
 
@@ -26,6 +38,8 @@ const Map<String, String> sdTranslations = {
   'full_name_hint': 'مثال: علي خان',
   'btn_login': 'لاگ ان',
   'btn_register': 'کاتو ٺاهيو',
+  'signing_in': 'لاگ ان ٿي رهيو آهي…',
+  'creating_account': 'کاتو ٺهي رهيو آهي…',
   'no_account_prompt': 'کاتو ناهي؟',
   'have_account_prompt': 'اڳ ۾ کاتو آهي؟',
 
@@ -53,6 +67,10 @@ const Map<String, String> sdTranslations = {
   // Scan Screen
   'scan_title': 'ٽماٽي جو پن اسڪين ڪريو',
   'scan_instructions': 'ٽماٽي جي هڪ پن جي صاف ۽ روشن تصوير ڪڍو يا گيلري مان چونڊيو.',
+  'camera_label': 'ڪيمرا',
+  'gallery_label': 'گيلري',
+  'take_photo_sub': 'پنهنجي ڪيمرا سان تصوير ڪڍو',
+  'gallery_sub': 'پنهنجي فون مان چونڊيو',
   'btn_take_photo': 'تصوير ڪڍو (Camera)',
   'btn_upload_gallery': 'گيلري مان کڻو',
   'btn_change_image': 'تصوير مٽايو',
@@ -86,6 +104,7 @@ const Map<String, String> sdTranslations = {
 
   // Treatment Screen
   'treatment_title': 'علاج ۽ بچاءُ جا طريقا',
+  'about_disease': 'هن بيماري بابت',
   'chemical_treatment': 'ڪيميائي علاج',
   'organic_treatment': 'قدرتي / ديسي علاج',
   'dosage_instructions': 'دوائن جو مقدار ۽ طريقو',
@@ -116,6 +135,8 @@ const Map<String, String> sdTranslations = {
   'account_section': 'کاتو',
   'profile_label': 'پروفائل',
   'logout_label': 'لاگ آئوٽ',
+  'logout_confirm_title': 'لاگ آئوٽ',
+  'logout_confirm_body': 'ڇا توهان پڪ پنهنجي کاتي مان لاگ آئوٽ ڪرڻ چاهيو ٿا؟',
   'language_section': 'ٻولي (Language)',
   'current_language': 'سنڌي',
   'switch_language': 'ٻولي چونڊيو',
@@ -136,6 +157,51 @@ const Map<String, String> sdTranslations = {
   'error_general': 'ڪا خرابي پيش آئي آهي.',
 
   // Voice Assistant
+  // Onboarding
+  'onboarding_scan_title': 'پنهنجو پن اسڪين ڪريو',
+  'onboarding_scan_desc': 'ٽماٽي جي پن جي صاف تصوير ڪڍو — ڪيمرا سان يا گيلري مان.',
+  'onboarding_detect_title': 'AI بيماري جي سڃاڻپ ڪري ٿو',
+  'onboarding_detect_desc': 'اسان جي AI پن پڙهي بيماري معلوم ڪري ٿي — هر نتيجي سان اعتماد جو نمبر.',
+  'onboarding_treatment_title': 'علاج ۽ صحتمند فصل',
+  'onboarding_treatment_desc': 'صحيح علاج، دوائن جو مقدار ۽ بچاءُ جون صلاحون حاصل ڪريو — جيئن فصل صحتمند رهي.',
+  'btn_skip': 'ڇڏيو',
+  'btn_get_started': 'شروع ڪريو',
+  'btn_next': 'اڳتي',
+
+  // Login gate & samples
+  'login_required_title': 'لاگ ان لازمي آهي',
+  'login_required_body': 'پن اسڪين ڪرڻ ۽ بيماري معلوم ڪرڻ لاءِ پهريان لاگ ان ٿيو. مهمان طور توهان ايپ جو باقي حصو ڏسي سگهو ٿا.',
+  'btn_login_now': 'هاڻي لاگ ان ٿيو',
+  'btn_later': 'پوءِ',
+  'login_benefit_scan': 'پن اسڪين ڪريو ۽ بيماري معلوم ڪريو',
+  'login_benefit_history': 'پنهنجي تشخيص جي تاريخ محفوظ ڪريو',
+  'login_benefit_treatment': 'علاج ۽ سنڀال جون صلاحون حاصل ڪريو',
+  'sample_leaves_subtitle': 'پنهنجي تصوير ناهي؟ ٽيسٽ ڪرڻ لاءِ ڪنهن نموني تي دٻايو.',
+
+  // Forgot password / profile / backend
+  'forgot_password': 'پاسورڊ وسري ويو؟',
+  'forgot_password_enter_email': 'مهرباني ڪري پهريان پنهنجو اي ميل لکو.',
+  'reset_email_sent': 'پاسورڊ بدلائڻ واري اي ميل موڪلي وئي آهي. پنهنجو انباڪس چيڪ ڪريو.',
+  'edit_profile': 'پروفائل مٽايو',
+  'backend_section': 'بيڪ اينڊ / سرور',
+  'backend_url_label': 'بيڪ اينڊ URL',
+  'backend_status_connected': 'ڳنڍيل',
+  'backend_status_unreachable': 'ڳنڍيل ناهي',
+  'backend_status_checking': 'چيڪ ٿي رهيو آهي…',
+  'danger_zone': 'خطري وارو حصو',
+  'theme_light': 'روشن',
+  'theme_dark': 'اونداهو',
+  'btn_save': 'محفوظ ڪريو',
+  'new_password_label': 'نئون پاسورڊ',
+  'confirm_new_password_label': 'نئين پاسورڊ جي تصديق',
+  'profile_updated': 'پروفائل اپڊيٽ ٿي ويو.',
+  'password_changed': 'پاسورڊ بدلجي ويو.',
+  'password_min': 'پاسورڊ گهٽ ۾ گهٽ 6 اکر هجي.',
+  'password_mismatch': 'پاسورڊ پاڻ ۾ نٿا ملن.',
+  'delete_record_title': 'هي رڪارڊ ختم ڪريو؟',
+  'delete_record_body': 'تاريخ مان هٽايو ويندو. هي واپس نه ٿو ٿي سگهي.',
+  'btn_delete': 'ختم ڪريو',
+
   'assistant_title': 'وائس اسسٽنٽ',
   'assistant_input_hint': 'پنهنجو سوال لکو يا ڳالهايو…',
   'assistant_listening': 'ٻڌي رهيو آهيان… ڳالهايو',
