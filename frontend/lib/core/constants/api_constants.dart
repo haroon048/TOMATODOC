@@ -4,7 +4,7 @@ class ApiConstants {
   // Default backend for USB debugging: the phone reaches the laptop
   // backend through `adb reverse` on port 8000. A URL saved in Settings
   // still wins over this default (e.g. ngrok link or laptop WiFi IP).
-  static const String defaultBackendUrl = 'http://127.0.0.1:8000';
+  static const String defaultBackendUrl = 'https://tomatodoc-backend.onrender.com';
 
   // Dynamic Base URL: saved custom URL first, USB default otherwise.
   static String get baseUrl {
