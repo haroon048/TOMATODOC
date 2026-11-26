@@ -111,6 +111,7 @@ class ImageValidationService:
             "- Vehicles, buildings, furniture, clothing, documents, charts, diagrams, computer UI screenshots\n"
             "- Unrelated food items or fruits (unless attached to a tomato vine)\n"
             "- Leaves of OTHER non-tomato plant species (e.g., apple, potato, chili, pepper, avocado, rose, corn, grape)\n\n"
+            "Note: Tomato leaves are compound — a single leaflet (one part of a compound tomato leaf), even photographed alone on a plain background, still counts as a TOMATO LEAF if its shape, serrated edge and texture match tomato foliage. Do not reject a genuine tomato leaflet just because the whole plant is not visible.\n\n"
             "Return ONLY a JSON object matching this schema:\n"
             "{\n"
             '  "is_tomato": boolean,\n'
