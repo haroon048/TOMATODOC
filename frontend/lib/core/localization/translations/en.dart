@@ -200,4 +200,11 @@ const Map<String, String> enTranslations = {
   'delete_record_title': 'Delete this record?',
   'delete_record_body': 'will be removed from history. This cannot be undone.',
   'btn_delete': 'Delete',
+
+  // Voice Assistant
+  'assistant_title': 'Voice Assistant',
+  'assistant_input_hint': 'Type or speak your question…',
+  'assistant_listening': 'Listening… speak now',
+  'assistant_empty': 'Ask me about tomato leaf diseases — tap the mic and speak, or type below.',
+  'assistant_mic_unavailable': 'Microphone is not available on this device.',
 };

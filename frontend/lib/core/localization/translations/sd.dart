@@ -134,5 +134,11 @@ const Map<String, String> sdTranslations = {
   'error_network': 'سرور سان رابطو نه ٿي سگهيو.',
   'error_invalid_image': 'مهرباني ڪري صحيح تصوير چونڊيو.',
   'error_general': 'ڪا خرابي پيش آئي آهي.',
-};
 
+  // Voice Assistant
+  'assistant_title': 'وائس اسسٽنٽ',
+  'assistant_input_hint': 'پنهنجو سوال لکو يا ڳالهايو…',
+  'assistant_listening': 'ٻڌي رهيو آهيان… ڳالهايو',
+  'assistant_empty': 'ٽماٽي جي پنن جي بيمارين بابت پڇو — مائيڪ دٻايو ۽ ڳالهايو، يا هيٺ لکو.',
+  'assistant_mic_unavailable': 'هن ڊوائيس تي مائيڪ دستياب ناهي.',
+};

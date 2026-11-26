@@ -6,6 +6,10 @@
 	<string>This app requires camera access to take photos of tomato leaves for disease diagnosis.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app requires photo library access to select tomato leaf images for disease diagnosis.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires microphone access so farmers can ask the voice assistant questions by speaking.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app uses speech recognition to turn the farmer's spoken questions into text for the voice assistant.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

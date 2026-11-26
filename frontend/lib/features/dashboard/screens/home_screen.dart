@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../assistant/widgets/assistant_fab.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/widgets/login_required_dialog.dart';
 import '../../diagnosis/screens/diagnosis_detail_screen.dart';
@@ -81,6 +82,7 @@ class HomeScreen extends ConsumerWidget {
         (auth.isGuest ? 'Guest' : 'Farmer');
 
     return Scaffold(
+      floatingActionButton: const AssistantFab(),
       body: Column(
         children: [
           HomeHeader(

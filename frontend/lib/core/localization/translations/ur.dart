@@ -144,4 +144,11 @@ const Map<String, String> urTranslations = {
   'btn_skip': 'چھوڑیں',
   'btn_get_started': 'شروع کریں',
   'btn_next': 'اگلا',
+
+  // Voice Assistant
+  'assistant_title': 'وائس اسسٹنٹ',
+  'assistant_input_hint': 'اپنا سوال لکھیں یا بولیں…',
+  'assistant_listening': 'سن رہا ہوں… بولیں',
+  'assistant_empty': 'ٹماٹر کے پتوں کی بیماریوں کے بارے میں پوچھیں — مائیک دبائیں اور بولیں، یا نیچے لکھیں۔',
+  'assistant_mic_unavailable': 'اس ڈیوائس پر مائیک دستیاب نہیں ہے۔',
 };

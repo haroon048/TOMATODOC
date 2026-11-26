@@ -200,4 +200,11 @@ const Map<String, String> urRomanTranslations = {
   'delete_record_title': 'Ye record delete kar dun?',
   'delete_record_body': 'history se delete ho jayega. Ye wapas nahi ho sakta.',
   'btn_delete': 'Delete',
+
+  // Voice Assistant
+  'assistant_title': 'Voice Assistant',
+  'assistant_input_hint': 'Apna sawal likhein ya bolein…',
+  'assistant_listening': 'Sun raha hun… bolein',
+  'assistant_empty': 'Tamatar ke patton ki beemariyon ke bare mein poochein — mic dabayein aur bolein, ya neeche likhein.',
+  'assistant_mic_unavailable': 'Is device par mic available nahi hai.',
 };

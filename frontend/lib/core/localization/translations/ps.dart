@@ -134,5 +134,11 @@ const Map<String, String> psTranslations = {
   'error_network': 'له سرور سره اړیکه ونه شوه.',
   'error_invalid_image': 'مهربانی وکړئ سم انځور وټاکئ.',
   'error_general': 'ناڅاپی تېروتنه رامنځته شوه.',
-};
 
+  // Voice Assistant
+  'assistant_title': 'غږیز مرستیال',
+  'assistant_input_hint': 'خپله پوښتنه ولیکئ یا ووایاست…',
+  'assistant_listening': 'اورېدلم… ووایاست',
+  'assistant_empty': 'د روميانو د پاڼو د ناروغيو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
+  'assistant_mic_unavailable': 'په دې آله کې مایک نشته.',
+};

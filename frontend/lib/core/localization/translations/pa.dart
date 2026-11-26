@@ -134,5 +134,11 @@ const Map<String, String> paTranslations = {
   'error_network': 'سرور نال رابطہ نئیں ہو سکیا۔',
   'error_invalid_image': 'صحیح فوٹو چُنو جی۔',
   'error_general': 'کوئی خرابی ہو گئی اے۔',
-};
 
+  // Voice Assistant
+  'assistant_title': 'وائس اسسٹنٹ',
+  'assistant_input_hint': 'اپنا سوال لکھو یا بولو…',
+  'assistant_listening': 'سن رہیا ہاں… بولو',
+  'assistant_empty': 'ٹماٹر دے پتیاں دیاں بیماریاں بارے پچھو — مائیک دباؤ تے بولو، یا تھلے لکھو۔',
+  'assistant_mic_unavailable': 'ایس ڈیوائس تے مائیک دستیاب نہیں ہے۔',
+};

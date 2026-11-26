@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../core/localization/app_language.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../providers/assistant_provider.dart';
+import '../widgets/chat_bubble.dart';
+
+class AssistantChatScreen extends ConsumerStatefulWidget {
+  const AssistantChatScreen({super.key});
+
+  @override
+  ConsumerState<AssistantChatScreen> createState() =>
+      _AssistantChatScreenState();
+}
+
+class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
+  late final AssistantProvider _provider;
+  final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _provider = AssistantProvider();
+    _provider.addListener(_onProviderChanged);
+  }
+
+  @override
+  void dispose() {
+    _provider.removeListener(_onProviderChanged);
+    _provider.dispose();
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onProviderChanged() {
+    if (_provider.errorMessage != null && mounted) {
+      final message = _provider.errorMessage!;
+      _provider.clearError();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+  }
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _send() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    final langCode = ref.read(languageProvider).languageCode;
+    _controller.clear();
+    _provider.sendMessage(text, langCode: langCode);
+  }
+
+  Future<void> _onMicPressed() async {
+    final langCode = ref.read(languageProvider).languageCode;
+    if (_provider.isListening) {
+      await _provider.stopListening();
+      final text = _provider.recognizedText.trim();
+      if (text.isNotEmpty) {
+        _controller.text = text;
+        _send();
+      }
+      return;
+    }
+    final ok = await _provider.startListening(langCode: langCode);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).translate('assistant_mic_unavailable')),
+        ),
+      );
+    }
+  }
+
+  Widget _buildTypingBubble(bool isDark) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkCard : AppColors.surface,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+            bottomLeft: Radius.circular(4),
+            bottomRight: Radius.circular(16),
+          ),
+          border: Border.all(
+            color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+          ),
+        ),
+        child: const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuggestions(AssistantProvider provider) {
+    final suggestions = provider.suggestions;
+    if (provider.isTyping || suggestions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: suggestions.map((suggestion) {
+          return ActionChip(
+            label: Text(suggestion),
+            onPressed: () => provider.sendMessage(
+              suggestion,
+              langCode: ref.read(languageProvider).languageCode,
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (_provider.isListening &&
+        _provider.recognizedText.isNotEmpty &&
+        _controller.text != _provider.recognizedText) {
+      _controller.value = TextEditingValue(
+        text: _provider.recognizedText,
+        selection: TextSelection.collapsed(
+          offset: _provider.recognizedText.length,
+        ),
+      );
+    }
+    return ListenableBuilder(
+      listenable: _provider,
+      builder: (context, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.mic_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    loc.translate('assistant_title'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                if (_provider.isListening)
+                  Text(
+                    loc.translate('assistant_listening'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+              ],
+            ),
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: _provider.messages.isEmpty && !_provider.isTyping
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.mic_rounded,
+                                size: 56,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                loc.translate('assistant_empty'),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.textSecondary,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        itemCount: _provider.messages.length +
+                            (_provider.isTyping ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= _provider.messages.length) {
+                            return _buildTypingBubble(isDark);
+                          }
+                          final message = _provider.messages[index];
+                          return ChatBubble(
+                            message: message,
+                            isDark: isDark,
+                            onSpeak: () => _provider.speakMessage(message),
+                          );
+                        },
+                      ),
+              ),
+              _buildSuggestions(_provider),
+              Container(
+                padding: EdgeInsets.only(
+                  left: 12,
+                  right: 12,
+                  top: 8,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkSurface : AppColors.surface,
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark
+                          ? AppColors.darkCardBorder
+                          : AppColors.cardBorder,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: _provider.isListening
+                            ? AppColors.error
+                            : AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: _onMicPressed,
+                        icon: Icon(
+                          _provider.isListening
+                              ? Icons.stop_rounded
+                              : Icons.mic_rounded,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: InputDecoration(
+                          hintText:
+                              loc.translate('assistant_input_hint'),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: _send,
+                        icon: const Icon(
+                          Icons.send_rounded,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
