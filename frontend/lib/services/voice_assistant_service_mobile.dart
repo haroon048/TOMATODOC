@@ -34,7 +34,7 @@ class VoiceAssistantService {
   }
 
   static double _rateForVoice(String voice) {
-    return voice.startsWith('en') ? 0.6 : 0.8;
+    return voice.startsWith('en') ? 0.6 : 0.7;
   }
 
   static Future<void> _speak(String text, String langCode) async {
