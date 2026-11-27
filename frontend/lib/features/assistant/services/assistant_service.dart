@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/direct_http_client.dart';
@@ -32,6 +35,19 @@ class AssistantReply {
 }
 
 class AssistantService {
+  final http.Client? _injectedClient;
+  final Duration _receiveTimeout;
+  final Duration _firstCallTimeout;
+  bool _isFirstCall = true;
+
+  AssistantService({
+    http.Client? client,
+    Duration? receiveTimeout,
+    Duration? firstCallTimeout,
+  })  : _injectedClient = client,
+        _receiveTimeout = receiveTimeout ?? ApiConstants.receiveTimeout,
+        _firstCallTimeout = firstCallTimeout ?? ApiConstants.firstCallTimeout;
+
   static String get chatEndpoint => '${ApiConstants.baseUrl}/chat/';
 
   Future<AssistantReply> sendMessage({
@@ -39,13 +55,18 @@ class AssistantService {
     required String langCode,
     required List<ChatMessage> history,
   }) async {
-    final client = DirectHttpClient.create(
-      connectionTimeout: ApiConstants.connectTimeout,
-    );
+    final client = _injectedClient ??
+        DirectHttpClient.create(
+          connectionTimeout: ApiConstants.connectTimeout,
+        );
+    final isFirstCall = _isFirstCall;
+    _isFirstCall = false;
+    final timeout = isFirstCall ? _firstCallTimeout : _receiveTimeout;
     try {
       final uri = Uri.parse(chatEndpoint);
-      final historyJson = history
-          .take(6)
+      final recentHistory =
+          history.length > 6 ? history.sublist(history.length - 6) : history;
+      final historyJson = recentHistory
           .map((m) => {
                 'role': m.isUser ? 'user' : 'assistant',
                 'text': m.text,
@@ -61,7 +82,7 @@ class AssistantService {
               'history': historyJson,
             }),
           )
-          .timeout(ApiConstants.receiveTimeout);
+          .timeout(timeout);
       if (response.statusCode == 200) {
         final data = json.decode(response.body) as Map<String, dynamic>;
         if (data['success'] == true) {
@@ -81,6 +102,8 @@ class AssistantService {
       throw Exception(
         'No internet connection. Please check your network and try again.',
       );
+    } on TimeoutException {
+      throw Exception(ApiConstants.serverWakingUpMessage);
     } finally {
       client.close();
     }

@@ -14,9 +14,6 @@ class ScanState {
   final String? imageName;
   final bool isAnalyzing;
   final String? currentStep;
-  final String?
-  validationStatus; // "validating", "verified", "invalid", "error"
-  final String? detectedSubject;
   final PredictionResult? result;
   final String? errorMessage;
 
@@ -26,8 +23,6 @@ class ScanState {
     this.imageName,
     this.isAnalyzing = false,
     this.currentStep,
-    this.validationStatus,
-    this.detectedSubject,
     this.result,
     this.errorMessage,
   });
@@ -38,15 +33,12 @@ class ScanState {
     String? imageName,
     bool? isAnalyzing,
     String? currentStep,
-    String? validationStatus,
-    String? detectedSubject,
     PredictionResult? result,
     String? errorMessage,
     bool clearImage = false,
     bool clearResult = false,
     bool clearError = false,
     bool clearStep = false,
-    bool clearValidation = false,
   }) {
     return ScanState(
       selectedImage: clearImage ? null : (selectedImage ?? this.selectedImage),
@@ -54,10 +46,6 @@ class ScanState {
       imageName: clearImage ? null : (imageName ?? this.imageName),
       isAnalyzing: isAnalyzing ?? this.isAnalyzing,
       currentStep: clearStep ? null : (currentStep ?? this.currentStep),
-      validationStatus: clearValidation
-          ? null
-          : (validationStatus ?? this.validationStatus),
-      detectedSubject: detectedSubject ?? this.detectedSubject,
       result: clearResult ? null : (result ?? this.result),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -94,8 +82,6 @@ class ScanNotifier extends ChangeNotifier {
             imageBytes: bytes,
             imageName:
                 'camera_photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-            validationStatus: null,
-            detectedSubject: null,
             clearResult: true,
             clearError: true,
           );
@@ -127,8 +113,6 @@ class ScanNotifier extends ChangeNotifier {
           selectedImage: localFile,
           imageBytes: bytes,
           imageName: pickedFile.name,
-          validationStatus: null,
-          detectedSubject: null,
           clearResult: true,
           clearError: true,
         );
@@ -170,8 +154,6 @@ class ScanNotifier extends ChangeNotifier {
       selectedImage: null,
       imageBytes: bytes,
       imageName: name,
-      validationStatus: null,
-      detectedSubject: null,
       clearResult: true,
       clearError: true,
     );
@@ -183,11 +165,11 @@ class ScanNotifier extends ChangeNotifier {
   }
 
   void cancelAnalysis() {
+    _aiService.cancelCurrentRequest();
     _analysisToken++;
     state = state.copyWith(
       isAnalyzing: false,
       clearStep: true,
-      clearValidation: true,
     );
   }
 
@@ -198,7 +180,6 @@ class ScanNotifier extends ChangeNotifier {
 
     state = state.copyWith(
       isAnalyzing: true,
-      validationStatus: 'validating',
       currentStep:
           'Checking whether this image contains a tomato plant or tomato leaf...',
       clearError: true,
@@ -220,8 +201,6 @@ class ScanNotifier extends ChangeNotifier {
           result.status == 'invalid_quality') {
         state = state.copyWith(
           isAnalyzing: false,
-          validationStatus: 'invalid',
-          detectedSubject: result.detectedSubject,
           errorMessage: result.message,
           result: result,
         );
@@ -232,7 +211,6 @@ class ScanNotifier extends ChangeNotifier {
           result.status == 'validation_service_error') {
         state = state.copyWith(
           isAnalyzing: false,
-          validationStatus: 'service_error',
           errorMessage: result.message,
           result: result,
         );
@@ -241,10 +219,8 @@ class ScanNotifier extends ChangeNotifier {
 
       // Valid tomato leaf! Show transition confirmation
       state = state.copyWith(
-        validationStatus: 'verified',
         currentStep:
             '✓ Image Verified — Tomato leaf detected. Starting disease analysis...',
-        detectedSubject: result.detectedSubject,
       );
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -258,7 +234,6 @@ class ScanNotifier extends ChangeNotifier {
 
       state = state.copyWith(
         isAnalyzing: false,
-        validationStatus: 'error',
         errorMessage: e.toString().replaceAll('Exception: ', ''),
       );
       return null;

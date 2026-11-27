@@ -13,6 +13,8 @@ extension type JSSpeechSynthesisUtterance._(JSObject _) implements JSObject {
   external set pitch(num value);
   external set lang(String value);
   external set voice(JSSpeechSynthesisVoice value);
+  external set onend(JSFunction? value);
+  external set onerror(JSFunction? value);
 }
 
 extension type JSSpeechSynthesisVoice._(JSObject _) implements JSObject {
@@ -27,6 +29,18 @@ extension _SynthMethodsExt on JSObject {
 }
 
 class VoiceAssistantService {
+  static void Function()? _onSpeechComplete;
+
+  static set onSpeechComplete(void Function()? handler) {
+    _onSpeechComplete = handler;
+  }
+
+  static void _wireUtteranceHandlers(JSSpeechSynthesisUtterance utterance) {
+    if (_onSpeechComplete == null) return;
+    final onDone = (() => _onSpeechComplete?.call()).toJS;
+    utterance.onend = onDone;
+    utterance.onerror = onDone;
+  }
   static String _languageFor(String langCode) {
     switch (langCode) {
       case 'ur':
@@ -115,6 +129,7 @@ class VoiceAssistantService {
       utterance.rate = _rateForVoice(langCode);
       utterance.pitch = 1.0;
       utterance.lang = lang;
+      _wireUtteranceHandlers(utterance);
 
       synth.speak(utterance);
       return native;
@@ -152,6 +167,7 @@ class VoiceAssistantService {
       utterance.rate = _rateForVoice(langCode);
       utterance.pitch = 1.0;
       utterance.lang = voice;
+      _wireUtteranceHandlers(utterance);
       synth.speak(utterance);
       return native;
     } catch (_) {

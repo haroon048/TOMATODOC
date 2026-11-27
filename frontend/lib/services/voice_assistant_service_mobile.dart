@@ -16,6 +16,22 @@ import '../core/data/disease_repository.dart';
 class VoiceAssistantService {
   static final FlutterTts _tts = FlutterTts();
 
+  static void Function()? _onSpeechComplete;
+  static bool _speechHandlersWired = false;
+
+  static set onSpeechComplete(void Function()? handler) {
+    _onSpeechComplete = handler;
+    if (handler != null) _wireSpeechHandlers();
+  }
+
+  static void _wireSpeechHandlers() {
+    if (_speechHandlersWired) return;
+    _speechHandlersWired = true;
+    _tts.setCompletionHandler(() => _onSpeechComplete?.call());
+    _tts.setCancelHandler(() => _onSpeechComplete?.call());
+    _tts.setErrorHandler((_) => _onSpeechComplete?.call());
+  }
+
   static String _languageFor(String langCode) {
     switch (langCode) {
       case 'ur':

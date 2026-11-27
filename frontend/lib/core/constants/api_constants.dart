@@ -25,4 +25,12 @@ class ApiConstants {
   // so it must be longer than the old 30s.
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 90);
+
+  // First call after the app starts (or after Render idled): the backend
+  // can take ~50s to wake up before it even starts working, so the first
+  // call gets a longer budget than later calls.
+  static const Duration firstCallTimeout = Duration(seconds: 180);
+
+  static const String serverWakingUpMessage =
+      'The server is waking up. Please try again in a moment.';
 }

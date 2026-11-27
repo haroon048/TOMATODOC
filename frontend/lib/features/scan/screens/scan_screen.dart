@@ -18,9 +18,10 @@ class ScanScreen extends StatelessWidget {
   const ScanScreen({super.key});
 
   Future<void> _handleStartAnalysis(BuildContext context) async {
+    final notifier = context.read<ScanNotifier>();
+    if (notifier.state.isAnalyzing) return;
     final loc = AppLocalizations.of(context);
     final currentLocale = context.read<LanguageNotifier>().locale;
-    final notifier = context.read<ScanNotifier>();
 
     final result = await notifier.analyzeImage(currentLocale.languageCode);
 

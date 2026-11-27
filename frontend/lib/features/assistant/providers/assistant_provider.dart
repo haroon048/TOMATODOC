@@ -63,6 +63,8 @@ class AssistantProvider extends ChangeNotifier {
   final List<ChatMessage> _messages = [];
   List<ChatMessage> get messages => List.unmodifiable(_messages);
 
+  final Set<ChatMessage> _failedMessages = {};
+
   bool _isTyping = false;
   bool get isTyping => _isTyping;
 
@@ -95,6 +97,7 @@ class AssistantProvider extends ChangeNotifier {
     await _saveHistory();
     _currentUserId = uid;
     _messages.clear();
+    _failedMessages.clear();
     await _loadHistory();
     notifyListeners();
   }
@@ -103,8 +106,9 @@ class AssistantProvider extends ChangeNotifier {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _isTyping) return;
     final priorHistory = List<ChatMessage>.unmodifiable(_messages);
+    final userMessage = ChatMessage(isUser: true, text: trimmed);
     _errorMessage = null;
-    _messages.add(ChatMessage(isUser: true, text: trimmed));
+    _messages.add(userMessage);
     await _saveHistory();
     _isTyping = true;
     notifyListeners();
@@ -125,11 +129,26 @@ class AssistantProvider extends ChangeNotifier {
       await _saveHistory();
       _lastLangCode = langCode;
     } catch (e) {
+      _failedMessages.add(userMessage);
       _errorMessage = e.toString().replaceAll('Exception: ', '');
     } finally {
       _isTyping = false;
       notifyListeners();
     }
+  }
+
+  bool isFailed(ChatMessage message) => _failedMessages.contains(message);
+
+  Future<void> retryFailedMessage(
+    ChatMessage message, {
+    required String langCode,
+  }) async {
+    if (!_failedMessages.contains(message) || _isTyping) return;
+    _failedMessages.remove(message);
+    _messages.remove(message);
+    await _saveHistory();
+    notifyListeners();
+    await sendMessage(message.text, langCode: langCode);
   }
 
   Future<void> _loadHistory() async {
@@ -190,7 +209,21 @@ class AssistantProvider extends ChangeNotifier {
       // recognizer's own permission request inside initialize().
     }
     try {
-      _speechAvailable = await _speech.initialize();
+      _speechAvailable = await _speech.initialize(
+        onStatus: (status) {
+          if ((status == 'notListening' || status == 'done') &&
+              _isListening) {
+            _isListening = false;
+            notifyListeners();
+          }
+        },
+        onError: (_) {
+          if (_isListening) {
+            _isListening = false;
+            notifyListeners();
+          }
+        },
+      );
     } on PlatformException catch (_) {
       _micIssue = MicIssue.recognizer;
       _speechAvailable = false;
@@ -259,11 +292,13 @@ class AssistantProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> speakMessage(ChatMessage message) async {
+  Future<void> speakMessage(ChatMessage message, {String? langCode}) async {
     if (message.isUser || message.text.isEmpty) return;
+    final code = langCode ?? _lastLangCode;
+    if (langCode != null) _lastLangCode = langCode;
     final native = await VoiceAssistantService.speakText(
       message.text,
-      _lastLangCode,
+      code,
     );
     if (!native && !_voiceNotice) {
       _voiceNotice = true;
@@ -298,6 +333,12 @@ class AssistantProvider extends ChangeNotifier {
     switch (langCode) {
       case 'en':
         return 'en-US';
+      case 'sd':
+        return 'sd';
+      case 'pa':
+        return 'pa-PK';
+      case 'ps':
+        return 'ps-AF';
       default:
         return 'ur-PK';
     }

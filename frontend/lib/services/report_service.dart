@@ -4,33 +4,71 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../core/data/disease_repository.dart';
 import '../models/diagnosis_record.dart';
 import '../models/disease_info.dart';
+import '../models/prediction_result.dart';
 
 class ReportService {
+  static const TreatmentDetails _genericTreatment = TreatmentDetails(
+    chemicalTreatment:
+        'Consult a local agricultural extension specialist for recommended fungicides.',
+    organicTreatment:
+        'Prune infected leaves and maintain good air circulation.',
+    dosageInstructions: 'Follow manufacturer label instructions carefully.',
+    safetyPrecautions: [
+      'Wear protective gloves and mask when applying treatments.'
+    ],
+  );
+
+  static TreatmentDetails resolveTreatment(PredictionDetail detail) {
+    final key = detail.classIndex >= 0 &&
+            detail.classIndex < DiseaseRepository.classKeys.length
+        ? DiseaseRepository.classKeys[detail.classIndex]
+        : null;
+    final defaults =
+        key == null ? null : DiseaseInfo.defaultTreatments[key];
+    return TreatmentDetails(
+      chemicalTreatment: detail.chemicalTreatment.isNotEmpty
+          ? detail.chemicalTreatment
+          : (defaults?.chemicalTreatment ??
+              _genericTreatment.chemicalTreatment),
+      organicTreatment: detail.organicTreatment.isNotEmpty
+          ? detail.organicTreatment
+          : (defaults?.organicTreatment ??
+              _genericTreatment.organicTreatment),
+      dosageInstructions: detail.dosageInstructions.isNotEmpty
+          ? detail.dosageInstructions
+          : (defaults?.dosageInstructions ??
+              _genericTreatment.dosageInstructions),
+      safetyPrecautions: detail.safetyPrecautions.isNotEmpty
+          ? detail.safetyPrecautions
+          : (defaults?.safetyPrecautions ??
+              _genericTreatment.safetyPrecautions),
+    );
+  }
+
   /// Generates a PDF Document bytes for a given diagnosis record
   Future<Uint8List> generatePdfReport(DiagnosisRecord record) async {
     final pdf = pw.Document();
 
     final dateStr = DateFormat('MMMM dd, yyyy • hh:mm a').format(record.timestamp);
-    final treatment = DiseaseInfo.defaultTreatments[record.predictionDetail.name] ??
-        DiseaseInfo.defaultTreatments[record.predictionDetail.name.replaceAll(' ', '_')] ??
-        const TreatmentDetails(
-          chemicalTreatment: 'Consult a local agricultural extension specialist for recommended fungicides.',
-          organicTreatment: 'Prune infected leaves and maintain good air circulation.',
-          dosageInstructions: 'Follow manufacturer label instructions carefully.',
-          safetyPrecautions: ['Wear protective gloves and mask when applying treatments.'],
-        );
+    final treatment = resolveTreatment(record.predictionDetail);
 
     // Read image if file exists
     pw.ImageProvider? leafImage;
+    var imageMissing = false;
     if (record.imagePath.isNotEmpty) {
       final file = File(record.imagePath);
       if (file.existsSync()) {
         try {
           final imageBytes = await file.readAsBytes();
           leafImage = pw.MemoryImage(imageBytes);
-        } catch (_) {}
+        } catch (_) {
+          imageMissing = true;
+        }
+      } else {
+        imageMissing = true;
       }
     }
 
@@ -112,6 +150,28 @@ class ReportService {
                     ),
                   ),
                 if (leafImage != null) pw.SizedBox(width: 20),
+                if (leafImage == null && imageMissing)
+                  pw.Container(
+                    width: 140,
+                    height: 140,
+                    padding: const pw.EdgeInsets.all(12),
+                    decoration: pw.BoxDecoration(
+                      borderRadius: pw.BorderRadius.circular(8),
+                      border: pw.Border.all(color: PdfColors.grey300),
+                      color: PdfColors.grey100,
+                    ),
+                    child: pw.Center(
+                      child: pw.Text(
+                        'Leaf photo unavailable — the saved image file could not be found.',
+                        style: const pw.TextStyle(
+                          fontSize: 10,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (leafImage == null && imageMissing)
+                  pw.SizedBox(width: 20),
 
                 pw.Expanded(
                   child: pw.Column(

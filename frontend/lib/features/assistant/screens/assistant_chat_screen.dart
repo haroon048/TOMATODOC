@@ -20,6 +20,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   late final AssistantProvider _provider;
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  int _lastMessageCount = 0;
 
   @override
   void initState() {
@@ -38,6 +39,16 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   }
 
   void _onProviderChanged() {
+    if (_provider.isListening &&
+        _provider.recognizedText.isNotEmpty &&
+        _controller.text != _provider.recognizedText) {
+      _controller.value = TextEditingValue(
+        text: _provider.recognizedText,
+        selection: TextSelection.collapsed(
+          offset: _provider.recognizedText.length,
+        ),
+      );
+    }
     if (_provider.errorMessage != null && mounted) {
       final message = _provider.errorMessage!;
       _provider.clearError();
@@ -80,7 +91,11 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
         );
       }
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    final messageCount = _provider.messages.length;
+    if (messageCount != _lastMessageCount) {
+      _lastMessageCount = messageCount;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    }
   }
 
   void _scrollToBottom() {
@@ -168,16 +183,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (_provider.isListening &&
-        _provider.recognizedText.isNotEmpty &&
-        _controller.text != _provider.recognizedText) {
-      _controller.value = TextEditingValue(
-        text: _provider.recognizedText,
-        selection: TextSelection.collapsed(
-          offset: _provider.recognizedText.length,
-        ),
-      );
-    }
     return ListenableBuilder(
       listenable: _provider,
       builder: (context, _) {
@@ -259,10 +264,67 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                             return _buildTypingBubble(isDark);
                           }
                           final message = _provider.messages[index];
-                          return ChatBubble(
+                          final bubble = ChatBubble(
                             message: message,
                             isDark: isDark,
-                            onSpeak: () => _provider.speakMessage(message),
+                            onSpeak: () => _provider.speakMessage(
+                              message,
+                              langCode: context
+                                  .read<LanguageNotifier>()
+                                  .locale
+                                  .languageCode,
+                            ),
+                          );
+                          if (!_provider.isFailed(message)) return bubble;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              bubble,
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 8,
+                                  top: 2,
+                                  bottom: 4,
+                                ),
+                                child: InkWell(
+                                  onTap: _provider.isTyping
+                                      ? null
+                                      : () => _provider.retryFailedMessage(
+                                            message,
+                                            langCode: context
+                                                .read<LanguageNotifier>()
+                                                .locale
+                                                .languageCode,
+                                          ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.refresh_rounded,
+                                          size: 14,
+                                          color: AppColors.error,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          'Not delivered — tap to retry',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.error,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           );
                         },
                       ),

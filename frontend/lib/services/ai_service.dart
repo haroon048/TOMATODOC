@@ -1,5 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,6 +12,24 @@ import '../core/network/direct_http_client.dart';
 import '../models/prediction_result.dart';
 
 class AIService {
+  final http.Client? _injectedClient;
+  final Duration _receiveTimeout;
+  final Duration _firstCallTimeout;
+  http.Client? _activeClient;
+  bool _isFirstCall = true;
+
+  AIService({
+    http.Client? client,
+    Duration? receiveTimeout,
+    Duration? firstCallTimeout,
+  })  : _injectedClient = client,
+        _receiveTimeout = receiveTimeout ?? ApiConstants.receiveTimeout,
+        _firstCallTimeout = firstCallTimeout ?? ApiConstants.firstCallTimeout;
+
+  void cancelCurrentRequest() {
+    _activeClient?.close();
+  }
+
   /// Uploads a tomato leaf image (file or bytes) to the FastAPI backend model
   /// and returns the parsed PredictionResult.
   Future<PredictionResult> predictDisease({
@@ -21,9 +40,14 @@ class AIService {
   }) async {
     // DIRECT client: bypasses any system proxy/VPN on the phone, which can
     // never reach the phone's own loopback (127.0.0.1 via adb reverse).
-    final client = DirectHttpClient.create(
-      connectionTimeout: ApiConstants.connectTimeout,
-    );
+    final client = _injectedClient ??
+        DirectHttpClient.create(
+          connectionTimeout: ApiConstants.connectTimeout,
+        );
+    _activeClient = client;
+    final isFirstCall = _isFirstCall;
+    _isFirstCall = false;
+    final timeout = isFirstCall ? _firstCallTimeout : _receiveTimeout;
     try {
       final uri = Uri.parse(ApiConstants.predictEndpoint).replace(
         queryParameters: {'lang': langCode},
@@ -74,11 +98,11 @@ class AIService {
         throw Exception('No image provided for analysis.');
       }
 
-      final streamedResponse = await client.send(request).timeout(
-            ApiConstants.receiveTimeout,
-          );
-
-      final response = await http.Response.fromStream(streamedResponse);
+      final response = await (() async {
+        final streamedResponse = await client.send(request);
+        return http.Response.fromStream(streamedResponse);
+      })()
+          .timeout(timeout);
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> jsonMap = json.decode(response.body);
@@ -93,10 +117,14 @@ class AIService {
     } on http.ClientException catch (e) {
       debugPrint('[AIService] ClientException: ${e.message}');
       throw Exception('Network error during analysis: ${e.message}');
+    } on TimeoutException {
+      debugPrint('[AIService] Timeout after $timeout (first call: $isFirstCall)');
+      throw Exception(ApiConstants.serverWakingUpMessage);
     } catch (e) {
       debugPrint('[AIService] Error: $e');
       throw Exception(e.toString().replaceAll('Exception: ', ''));
     } finally {
+      if (identical(_activeClient, client)) _activeClient = null;
       client.close();
     }
   }

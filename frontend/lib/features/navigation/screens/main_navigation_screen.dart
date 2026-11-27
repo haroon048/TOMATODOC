@@ -6,6 +6,7 @@ import '../../auth/widgets/login_required_dialog.dart';
 import '../../dashboard/screens/home_screen.dart';
 import '../../history/screens/history_screen.dart';
 import '../../library/screens/disease_library_screen.dart';
+import '../../scan/providers/scan_provider.dart';
 import '../../scan/screens/scan_screen.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -22,15 +23,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
   Future<void> _onTabTapped(int index) async {
+    // Leaving the Scan tab mid-analysis cancels it: the Scan screen stays
+    // mounted inside the IndexedStack, so without this the analysis would
+    // finish in the background and push its result over the new tab.
+    if (_currentIndex == 1 && index != 1) {
+      final scan = context.read<ScanNotifier>();
+      if (scan.state.isAnalyzing) scan.cancelAnalysis();
+    }
     // Scan tab is login-gated: guests see everything else, but Scan
     // asks for login first (agreed guest-first flow).
     if (index == 1) {
       final auth = context.read<AuthProvider>();
       if (!auth.isLoggedIn) {
         final loggedIn = await LoginRequiredDialog.show(context);
+        if (!mounted) return;
         if (!loggedIn) return;
       }
     }
+    if (!mounted) return;
     setState(() => _currentIndex = index);
   }
 

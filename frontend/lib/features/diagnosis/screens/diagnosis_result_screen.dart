@@ -50,17 +50,20 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
     // without tapping Save does not lose the diagnosis.
     if (_autoSaveDone) return;
     _autoSaveDone = true;
+    final prediction = widget.result.prediction;
+    if (prediction == null || prediction.classIndex < 0) return;
     final langCode = context.read<LanguageNotifier>().locale.languageCode;
-    final prediction = PredictionDetail.fromClassIndex(
-      classIndex: widget.result.prediction?.classIndex ?? 2,
-      confidence: widget.result.prediction?.confidence ?? 0.0,
+    final localizedPrediction = PredictionDetail.fromClassIndex(
+      classIndex: prediction.classIndex,
+      confidence: prediction.confidence,
       langCode: langCode,
     );
-    _handleSaveResult(prediction, silent: true);
+    _handleSaveResult(localizedPrediction, silent: true);
   }
 
   @override
   void dispose() {
+    VoiceAssistantService.onSpeechComplete = null;
     VoiceAssistantService.stopSpeech();
     super.dispose();
   }
@@ -70,12 +73,16 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
       VoiceAssistantService.stopSpeech();
       setState(() => _isSpeaking = false);
     } else {
+      VoiceAssistantService.onSpeechComplete = () {
+        if (mounted) setState(() => _isSpeaking = false);
+      };
       final native = await VoiceAssistantService.speakDisease(
         classIndex: classIndex,
         langCode: langCode,
       );
       if (!mounted) return;
       if (!native) {
+        VoiceAssistantService.onSpeechComplete = null;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -84,6 +91,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
             duration: const Duration(seconds: 5),
           ),
         );
+        return;
       }
       setState(() => _isSpeaking = true);
     }
@@ -95,18 +103,41 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
   }) async {
     if (_isSaved) return;
     if (_saveFuture != null) {
-      await _saveFuture;
+      try {
+        await _saveFuture;
+      } catch (_) {
+        _saveFuture = null;
+        if (!silent && mounted) _showSaveFailed();
+      }
       return;
     }
     _saveFuture = _performSave(currentPrediction, silent: silent);
-    await _saveFuture;
+    try {
+      await _saveFuture;
+    } catch (_) {
+      _saveFuture = null;
+      if (!silent && mounted) _showSaveFailed();
+    }
+  }
+
+  void _showSaveFailed() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).translate('error_general')),
+        backgroundColor: AppColors.error,
+      ),
+    );
   }
 
   Future<void> _handleGenerateReport(PredictionDetail currentPrediction) async {
     if (_savedRecord == null) {
       await _handleSaveResult(currentPrediction, silent: true);
     }
-    if (!mounted || _savedRecord == null) return;
+    if (!mounted) return;
+    if (_savedRecord == null) {
+      _showSaveFailed();
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ReportPreviewScreen(record: _savedRecord!),
@@ -164,9 +195,54 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
 
     // Dynamically localized prediction detail
     final rawPred = widget.result.prediction;
+    if (rawPred == null || rawPred.classIndex < 0) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(loc.translate('result_title')),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 56,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    loc.translate('error_general'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  AppButton(
+                    text: loc.translate('btn_scan_another'),
+                    isOutlined: true,
+                    icon: Icons.center_focus_strong_rounded,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final prediction = PredictionDetail.fromClassIndex(
-      classIndex: rawPred?.classIndex ?? 2,
-      confidence: rawPred?.confidence ?? 0.0,
+      classIndex: rawPred.classIndex,
+      confidence: rawPred.confidence,
       langCode: currentLocale.languageCode,
     );
 

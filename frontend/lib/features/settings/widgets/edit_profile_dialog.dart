@@ -61,27 +61,37 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
 
   Future<void> _pickPhoto(ImageSource source) async {
     Navigator.of(context).pop();
-    final file = await _picker.pickImage(
-      source: source,
-      imageQuality: 85,
-      maxWidth: 1024,
-    );
-    if (file == null || !mounted) return;
-    setState(() => _isUploading = true);
-    final url = await _cloudinaryService.uploadImage(file);
-    if (!mounted) return;
-    setState(() => _isUploading = false);
-    if (url == null) {
+    try {
+      final file = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1024,
+      );
+      if (file == null || !mounted) return;
+      setState(() => _isUploading = true);
+      String? url;
+      try {
+        url = await _cloudinaryService.uploadImage(file);
+      } finally {
+        if (mounted) setState(() => _isUploading = false);
+      }
+      if (!mounted) return;
+      if (url == null) {
+        _showMessage('Photo upload failed. Please try again.', error: true);
+        return;
+      }
+      final auth = context.read<AuthProvider>();
+      final ok = await auth.updatePhotoUrl(url);
+      if (!mounted) return;
+      if (ok) {
+        _showMessage('Profile photo updated.');
+      } else {
+        _showMessage(auth.errorMessage ?? 'Something went wrong.', error: true);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isUploading = false);
       _showMessage('Photo upload failed. Please try again.', error: true);
-      return;
-    }
-    final auth = context.read<AuthProvider>();
-    final ok = await auth.updatePhotoUrl(url);
-    if (!mounted) return;
-    if (ok) {
-      _showMessage('Profile photo updated.');
-    } else {
-      _showMessage(auth.errorMessage ?? 'Something went wrong.', error: true);
     }
   }
 

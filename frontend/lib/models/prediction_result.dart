@@ -72,17 +72,25 @@ class PredictionDetail {
     required int classIndex,
     required double confidence,
     required String langCode,
+    String? confidenceStatus,
+    String? confidenceMessage,
   }) {
     final disease = DiseaseRepository.getDisease(classIndex, langCode);
 
-    String status = 'Low';
-    String message = 'AI confidence is low. Please verify in clear light.';
-    if (confidence >= 80) {
-      status = 'High';
-      message = 'AI model is highly confident in this diagnosis.';
-    } else if (confidence >= 55) {
-      status = 'Medium';
-      message = 'AI model is moderately confident in this diagnosis.';
+    String status = confidenceStatus ?? '';
+    String message = confidenceMessage ?? '';
+    if (status.isEmpty || message.isEmpty) {
+      status = 'Low';
+      message =
+          'The AI model has low confidence. Please upload a clearer image or inspect the plant again.';
+      if (confidence >= 85) {
+        status = 'High';
+        message = 'The AI model is highly confident in this prediction.';
+      } else if (confidence >= 60) {
+        status = 'Medium';
+        message =
+            'The prediction is reasonably confident, but visual confirmation is recommended.';
+      }
     }
 
     return PredictionDetail(
@@ -112,6 +120,8 @@ class PredictionDetail {
         classIndex: classIdx,
         confidence: conf,
         langCode: langCode,
+        confidenceStatus: json['confidence_status'] as String?,
+        confidenceMessage: json['confidence_message'] as String?,
       );
     }
 
@@ -207,18 +217,24 @@ class PredictionResult {
           classIndex: primaryClassIdx,
           confidence: primaryConf,
           langCode: langCode,
+          confidenceStatus: rawPred['confidence_status'] as String?,
+          confidenceMessage: rawPred['confidence_message'] as String?,
         );
       } else {
         detail = PredictionDetail.fromJson(rawPred, langCode);
       }
     } else if (json.containsKey('class_index')) {
-      final primaryClassIdx = json['class_index'] as int? ?? 2;
-      final primaryConf = (json['confidence'] as num?)?.toDouble() ?? 0.0;
-      detail = PredictionDetail.fromClassIndex(
-        classIndex: primaryClassIdx,
-        confidence: primaryConf,
-        langCode: langCode,
-      );
+      final primaryClassIdx = json['class_index'] as int?;
+      if (primaryClassIdx != null) {
+        final primaryConf = (json['confidence'] as num?)?.toDouble() ?? 0.0;
+        detail = PredictionDetail.fromClassIndex(
+          classIndex: primaryClassIdx,
+          confidence: primaryConf,
+          langCode: langCode,
+          confidenceStatus: json['confidence_status'] as String?,
+          confidenceMessage: json['confidence_message'] as String?,
+        );
+      }
     }
 
     final rawTopList = (json['top_predictions'] as List<dynamic>?) ?? [];
