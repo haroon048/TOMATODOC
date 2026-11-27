@@ -61,14 +61,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             iconOverride ??
                 Icon(icon, size: 28, color: AppColors.primary),
             const SizedBox(height: 10),
-            Text(
-              label,
-              style: TextStyle(
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.primaryDark,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.primaryDark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -85,8 +91,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         clipBehavior: Clip.none,
         children: [
           const Icon(Icons.eco_rounded, size: 26, color: AppColors.primary),
-          Positioned(
-            right: -4,
+          Positioned.directional(
+            textDirection: Directionality.of(context),
+            end: -4,
             bottom: -2,
             child: Container(
               width: 14,
@@ -164,7 +171,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           : AppColors.primaryLight,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
-                        vertical: 8,
+                        vertical: 14,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),

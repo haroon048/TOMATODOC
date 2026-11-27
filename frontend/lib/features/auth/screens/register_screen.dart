@@ -30,6 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _isLoading = false;
+  bool _registered = false;
 
   @override
   void dispose() {
@@ -47,6 +48,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _handleRegister() async {
+    if (_isLoading) return;
+    if (_registered) return;
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
@@ -65,6 +68,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = false);
 
     if (success) {
+      setState(() => _registered = true);
+      await Future.delayed(const Duration(seconds: 4));
+      if (!mounted) return;
       if (widget.isEntry) {
         _goHome();
       } else {
@@ -103,6 +109,45 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_registered) ...[
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AppColors.success.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.mark_email_read_outlined,
+                              color: AppColors.primaryDark,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                loc
+                                    .translate('registration_notice')
+                                    .replaceAll(
+                                      '{email}',
+                                      _emailController.text.trim(),
+                                    ),
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     Form(
                       key: _formKey,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -198,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 24),
                             AppButton(
-                              text: loc.translate('btn_register').toUpperCase(),
+                              text: loc.translate('btn_register'),
                               isLoading: _isLoading,
                               onPressed: _handleRegister,
                             ),

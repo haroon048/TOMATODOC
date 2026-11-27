@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Modern photo card for the Disease Guide grid: the leaf photo fills
 /// the whole card and the disease name sits on a dark gradient at the
@@ -111,7 +112,9 @@ class DiseaseGridCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      isHealthy ? 'Healthy' : disease.severity,
+                      isHealthy
+                          ? AppLocalizations.of(context).translate('cat_healthy')
+                          : disease.severity,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

@@ -110,7 +110,10 @@ class SampleLeavesSection extends StatelessWidget {
             itemBuilder: (context, index) {
               final disease = diseases[index];
               final severityColor = _severityColor(disease.severity);
-              return GestureDetector(
+              return Semantics(
+                label: disease.displayName,
+                button: true,
+                child: GestureDetector(
                 onTap: () => _handleSampleTap(
                   context,
                   disease.key,
@@ -212,6 +215,7 @@ class SampleLeavesSection extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
                 ),
               );
             },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../services/cloudinary_service.dart';
 import '../../auth/providers/auth_provider.dart';
 
@@ -77,21 +78,33 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       }
       if (!mounted) return;
       if (url == null) {
-        _showMessage('Photo upload failed. Please try again.', error: true);
+        _showMessage(
+          AppLocalizations.of(context).translate('edit_profile_photo_failed'),
+          error: true,
+        );
         return;
       }
       final auth = context.read<AuthProvider>();
       final ok = await auth.updatePhotoUrl(url);
       if (!mounted) return;
       if (ok) {
-        _showMessage('Profile photo updated.');
+        _showMessage(
+          AppLocalizations.of(context).translate('edit_profile_photo_updated'),
+        );
       } else {
-        _showMessage(auth.errorMessage ?? 'Something went wrong.', error: true);
+        _showMessage(
+          auth.errorMessage ??
+              AppLocalizations.of(context).translate('error_general'),
+          error: true,
+        );
       }
     } catch (_) {
       if (!mounted) return;
       setState(() => _isUploading = false);
-      _showMessage('Photo upload failed. Please try again.', error: true);
+      _showMessage(
+        AppLocalizations.of(context).translate('edit_profile_photo_failed'),
+        error: true,
+      );
     }
   }
 
@@ -107,12 +120,16 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from Gallery'),
+              title: Text(
+                AppLocalizations.of(context).translate('btn_upload_gallery'),
+              ),
               onTap: () => _pickPhoto(ImageSource.gallery),
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined),
-              title: const Text('Take a Photo'),
+              title: Text(
+                AppLocalizations.of(context).translate('btn_take_photo'),
+              ),
               onTap: () => _pickPhoto(ImageSource.camera),
             ),
             const SizedBox(height: 8),
@@ -129,15 +146,21 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (name.isEmpty) {
-      setState(() => _formError = 'Please enter your full name.');
+      setState(
+        () => _formError = AppLocalizations.of(context).translate('err_name_required'),
+      );
       return;
     }
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _formError = 'Please enter a valid email address.');
+      setState(
+        () => _formError = AppLocalizations.of(context).translate('err_email_invalid'),
+      );
       return;
     }
     if (_showPassword && password.isEmpty) {
-      setState(() => _formError = 'Please enter your current password.');
+      setState(
+        () => _formError = AppLocalizations.of(context).translate('err_password_required'),
+      );
       return;
     }
     setState(() {
@@ -166,14 +189,19 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     setState(() => _isSaving = false);
     if (ok) {
       Navigator.of(context).pop();
-      _showMessage(auth.profileNotice ?? 'Profile updated.');
+      _showMessage(
+        auth.profileNotice ?? AppLocalizations.of(context).translate('profile_updated'),
+      );
       return;
     }
     if (auth.needsReauth && !_showPassword) {
       setState(() => _showPassword = true);
       return;
     }
-    _showMessage(auth.errorMessage ?? 'Something went wrong.', error: true);
+    _showMessage(
+      auth.errorMessage ?? AppLocalizations.of(context).translate('error_general'),
+      error: true,
+    );
   }
 
   String get _initial {
@@ -280,8 +308,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                               ))
                         : null,
               ),
-              Positioned(
-                right: -2,
+              Positioned.directional(
+                textDirection: Directionality.of(context),
+                end: -2,
                 bottom: -2,
                 child: Container(
                   width: 28,
@@ -324,7 +353,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
               _avatar(photoUrl),
               const SizedBox(height: 22),
               Text(
-                'Edit Profile',
+                AppLocalizations.of(context).translate('edit_profile'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
@@ -346,7 +375,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       : AppColors.textPrimary,
                 ),
                 decoration: _fieldDecoration(
-                  labelText: 'Full Name',
+                  labelText: AppLocalizations.of(context).translate('full_name_label'),
                   icon: Icons.person_outline,
                   isDark: isDark,
                 ),
@@ -363,7 +392,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       : AppColors.textPrimary,
                 ),
                 decoration: _fieldDecoration(
-                  labelText: 'Email',
+                  labelText: AppLocalizations.of(context).translate('email_label'),
                   icon: Icons.email_outlined,
                   isDark: isDark,
                 ),
@@ -381,14 +410,14 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         : AppColors.textPrimary,
                   ),
                   decoration: _fieldDecoration(
-                    labelText: 'Current Password',
+                    labelText: AppLocalizations.of(context).translate('password_label'),
                     icon: Icons.lock_outline,
                     isDark: isDark,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter your current password to confirm the email change.',
+                  AppLocalizations.of(context).translate('edit_profile_reauth_hint'),
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark
@@ -444,9 +473,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Save',
-                                  style: TextStyle(
+                              : Text(
+                                  AppLocalizations.of(context).translate('btn_save'),
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
@@ -468,7 +497,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                   ),
                 ),
                 child: Text(
-                  'Cancel',
+                  AppLocalizations.of(context).translate('btn_cancel'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

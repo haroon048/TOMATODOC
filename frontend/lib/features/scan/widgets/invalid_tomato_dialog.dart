@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
 
 class InvalidTomatoDialog extends StatelessWidget {
   final bool isServiceError;
@@ -125,7 +126,7 @@ class InvalidTomatoDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.textPrimary : AppColors.iconBackground,
+                  color: isDark ? AppColors.darkSurface : AppColors.iconBackground,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
@@ -142,13 +143,13 @@ class InvalidTomatoDialog extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Detected: $detectedSubject',
+                        '${AppLocalizations.of(context).translate('detected_label')} $detectedSubject',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? AppColors.cardBorder : AppColors.textPrimary,
+                          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -193,7 +194,7 @@ class InvalidTomatoDialog extends StatelessWidget {
                         color: isDark ? AppColors.gold : AppColors.primary,
                       ),
                       label: Text(
-                        'Try Again',
+                        AppLocalizations.of(context).translate('btn_try_again'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -210,7 +211,7 @@ class InvalidTomatoDialog extends StatelessWidget {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 13),
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryDark,
                       foregroundColor: Colors.white,
                       elevation: 2,
                       shape: RoundedRectangleBorder(
@@ -235,12 +236,14 @@ class InvalidTomatoDialog extends StatelessWidget {
           ],
         ),
           ),
-          Positioned(
+          Positioned.directional(
+            textDirection: Directionality.of(context),
             top: 8,
-            right: 8,
+            end: 8,
             child: IconButton(
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.close_rounded, size: 20),
+              tooltip: AppLocalizations.of(context).translate('btn_cancel'),
               color: isDark
                   ? AppColors.darkTextSecondary
                   : AppColors.textSecondary,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:frontend/app/theme/app_theme.dart';
 import 'package:frontend/app/theme/theme_provider.dart';
 import 'package:frontend/core/localization/app_language.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,22 +18,29 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final themeNotifier = ThemeModeNotifier();
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+          ChangeNotifierProvider.value(value: themeNotifier),
           ChangeNotifierProvider(create: (_) => LanguageNotifier()),
         ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: const TextScaler.linear(1.3),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: child,
+        child: ListenableBuilder(
+          listenable: themeNotifier,
+          builder: (context, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeNotifier.themeMode,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: const TextScaler.linear(1.3),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: child,
+                  ),
                 ),
               ),
             ),

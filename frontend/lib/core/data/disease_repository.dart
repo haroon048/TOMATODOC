@@ -43,6 +43,23 @@ class DiseaseRepository {
     'Tomato_Yellow_Leaf_Curl_Virus',
   ];
 
+  static int classIndexForDisplayName(String displayName) {
+    final normalized = displayName.trim().toLowerCase();
+    if (normalized.isEmpty) return -1;
+    final enData = _database['en']!;
+    for (final entry in enData.entries) {
+      if (entry.value.displayName.toLowerCase() == normalized) {
+        return entry.value.classIndex;
+      }
+    }
+    for (var i = 0; i < classKeys.length; i++) {
+      if (classKeys[i].toLowerCase().replaceAll('_', ' ') == normalized) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
   static LocalizedDisease getDisease(int classIndex, String langCode) {
     final safeIndex = (classIndex >= 0 && classIndex < classKeys.length) ? classIndex : 2;
     final key = classKeys[safeIndex];

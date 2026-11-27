@@ -27,9 +27,23 @@ class AppLocalizations {
 
   String translate(String key) {
     final lang = locale.languageCode;
-    return _localizedValues[lang]?[key] ??
-        _localizedValues['en']?[key] ??
-        key;
+    final value = _localizedValues[lang]?[key] ?? _localizedValues['en']?[key];
+    if (value == null) {
+      assert(() {
+        debugPrint('TomatoDoc localization: missing key "$key" for "$lang"');
+        return true;
+      }());
+      return key;
+    }
+    if (_localizedValues[lang]?[key] == null) {
+      assert(() {
+        debugPrint(
+          'TomatoDoc localization: "$key" falls back to English for "$lang"',
+        );
+        return true;
+      }());
+    }
+    return value;
   }
 
   bool get isRtl => ['ur', 'sd', 'pa', 'ps'].contains(locale.languageCode);

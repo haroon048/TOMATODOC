@@ -9,14 +9,18 @@ class OnboardingPage extends StatelessWidget {
 
   Widget _corner({
     required bool top,
-    required bool left,
+    required bool start,
     required Color color,
+    required bool isRtl,
   }) {
-    return Positioned(
+    final onStartSide = isRtl ? !start : start;
+    return Positioned.directional(
+      textDirection:
+          isRtl ? TextDirection.rtl : TextDirection.ltr,
       top: top ? 14 : null,
       bottom: top ? null : 14,
-      left: left ? 14 : null,
-      right: left ? null : 14,
+      start: start ? 14 : null,
+      end: start ? null : 14,
       child: Container(
         width: 28,
         height: 28,
@@ -28,10 +32,10 @@ class OnboardingPage extends StatelessWidget {
             bottom: top
                 ? BorderSide.none
                 : BorderSide(color: color, width: 3),
-            left: left
+            left: onStartSide
                 ? BorderSide(color: color, width: 3)
                 : BorderSide.none,
-            right: left
+            right: onStartSide
                 ? BorderSide.none
                 : BorderSide(color: color, width: 3),
           ),
@@ -59,8 +63,14 @@ class OnboardingPage extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: isDark
-                      ? const [Color(0xFF22312B), Color(0xFF16211D)]
-                      : const [Color(0xFFEAF6E4), Color(0xFFD8EED0)],
+                      ? const [
+                          AppColors.onboardingDarkStart,
+                          AppColors.onboardingDarkEnd,
+                        ]
+                      : const [
+                          AppColors.onboardingLightStart,
+                          AppColors.onboardingLightEnd,
+                        ],
                 ),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
@@ -91,10 +101,10 @@ class OnboardingPage extends StatelessWidget {
                         fit: BoxFit.contain,
                       ),
                     ),
-                    _corner(top: true, left: true, color: AppColors.primary),
-                    _corner(top: true, left: false, color: AppColors.primary),
-                    _corner(top: false, left: true, color: AppColors.primary),
-                    _corner(top: false, left: false, color: AppColors.primary),
+                    _corner(top: true, start: true, color: AppColors.primary, isRtl: Directionality.of(context) == TextDirection.rtl),
+                    _corner(top: true, start: false, color: AppColors.primary, isRtl: Directionality.of(context) == TextDirection.rtl),
+                    _corner(top: false, start: true, color: AppColors.primary, isRtl: Directionality.of(context) == TextDirection.rtl),
+                    _corner(top: false, start: false, color: AppColors.primary, isRtl: Directionality.of(context) == TextDirection.rtl),
                     if (item.badgeLabel != null)
                       Positioned(
                         bottom: 16,

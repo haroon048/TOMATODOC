@@ -129,7 +129,7 @@ class BottomNavBar extends StatelessWidget {
         isDark ? AppColors.darkCard : AppColors.cardBorder;
     final activeColor = isDark ? AppColors.gold : AppColors.primary;
     final unselectedColor =
-        isDark ? AppColors.textSecondary : AppColors.textMuted;
+        isDark ? AppColors.darkTextMuted : AppColors.textMuted;
 
     return SafeArea(
       top: false,

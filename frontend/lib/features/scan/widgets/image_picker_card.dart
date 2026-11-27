@@ -59,13 +59,15 @@ class ImagePickerCard extends StatelessWidget {
                     ),
             ),
           ),
-          Positioned(
+          Positioned.directional(
+            textDirection: Directionality.of(context),
             top: 12,
-            right: 12,
+            end: 12,
             child: CircleAvatar(
               backgroundColor: Colors.black.withValues(alpha: 0.6),
               child: IconButton(
                 icon: const Icon(Icons.close_rounded, color: Colors.white),
+                tooltip: 'Remove image',
                 onPressed: onRemoveImage,
               ),
             ),

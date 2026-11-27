@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/backend_config.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Dialog to set the backend (laptop) URL used for Scan.
 /// Saved in SharedPreferences; empty = cloud default (Render).
@@ -51,7 +52,7 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
     }
     if (!BackendConfig.isValidUrl(url)) {
       setState(() {
-        _error = 'Please enter a valid backend URL, e.g. http://192.168.1.5:8000';
+        _error = AppLocalizations.of(context).translate('backend_url_invalid');
         _healthCheckFailed = false;
       });
       return;
@@ -67,8 +68,8 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
       setState(() => _isChecking = false);
       if (!reachable) {
         setState(() {
-          _error =
-              'Could not reach a backend at this URL. Check the address and make sure the server is running.';
+          _error = AppLocalizations.of(context)
+              .translate('backend_url_unreachable');
           _healthCheckFailed = true;
         });
         return;
@@ -80,21 +81,22 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final customUrlSet = BackendConfig.isCustomUrlSet;
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text(
-        'Backend URL',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      title: Text(
+        loc.translate('backend_url_label'),
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Leave empty to use the cloud backend. Only enter a laptop URL when testing a local backend on the same Wi-Fi.',
-              style: TextStyle(fontSize: 13, height: 1.5),
+            Text(
+              loc.translate('backend_url_hint'),
+              style: const TextStyle(fontSize: 13, height: 1.5),
             ),
             if (customUrlSet) ...[
               const SizedBox(height: 12),
@@ -118,7 +120,7 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Custom backend is set: ${BackendConfig.customBaseUrl}. Scans and chat use this URL instead of the cloud backend. If you change Wi-Fi, this can stop working — tap Default to go back to the cloud backend.',
+                        '${loc.translate('backend_custom_warning_prefix')} ${BackendConfig.customBaseUrl}. ${loc.translate('backend_custom_warning_suffix')}',
                         style: const TextStyle(fontSize: 12, height: 1.4),
                       ),
                     ),
@@ -130,11 +132,11 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
             TextField(
               controller: _controller,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                labelText: 'Backend URL',
+              decoration: InputDecoration(
+                labelText: loc.translate('backend_url_label'),
                 hintText: 'http://192.168.1.5:8000',
-                prefixIcon: Icon(Icons.dns_outlined),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.dns_outlined),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (_error != null) ...[
@@ -150,22 +152,22 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
             ],
             const SizedBox(height: 8),
             Text(
-              'Abhi: ${ApiConstants.baseUrl}',
+              '${loc.translate('backend_current_label')} ${ApiConstants.baseUrl}',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             if (_isChecking) ...[
               const SizedBox(height: 12),
-              const Row(
+              Row(
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    'Checking backend…',
-                    style: TextStyle(fontSize: 12),
+                    loc.translate('backend_checking_label'),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ],
               ),
@@ -181,26 +183,26 @@ class _BackendUrlDialogState extends State<BackendUrlDialog> {
                   await BackendConfig.clear();
                   if (context.mounted) Navigator.of(context).pop();
                 },
-          child: const Text(
-            'Default',
-            style: TextStyle(color: AppColors.textSecondary),
+          child: Text(
+            loc.translate('backend_default_label'),
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
         ),
         if (_healthCheckFailed)
           TextButton(
             onPressed: _isChecking ? null : () => _save(force: true),
-            child: const Text('Save anyway'),
+            child: Text(loc.translate('backend_save_anyway')),
           ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.primaryDark,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
           onPressed: _isChecking ? null : () => _save(force: false),
-          child: const Text('Save'),
+          child: Text(loc.translate('btn_save')),
         ),
       ],
     );

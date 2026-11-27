@@ -29,7 +29,7 @@ class HeroScanCard extends StatelessWidget {
                 end: Alignment.bottomRight,
               )
             : const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
+                colors: [AppColors.primaryDark, AppColors.homeHeaderDarkEnd],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -40,7 +40,7 @@ class HeroScanCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark ? AppColors.primary.withValues(alpha: 0.2) : const Color(0x3310B981),
+            color: isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.primaryShadow,
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),

@@ -13,8 +13,7 @@ class ThemeToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = context.watch<ThemeModeNotifier>().themeMode;
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (isCompact) {
       return IconButton(
@@ -65,7 +64,9 @@ class ThemeToggleButton extends StatelessWidget {
         ),
         tooltip: isDark ? 'Click for Light Mode' : 'Click for Dark Mode',
         onPressed: () {
-          context.read<ThemeModeNotifier>().toggleTheme();
+          context.read<ThemeModeNotifier>().setThemeMode(
+            isDark ? ThemeMode.light : ThemeMode.dark,
+          );
         },
       );
     }
@@ -75,7 +76,9 @@ class ThemeToggleButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () {
-          context.read<ThemeModeNotifier>().toggleTheme();
+          context.read<ThemeModeNotifier>().setThemeMode(
+            isDark ? ThemeMode.light : ThemeMode.dark,
+          );
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

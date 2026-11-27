@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/theme_provider.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../settings/widgets/language_selector_dialog.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -22,8 +23,8 @@ class HomeHeader extends StatelessWidget {
     required String tooltip,
   }) {
     return Container(
-      width: 42,
-      height: 42,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.18),
         shape: BoxShape.circle,
@@ -47,18 +48,23 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = context.watch<ThemeModeNotifier>().themeMode == ThemeMode.dark;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final initial = userName.isNotEmpty ? userName[0].toUpperCase() : 'F';
     final topPadding = MediaQuery.of(context).padding.top;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, topPadding + 14, 20, 20),
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        top: topPadding + 14,
+        bottom: 20,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: Theme.of(context).brightness == Brightness.dark
-              ? [AppColors.primaryDark, const Color(0xFF065F46)]
-              : [const Color(0xFF34D399), const Color(0xFF059669)],
+              ? [AppColors.primaryDark, AppColors.homeHeaderDarkEnd]
+              : [AppColors.homeHeaderLightStart, AppColors.homeHeaderLightEnd],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -113,7 +119,7 @@ class HomeHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Hello, $userName',
+                  '${AppLocalizations.of(context).translate('home_greeting')} $userName',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -126,7 +132,7 @@ class HomeHeader extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13,
@@ -143,7 +149,9 @@ class HomeHeader extends StatelessWidget {
                 ? Icons.light_mode_rounded
                 : Icons.dark_mode_rounded,
             tooltip: isDarkMode ? 'Light mode' : 'Dark mode',
-            onTap: () => context.read<ThemeModeNotifier>().toggleTheme(),
+            onTap: () => context.read<ThemeModeNotifier>().setThemeMode(
+              isDarkMode ? ThemeMode.light : ThemeMode.dark,
+            ),
           ),
           const SizedBox(width: 8),
           _circleButton(

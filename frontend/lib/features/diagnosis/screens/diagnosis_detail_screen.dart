@@ -51,7 +51,7 @@ class DiagnosisDetailScreen extends StatelessWidget {
 
               // Treatment Button
               AppButton(
-                text: loc.translate('btn_view_treatment').toUpperCase(),
+                text: loc.translate('btn_view_treatment'),
                 icon: Icons.medication_rounded,
                 onPressed: () {
                   Navigator.of(context).push(
@@ -68,7 +68,7 @@ class DiagnosisDetailScreen extends StatelessWidget {
 
               // Generate PDF Report Button
               AppButton(
-                text: loc.translate('btn_generate_report').toUpperCase(),
+                text: loc.translate('btn_generate_report'),
                 isOutlined: true,
                 icon: Icons.picture_as_pdf_rounded,
                 onPressed: () {

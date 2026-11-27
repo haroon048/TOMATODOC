@@ -23,10 +23,15 @@ class TomatoDocApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
-      locale: isRtl ? const Locale('ur', '') : const Locale('en', ''),
+      locale: currentLocale.languageCode == 'ur_roman'
+          ? const Locale('en')
+          : currentLocale,
       supportedLocales: const [
-        Locale('en', ''),
-        Locale('ur', ''),
+        Locale('en'),
+        Locale('ur'),
+        Locale('sd'),
+        Locale('pa'),
+        Locale('ps'),
       ],
       localizationsDelegates: [
         AppLocalizationsDelegate(currentLocale),
@@ -35,9 +40,17 @@ class TomatoDocApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) {
-        return Directionality(
-          textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: child ?? const SizedBox.shrink(),
+        final mediaQuery = MediaQuery.of(context);
+        return MediaQuery(
+          data: mediaQuery.copyWith(
+            textScaler: mediaQuery.textScaler.clamp(
+              maxScaleFactor: 1.3,
+            ),
+          ),
+          child: Directionality(
+            textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: const SplashScreen(),

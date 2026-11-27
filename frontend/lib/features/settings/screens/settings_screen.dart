@@ -5,6 +5,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/theme_provider.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/backend_config.dart';
 import '../../../core/network/direct_http_client.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -49,7 +50,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Future.delayed(const Duration(seconds: 5), () {
       if (!mounted) return;
       if (_backendStatus == BackendStatus.checking) {
-        setState(() => _isWakingUp = true);
+        setState(() {
+          _isWakingUp = true;
+          _backendStatus = BackendStatus.wakingUp;
+        });
       }
     });
     final client = DirectHttpClient.create();
@@ -91,6 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showAboutDialog(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     showAboutDialog(
       context: context,
       applicationName: AppConstants.appName,
@@ -99,9 +104,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Icon(Icons.eco_rounded, size: 44, color: AppColors.primary),
       children: [
         const SizedBox(height: 12),
-        const Text(
-          'TomatoDoc is an AI-powered tomato leaf disease detection application built for precision agriculture, crop management, and academic research.',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        Text(
+          loc.translate('about_body'),
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -130,7 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.error, Color(0xFFDC2626)],
+                    colors: [AppColors.error, AppColors.errorStrong],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -179,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AppColors.error, Color(0xFFDC2626)],
+                      colors: [AppColors.error, AppColors.errorStrong],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -274,20 +279,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           return AlertDialog(
-            title: const Text('Delete Account?'),
+            title: Text(loc.translate('delete_account_confirm_title')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'This permanently deletes your account, profile and all diagnosis history. This cannot be undone. Your profile photo may remain on the image host.',
+                Text(
+                  loc.translate('delete_account_confirm_body'),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
-                    labelText: 'Current password',
+                    labelText: loc.translate('current_password_label'),
                     errorText: dialogError,
                     border: const OutlineInputBorder(),
                   ),
@@ -312,7 +317,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         final password = passwordController.text;
                         if (password.isEmpty) {
                           setDialogState(() {
-                            dialogError = 'Please enter your current password.';
+                            dialogError = loc.translate('err_password_required');
                           });
                           return;
                         }
@@ -340,16 +345,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           setDialogState(() {
                             isDeleting = false;
                             dialogError = auth.errorMessage ??
-                                'Something went wrong. Please try again.';
+                                loc.translate('error_general');
                           });
                         }
                       },
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.error,
                 ),
-                child: const Text(
-                  'Delete Account',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                child: Text(
+                  loc.translate('delete_account_title'),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -380,7 +385,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isGuest = auth.isGuest;
     final currentLocale = context.watch<LanguageNotifier>().locale;
     final themeMode = context.watch<ThemeModeNotifier>().themeMode;
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -445,7 +450,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Text(
                             user?.fullName ??
-                                (isGuest ? 'Guest' : 'TomatoDoc Farmer'),
+                                (isGuest
+                                    ? loc.translate('guest_label')
+                                    : loc.translate('farmer_label')),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -458,7 +465,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Text(
                             user?.email ??
                                 (isGuest
-                                    ? 'Browsing as guest'
+                                    ? loc.translate('guest_browsing')
                                     : 'farmer@tomatodoc.ai'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -471,7 +478,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     if (user == null)
-                      InkWell(
+                      Expanded(
+                        child: InkWell(
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -488,12 +496,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           child: Text(
                             loc.translate('btn_login'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
                               color: AppColors.primaryDark,
                             ),
                           ),
+                        ),
                         ),
                       ),
                   ],
@@ -504,8 +515,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (user != null && auth.hasPendingEmailChange) ...[
                 _buildNoticeBanner(
                   icon: Icons.mark_email_unread_outlined,
-                  message:
-                      'Email change pending — verification link sent to ${auth.pendingEmail}. Confirm it, then reopen the app.',
+                  message: loc
+                      .translate('email_change_pending')
+                      .replaceAll('{email}', auth.pendingEmail ?? ''),
                   isDark: isDark,
                 ),
                 const SizedBox(height: 12),
@@ -515,10 +527,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   !auth.isEmailVerified) ...[
                 _buildNoticeBanner(
                   icon: Icons.mark_email_read_outlined,
-                  message:
-                      'Email not verified — a verification email was sent to ${user.email}. Check your inbox.',
+                  message: loc
+                      .translate('email_not_verified')
+                      .replaceAll('{email}', user.email),
                   isDark: isDark,
-                  actionLabel: 'Resend',
+                  actionLabel: loc.translate('resend_label'),
                   onAction: () async {
                     final ok = await context
                         .read<AuthProvider>()
@@ -527,9 +540,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _showSnackBar(
                       context,
                       ok
-                          ? 'Verification email sent.'
+                          ? loc.translate('verification_email_sent')
                           : (auth.errorMessage ??
-                              'Could not send the verification email.'),
+                              loc.translate('verification_email_failed')),
                       error: !ok,
                     );
                   },
@@ -538,7 +551,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
 
               // Theme & Appearance — segmented Light / Dark
-              _buildSectionTitle('Theme & Appearance (موڈ منتخب کریں)'),
+              _buildSectionTitle(loc.translate('theme_section')),
               ThemeSegmentedControl(
                 mode: themeMode,
                 isDark: isDark,
@@ -583,8 +596,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   status: _backendStatus,
                   onRefresh: _checkBackend,
                 ),
+                if (BackendConfig.isCustomUrlSet)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: AppColors.warning,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${loc.translate('backend_custom_warning_prefix')} ${BackendConfig.customBaseUrl}. ${loc.translate('backend_custom_warning_suffix')}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.warning,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (_isWakingUp &&
-                    _backendStatus == BackendStatus.checking)
+                    _backendStatus == BackendStatus.wakingUp)
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                     child: Text(
@@ -678,9 +717,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         SettingsTile(
                           grouped: true,
                           icon: Icons.delete_forever_rounded,
-                          title: 'Delete Account',
+                          title: loc.translate('delete_account_title'),
                           subtitle:
-                              'Permanently delete your account and history',
+                              loc.translate('delete_account_subtitle'),
                           iconColor: AppColors.error,
                           textColor: AppColors.error,
                           onTap: () => _showDeleteAccountDialog(context),
@@ -796,7 +835,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0, left: 4.0),
       child: Text(
-        title.toUpperCase(),
+        title,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,

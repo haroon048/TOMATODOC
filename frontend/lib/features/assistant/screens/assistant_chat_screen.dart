@@ -211,9 +211,13 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                   ),
                 ),
                 if (_provider.isListening)
-                  Text(
-                    loc.translate('assistant_listening'),
-                    style: const TextStyle(fontSize: 12),
+                  Flexible(
+                    child: Text(
+                      loc.translate('assistant_listening'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ),
               ],
             ),
@@ -353,11 +357,14 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                       decoration: BoxDecoration(
                         color: _provider.isListening
                             ? AppColors.error
-                            : AppColors.primary,
+                            : AppColors.primaryDark,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
                         onPressed: _onMicPressed,
+                        tooltip: _provider.isListening
+                            ? loc.translate('assistant_listening')
+                            : loc.translate('assistant_title'),
                         icon: Icon(
                           _provider.isListening
                               ? Icons.stop_rounded
@@ -388,11 +395,12 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     const SizedBox(width: 8),
                     Container(
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.primaryDark,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
                         onPressed: _send,
+                        tooltip: loc.translate('assistant_input_hint'),
                         icon: const Icon(
                           Icons.send_rounded,
                           color: Colors.white,

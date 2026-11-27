@@ -81,7 +81,10 @@ class HomeScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final auth = context.watch<AuthProvider>();
-    final userName = auth.user?.fullName ?? (auth.isGuest ? 'Guest' : 'Farmer');
+    final userName = auth.user?.fullName ??
+        (auth.isGuest
+            ? loc.translate('guest_label')
+            : loc.translate('farmer_label'));
 
     return Scaffold(
       floatingActionButton: const AssistantFab(),
@@ -121,7 +124,7 @@ class HomeScreen extends StatelessWidget {
                             child: _buildStatChip(
                               context,
                               '11',
-                              'Diseases',
+                              loc.translate('stat_diseases'),
                               isDark,
                             ),
                           ),
@@ -130,7 +133,7 @@ class HomeScreen extends StatelessWidget {
                             child: _buildStatChip(
                               context,
                               '93.87%',
-                              'Accuracy',
+                              loc.translate('stat_accuracy'),
                               isDark,
                             ),
                           ),
@@ -139,7 +142,7 @@ class HomeScreen extends StatelessWidget {
                             child: _buildStatChip(
                               context,
                               'AI',
-                              'Powered',
+                              loc.translate('stat_ai_powered'),
                               isDark,
                             ),
                           ),

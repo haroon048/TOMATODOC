@@ -19,7 +19,7 @@ class AssistantFab extends StatelessWidget {
           ),
         );
       },
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryDark,
       tooltip: loc.translate('assistant_title'),
       child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
     );

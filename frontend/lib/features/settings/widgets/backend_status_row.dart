@@ -5,7 +5,7 @@ import '../../../core/localization/app_localizations.dart';
 /// Live backend reachability: green = the server answered /health,
 /// red = unreachable, spinner = checking. The screen owns the check;
 /// this widget only renders the state.
-enum BackendStatus { checking, connected, unreachable }
+enum BackendStatus { checking, wakingUp, connected, unreachable }
 
 class BackendStatusRow extends StatelessWidget {
   final BackendStatus status;
@@ -33,6 +33,10 @@ class BackendStatusRow extends StatelessWidget {
         dotColor = AppColors.error;
         label = loc.translate('backend_status_unreachable');
         break;
+      case BackendStatus.wakingUp:
+        dotColor = AppColors.warning;
+        label = loc.translate('backend_status_waking_up');
+        break;
       case BackendStatus.checking:
         dotColor = AppColors.textMuted;
         label = loc.translate('backend_status_checking');
@@ -43,7 +47,8 @@ class BackendStatusRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          if (status == BackendStatus.checking)
+          if (status == BackendStatus.checking ||
+              status == BackendStatus.wakingUp)
             const SizedBox(
               width: 14,
               height: 14,

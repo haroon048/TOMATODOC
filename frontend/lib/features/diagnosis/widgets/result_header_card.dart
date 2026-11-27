@@ -85,7 +85,7 @@ class ResultHeaderCard extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  loc.translate('detected_disease').toUpperCase(),
+                  loc.translate('detected_disease'),
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,

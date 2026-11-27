@@ -335,7 +335,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
                           Expanded(
                             child: Text(
                               _isSpeaking
-                                  ? 'Speaking... (Tap to stop)'
+                                  ? loc.translate('speaking_stop')
                                   : loc.translate('btn_listen_audio'),
                               style: const TextStyle(
                                 fontSize: 15,
@@ -373,7 +373,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
 
               // Action Buttons
               AppButton(
-                text: loc.translate('btn_view_treatment').toUpperCase(),
+                text: loc.translate('btn_view_treatment'),
                 icon: Icons.medication_rounded,
                 onPressed: () {
                   Navigator.of(context).push(
@@ -391,7 +391,9 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      text: _isSaved ? 'SAVED ✓' : loc.translate('btn_save_result'),
+                      text: _isSaved
+                          ? loc.translate('saved_label')
+                          : loc.translate('btn_save_result'),
                       isOutlined: true,
                       icon: _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                       onPressed: () => _handleSaveResult(prediction),
@@ -412,7 +414,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
               ),
               const SizedBox(height: 12),
               AppButton(
-                text: loc.translate('btn_generate_report').toUpperCase(),
+                text: loc.translate('btn_generate_report'),
                 isOutlined: true,
                 icon: Icons.picture_as_pdf_rounded,
                 onPressed: () => _handleGenerateReport(prediction),

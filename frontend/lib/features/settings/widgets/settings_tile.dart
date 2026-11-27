@@ -32,7 +32,8 @@ class SettingsTile extends StatelessWidget {
     final cardBg = isDark ? AppColors.darkCard : AppColors.surface;
     final cardBorderColor = isDark ? AppColors.darkCardBorder : AppColors.cardBorder;
     final primaryTextColor = textColor ?? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
-    final secondaryTextColor = isDark ? AppColors.textMuted : AppColors.textSecondary;
+    final secondaryTextColor =
+        isDark ? AppColors.darkTextMuted : AppColors.textSecondary;
     final effectiveIconColor = iconColor ?? (isDark ? AppColors.gold : AppColors.primary);
 
     final tile = ListTile(
@@ -72,7 +73,7 @@ class SettingsTile extends StatelessWidget {
           (onTap != null
               ? Icon(
                   Icons.chevron_right_rounded,
-                  color: isDark ? AppColors.textSecondary : AppColors.textMuted,
+                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
                 )
               : null),
     );

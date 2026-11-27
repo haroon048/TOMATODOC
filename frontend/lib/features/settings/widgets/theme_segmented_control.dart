@@ -22,16 +22,17 @@ class ThemeSegmentedControl extends StatelessWidget {
     required String label,
     required VoidCallback onTap,
   }) {
+    final selectedFg = isDark ? AppColors.textPrimary : Colors.white;
     return Expanded(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          height: 44,
+          height: 48,
           decoration: BoxDecoration(
             color: selected
-                ? (isDark ? AppColors.gold : AppColors.primary)
+                ? (isDark ? AppColors.gold : AppColors.primaryDark)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
@@ -42,23 +43,27 @@ class ThemeSegmentedControl extends StatelessWidget {
                 icon,
                 size: 20,
                 color: selected
-                    ? Colors.white
+                    ? selectedFg
                     : (isDark
                         ? AppColors.darkTextSecondary
                         : AppColors.textMuted),
               ),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight:
-                      selected ? FontWeight.bold : FontWeight.w600,
-                  color: selected
-                      ? Colors.white
-                      : (isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textMuted),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight:
+                        selected ? FontWeight.bold : FontWeight.w600,
+                    color: selected
+                        ? selectedFg
+                        : (isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.textMuted),
+                  ),
                 ),
               ),
             ],
@@ -83,10 +88,16 @@ class ThemeSegmentedControl extends StatelessWidget {
       child: Row(
         children: [
           _option(
-            selected: mode != ThemeMode.dark,
+            selected: mode == ThemeMode.light,
             icon: Icons.light_mode_rounded,
             label: loc.translate('theme_light'),
             onTap: () => onChanged(ThemeMode.light),
+          ),
+          _option(
+            selected: mode == ThemeMode.system,
+            icon: Icons.brightness_auto_rounded,
+            label: loc.translate('theme_system'),
+            onTap: () => onChanged(ThemeMode.system),
           ),
           _option(
             selected: mode == ThemeMode.dark,

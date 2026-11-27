@@ -89,8 +89,10 @@ class HistoryItemCard extends StatelessWidget {
                       Text(
                         dateStr,
                         style: TextStyle(
-                          fontSize: 11,
-                          color: isDark ? AppColors.textMuted : AppColors.textMuted,
+                          fontSize: 12,
+                          color: isDark
+                              ? AppColors.darkTextMuted
+                              : AppColors.textMuted,
                         ),
                       ),
                     ],
@@ -105,6 +107,7 @@ class HistoryItemCard extends StatelessWidget {
                   color: AppColors.error,
                   size: 22,
                 ),
+                tooltip: 'Delete',
                 onPressed: onDelete,
               ),
             Icon(

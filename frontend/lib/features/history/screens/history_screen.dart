@@ -8,6 +8,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/language_selector_button.dart';
 import '../../../core/widgets/theme_toggle_button.dart';
 import '../../../models/diagnosis_record.dart';
+import '../../../models/prediction_result.dart';
 import '../../diagnosis/screens/diagnosis_detail_screen.dart';
 import '../providers/history_provider.dart';
 import '../widgets/history_item_card.dart';
@@ -42,7 +43,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       historyBody = EmptyStateWidget(
         icon: Icons.error_outline_rounded,
         title: loc.translate('error_general'),
-        subtitle: history.error.toString(),
+        subtitle: loc.translate('error_general'),
       );
     } else {
       final records = history.records;
@@ -177,10 +178,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         color: AppColors.warning,
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'History not synced. Your records are saved on this device only.',
-                          style: TextStyle(
+                          loc.translate('history_not_synced'),
+                          style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -194,9 +195,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text(
-                          'Retry',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        child: Text(
+                          loc.translate('btn_retry'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -216,7 +217,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 12.0, bottom: 8.0),
       child: Text(
-        title.toUpperCase(),
+        title,
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,
@@ -228,12 +229,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildItem(BuildContext context, DiagnosisRecord record) {
+    final langCode = AppLocalizations.of(context).locale.languageCode;
+    final localizedDetail = PredictionDetail.fromClassIndex(
+      classIndex: record.predictionDetail.classIndex,
+      confidence: record.confidence,
+      langCode: langCode,
+    );
+    final localizedRecord = DiagnosisRecord(
+      id: record.id,
+      imagePath: record.imagePath,
+      diseaseName: localizedDetail.name,
+      confidence: record.confidence,
+      severity: localizedDetail.severity,
+      timestamp: record.timestamp,
+      predictionDetail: localizedDetail,
+      topPredictions: record.topPredictions,
+    );
     return HistoryItemCard(
-      record: record,
+      record: localizedRecord,
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => DiagnosisDetailScreen(record: record),
+            builder: (_) => DiagnosisDetailScreen(record: localizedRecord),
           ),
         );
       },
@@ -246,7 +263,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final confirmed = await AppConfirmDialog.show(
       context,
       icon: Icons.delete_sweep_rounded,
-      iconGradient: const [AppColors.error, Color(0xFFB91C1C)],
+      iconGradient: const [AppColors.error, AppColors.errorDeep],
       title: loc.translate('confirm_clear_title'),
       body: loc.translate('confirm_clear_body'),
       confirmLabel: loc.translate('btn_clear'),
@@ -266,7 +283,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final confirmed = await AppConfirmDialog.show(
       context,
       icon: Icons.delete_outline_rounded,
-      iconGradient: const [AppColors.error, Color(0xFFB91C1C)],
+      iconGradient: const [AppColors.error, AppColors.errorDeep],
       title: loc.translate('delete_record_title'),
       body: '“${record.diseaseName}” ${loc.translate('delete_record_body')}',
       confirmLabel: loc.translate('btn_delete'),

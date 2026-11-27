@@ -11,23 +11,34 @@ class SeverityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final sev = severity.toLowerCase();
     Color bg;
     Color fg;
     String label = severity.toUpperCase();
 
     if (sev == 'high') {
-      bg = AppColors.severityHighBg;
-      fg = AppColors.severityHigh;
+      bg = isDark
+          ? AppColors.darkSeverityHigh.withValues(alpha: 0.15)
+          : AppColors.severityHighBg;
+      fg = isDark ? AppColors.darkSeverityHigh : AppColors.severityHigh;
     } else if (sev == 'medium') {
-      bg = AppColors.severityMediumBg;
-      fg = AppColors.severityMedium;
+      bg = isDark
+          ? AppColors.darkSeverityMedium.withValues(alpha: 0.15)
+          : AppColors.severityMediumBg;
+      fg = isDark
+          ? AppColors.darkSeverityMedium
+          : AppColors.severityMediumText;
     } else if (sev == 'low') {
-      bg = AppColors.severityLowBg;
-      fg = AppColors.severityLow;
+      bg = isDark
+          ? AppColors.darkSeverityLow.withValues(alpha: 0.15)
+          : AppColors.severityLowBg;
+      fg = isDark ? AppColors.darkSeverityLow : AppColors.severityLowText;
     } else {
-      bg = AppColors.severityNoneBg;
-      fg = AppColors.severityNone;
+      bg = isDark
+          ? AppColors.darkSeverityNone.withValues(alpha: 0.15)
+          : AppColors.severityNoneBg;
+      fg = isDark ? AppColors.darkSeverityNone : AppColors.severityNoneText;
       label = 'NONE';
     }
 

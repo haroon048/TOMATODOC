@@ -13,18 +13,27 @@ class ConfidenceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     Color bg;
     Color fg;
 
     if (confidence >= 85 || status.toLowerCase() == 'high') {
-      bg = AppColors.severityLowBg;
-      fg = AppColors.severityLow;
+      bg = isDark
+          ? AppColors.darkSeverityLow.withValues(alpha: 0.15)
+          : AppColors.severityLowBg;
+      fg = isDark ? AppColors.darkSeverityLow : AppColors.severityLowText;
     } else if (confidence >= 60 || status.toLowerCase() == 'medium') {
-      bg = AppColors.severityMediumBg;
-      fg = AppColors.severityMedium;
+      bg = isDark
+          ? AppColors.darkSeverityMedium.withValues(alpha: 0.15)
+          : AppColors.severityMediumBg;
+      fg = isDark
+          ? AppColors.darkSeverityMedium
+          : AppColors.severityMediumText;
     } else {
-      bg = AppColors.severityHighBg;
-      fg = AppColors.severityHigh;
+      bg = isDark
+          ? AppColors.darkSeverityHigh.withValues(alpha: 0.15)
+          : AppColors.severityHighBg;
+      fg = isDark ? AppColors.darkSeverityHigh : AppColors.severityHigh;
     }
 
     return Container(

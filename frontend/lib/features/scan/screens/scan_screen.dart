@@ -56,10 +56,12 @@ class ScanScreen extends StatelessWidget {
                   !result.detectedSubject!.toLowerCase().contains('screenshot') &&
                   !result.detectedSubject!.toLowerCase().contains('ui')));
 
-      final title = isUnsupportedPlant ? 'Unsupported Plant' : 'Invalid Image';
+      final title = isUnsupportedPlant
+          ? loc.translate('invalid_unsupported_plant')
+          : loc.translate('invalid_image_title');
       final message = result.message.isNotEmpty
           ? result.message
-          : 'This image does not appear to contain a tomato plant or tomato leaf.\nPlease upload a clear image of a tomato leaf for disease detection.';
+          : loc.translate('invalid_image_body');
 
       InvalidTomatoDialog.show(
         context: context,
@@ -74,10 +76,12 @@ class ScanScreen extends StatelessWidget {
     } else if (result != null && result.status == 'validation_service_error') {
       // Validation Service Error / Timeout
       final isTimeout = result.message.toLowerCase().contains('timed out');
-      final title = isTimeout ? 'Analysis Timed Out' : 'Unable to Analyze Image';
+      final title = isTimeout
+          ? loc.translate('analysis_timeout_title')
+          : loc.translate('analysis_unavailable_title');
       final message = result.message.isNotEmpty
           ? result.message
-          : 'We couldn\'t verify the image right now.\nPlease check your connection and try again.';
+          : loc.translate('analysis_unavailable_body');
 
       InvalidTomatoDialog.show(
         context: context,
@@ -96,7 +100,7 @@ class ScanScreen extends StatelessWidget {
       InvalidTomatoDialog.show(
         context: context,
         isServiceError: true,
-        title: 'Unable to Analyze Image',
+        title: loc.translate('analysis_unavailable_title'),
         message: displayError,
         onTryAnother: () {
           context.read<ScanNotifier>().clearSelectedImage();
@@ -183,7 +187,7 @@ class ScanScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 AppButton(
-                  text: loc.translate('btn_analyze_leaf').toUpperCase(),
+                  text: loc.translate('btn_analyze_leaf'),
                   icon: Icons.psychology_rounded,
                   onPressed: () => _handleStartAnalysis(context),
                 ),

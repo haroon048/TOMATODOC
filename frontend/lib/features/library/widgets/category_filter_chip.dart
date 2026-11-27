@@ -24,11 +24,12 @@ class CategoryFilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        margin: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
           color: selected
-              ? (isDark ? AppColors.gold : AppColors.primary)
+              ? (isDark ? AppColors.gold : AppColors.primaryDark)
               : (isDark ? AppColors.darkCard : AppColors.surface),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
@@ -55,7 +56,9 @@ class CategoryFilterChip extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: selected ? Colors.white : dotColor,
+                color: selected
+                    ? (isDark ? AppColors.textPrimary : Colors.white)
+                    : dotColor,
                 shape: BoxShape.circle,
               ),
             ),
@@ -67,7 +70,7 @@ class CategoryFilterChip extends StatelessWidget {
                 fontWeight:
                     selected ? FontWeight.bold : FontWeight.w600,
                 color: selected
-                    ? Colors.white
+                    ? (isDark ? AppColors.textPrimary : Colors.white)
                     : (isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.textPrimary),

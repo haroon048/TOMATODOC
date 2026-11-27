@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/data/disease_repository.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../models/chat_message.dart';
 
 class ChatBubble extends StatelessWidget {
@@ -18,18 +20,30 @@ class ChatBubble extends StatelessWidget {
   Color _severityColor(String severity) {
     switch (severity.toLowerCase()) {
       case 'high':
-        return AppColors.severityHigh;
+        return isDark ? AppColors.darkSeverityHigh : AppColors.severityHigh;
       case 'medium':
-        return AppColors.severityMedium;
+        return isDark
+            ? AppColors.darkSeverityMedium
+            : AppColors.severityMediumText;
       case 'none':
-        return AppColors.severityNone;
+        return isDark ? AppColors.darkSeverityNone : AppColors.severityNoneText;
       default:
-        return AppColors.severityLow;
+        return isDark ? AppColors.darkSeverityLow : AppColors.severityLowText;
     }
   }
 
   Widget _buildDiseaseCard(BuildContext context) {
     final disease = message.disease!;
+    final langCode = AppLocalizations.of(context).locale.languageCode;
+    final localized = disease.classIndex >= 0
+        ? DiseaseRepository.getDisease(disease.classIndex, langCode)
+        : null;
+    final displayName = localized?.displayName ?? disease.name;
+    final displayDescription =
+        localized?.description ?? disease.description;
+    final displayRecommendations =
+        localized?.recommendations ?? disease.recommendations;
+    final displaySeverity = localized?.severity ?? disease.severity;
     final cardBg = isDark ? AppColors.darkCard : AppColors.surface;
     final border = isDark ? AppColors.darkCardBorder : AppColors.cardBorder;
     final titleColor = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
@@ -50,7 +64,7 @@ class ChatBubble extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  disease.name,
+                  displayName,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -62,30 +76,30 @@ class ChatBubble extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _severityColor(disease.severity).withValues(alpha: 0.15),
+                  color: _severityColor(displaySeverity).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  disease.severity,
+                  displaySeverity,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: _severityColor(disease.severity),
+                    color: _severityColor(displaySeverity),
                   ),
                 ),
               ),
             ],
           ),
-          if (disease.description.isNotEmpty) ...[
+          if (displayDescription.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              disease.description,
+              displayDescription,
               style: TextStyle(fontSize: 13, color: bodyColor),
             ),
           ],
-          if (disease.recommendations.isNotEmpty) ...[
+          if (displayRecommendations.isNotEmpty) ...[
             const SizedBox(height: 8),
-            ...disease.recommendations.map(
+            ...displayRecommendations.map(
               (rec) => Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(
@@ -114,7 +128,7 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bubbleColor = message.isUser
-        ? AppColors.primary
+        ? AppColors.primaryDark
         : (isDark ? AppColors.darkCard : AppColors.surface);
     final textColor = message.isUser
         ? Colors.white
@@ -122,7 +136,7 @@ class ChatBubble extends StatelessWidget {
     final border = isDark ? AppColors.darkCardBorder : AppColors.cardBorder;
     return Align(
       alignment:
-          message.isUser ? Alignment.centerRight : Alignment.centerLeft,
+          message.isUser ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.82,
@@ -151,18 +165,22 @@ class ChatBubble extends StatelessWidget {
             if (message.disease != null) _buildDiseaseCard(context),
             if (!message.isUser)
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: InkWell(
                   onTap: onSpeak,
                   borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Icon(
-                      Icons.volume_up_rounded,
-                      size: 18,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary,
+                  child: Semantics(
+                    label: 'Listen',
+                    button: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Icon(
+                        Icons.volume_up_rounded,
+                        size: 18,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),

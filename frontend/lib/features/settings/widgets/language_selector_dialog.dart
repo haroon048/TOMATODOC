@@ -116,8 +116,8 @@ class LanguageSelectorDialog extends StatelessWidget {
           Navigator.of(context).pop();
         },
         leading: Container(
-          width: 38,
-          height: 38,
+          width: 48,
+          height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary.withValues(alpha: 0.15) : AppColors.background,

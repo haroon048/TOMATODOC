@@ -205,20 +205,22 @@ class TreatmentScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Positioned(
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
                         top: 12,
-                        left: 12,
+                        start: 12,
                         child: _pill(
                           dotColor: _severityDotColor(
                               localizedDisease.severity),
                           label: isHealthy
-                              ? 'Healthy'
+                              ? AppLocalizations.of(context).translate('cat_healthy')
                               : localizedDisease.severity,
                         ),
                       ),
-                      Positioned(
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
                         top: 12,
-                        right: 12,
+                        end: 12,
                         child: _pill(
                           dotColor: _categoryColor(category),
                           label: category,

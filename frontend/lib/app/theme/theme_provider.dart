@@ -47,4 +47,11 @@ class ThemeModeNotifier extends ChangeNotifier {
   }
 
   bool get isDarkMode => _themeMode == ThemeMode.dark;
+
+  bool isDark(BuildContext context) {
+    if (_themeMode == ThemeMode.system) {
+      return MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    }
+    return _themeMode == ThemeMode.dark;
+  }
 }

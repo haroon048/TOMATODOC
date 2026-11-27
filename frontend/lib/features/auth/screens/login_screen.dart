@@ -52,6 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    if (_isLoading) return;
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
@@ -81,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleGuest() async {
+    if (_isGuestLoading) return;
     setState(() => _isGuestLoading = true);
     await context.read<AuthProvider>().continueAsGuest();
     if (!mounted) return;
@@ -210,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 16),
                             AppButton(
-                              text: loc.translate('btn_login').toUpperCase(),
+                              text: loc.translate('btn_login'),
                               isLoading: _isLoading,
                               onPressed: _handleLogin,
                             ),
@@ -222,7 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12),
                                   child: Text(
-                                    'OR',
+                                    loc.translate('login_divider_or'),
                                     style: TextStyle(
                                       color: isDark
                                           ? AppColors.darkTextSecondary
@@ -237,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 20),
                             AppButton(
-                              text: 'CONTINUE AS GUEST',
+                              text: loc.translate('btn_continue_guest'),
                               isOutlined: true,
                               icon: Icons.person_outline_rounded,
                               isLoading: _isGuestLoading,

@@ -68,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   List<Widget> _leafMotifs() {
-    const motifColor = Color(0xFFFFFFFF);
+    const motifColor = Colors.white;
     Widget motif({
       double? left,
       double? right,
@@ -115,7 +115,7 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF065F46), Color(0xFF022C22)],
+            colors: [AppColors.splashGradientStart, AppColors.heroGradientEnd],
             stops: [0.0, 0.7],
           ),
         ),
@@ -178,7 +178,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const Text(
                     'Tomato Leaf Disease Detection',
                     style: TextStyle(
-                      color: Color(0xFFA7F3D0),
+                      color: AppColors.splashAccent,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),

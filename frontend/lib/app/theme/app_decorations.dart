@@ -29,7 +29,7 @@ class AppDecorations {
         borderRadius: BorderRadius.circular(borderRadiusXl),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x331E6F3D),
+            color: AppColors.deepGreenShadow,
             blurRadius: 16,
             offset: Offset(0, 8),
           ),
