@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
+import 'package:frontend/app/theme/theme_provider.dart';
+import 'package:frontend/core/localization/app_language.dart';
+import 'package:frontend/features/scan/providers/scan_provider.dart';
+import 'package:frontend/services/ai_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/features/dashboard/widgets/sample_leaves_section.dart';
@@ -9,8 +14,14 @@ void main() {
   testWidgets(
       'SampleLeavesSection has no bottom overflow at large text scale',
       (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
-      ProviderScope(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LanguageNotifier()),
+          ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+          ChangeNotifierProvider(create: (_) => ScanNotifier(AIService())),
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: const [

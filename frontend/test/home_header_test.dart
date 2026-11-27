@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
+import 'package:frontend/app/theme/theme_provider.dart';
+import 'package:frontend/core/localization/app_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/dashboard/widgets/home_header.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,7 +18,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      ProviderScope(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+          ChangeNotifierProvider(create: (_) => LanguageNotifier()),
+        ],
         child: MaterialApp(
           home: Scaffold(
             body: Builder(

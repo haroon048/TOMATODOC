@@ -2,14 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../models/prediction_result.dart';
 import '../../../services/ai_service.dart';
 import '../../../services/camera/web_camera_helper.dart';
 import '../widgets/invalid_tomato_dialog.dart';
-
-final aiServiceProvider = Provider<AIService>((ref) => AIService());
 
 class ScanState {
   final File? selectedImage;
@@ -17,7 +14,8 @@ class ScanState {
   final String? imageName;
   final bool isAnalyzing;
   final String? currentStep;
-  final String? validationStatus; // "validating", "verified", "invalid", "error"
+  final String?
+  validationStatus; // "validating", "verified", "invalid", "error"
   final String? detectedSubject;
   final PredictionResult? result;
   final String? errorMessage;
@@ -56,8 +54,9 @@ class ScanState {
       imageName: clearImage ? null : (imageName ?? this.imageName),
       isAnalyzing: isAnalyzing ?? this.isAnalyzing,
       currentStep: clearStep ? null : (currentStep ?? this.currentStep),
-      validationStatus:
-          clearValidation ? null : (validationStatus ?? this.validationStatus),
+      validationStatus: clearValidation
+          ? null
+          : (validationStatus ?? this.validationStatus),
       detectedSubject: detectedSubject ?? this.detectedSubject,
       result: clearResult ? null : (result ?? this.result),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -65,23 +64,36 @@ class ScanState {
   }
 }
 
-class ScanNotifier extends StateNotifier<ScanState> {
+class ScanNotifier extends ChangeNotifier {
   final AIService _aiService;
   final ImagePicker _picker = ImagePicker();
   int _analysisToken = 0;
+  ScanState _state = ScanState();
 
-  ScanNotifier(this._aiService) : super(ScanState());
+  ScanState get state => _state;
+
+  set state(ScanState value) {
+    _state = value;
+    notifyListeners();
+  }
+
+  ScanNotifier(this._aiService);
 
   Future<void> pickImage(ImageSource source, {BuildContext? context}) async {
     try {
       // 1. On Web with Camera source: use browser camera capture mechanism if supported
-      if (kIsWeb && source == ImageSource.camera && isWebCameraSupported && context != null && context.mounted) {
+      if (kIsWeb &&
+          source == ImageSource.camera &&
+          isWebCameraSupported &&
+          context != null &&
+          context.mounted) {
         final bytes = await capturePhotoFromWeb(context);
         if (bytes != null) {
           state = state.copyWith(
             selectedImage: null,
             imageBytes: bytes,
-            imageName: 'camera_photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+            imageName:
+                'camera_photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
             validationStatus: null,
             detectedSubject: null,
             clearResult: true,
@@ -187,7 +199,8 @@ class ScanNotifier extends StateNotifier<ScanState> {
     state = state.copyWith(
       isAnalyzing: true,
       validationStatus: 'validating',
-      currentStep: 'Checking whether this image contains a tomato plant or tomato leaf...',
+      currentStep:
+          'Checking whether this image contains a tomato plant or tomato leaf...',
       clearError: true,
     );
 
@@ -202,7 +215,9 @@ class ScanNotifier extends StateNotifier<ScanState> {
       if (token != _analysisToken) return null;
 
       // Check validation outcome from the gateway
-      if (result.imageValid == false || result.status == 'invalid_image' || result.status == 'invalid_quality') {
+      if (result.imageValid == false ||
+          result.status == 'invalid_image' ||
+          result.status == 'invalid_quality') {
         state = state.copyWith(
           isAnalyzing: false,
           validationStatus: 'invalid',
@@ -213,7 +228,8 @@ class ScanNotifier extends StateNotifier<ScanState> {
         return result;
       }
 
-      if (result.imageValid == null && result.status == 'validation_service_error') {
+      if (result.imageValid == null &&
+          result.status == 'validation_service_error') {
         state = state.copyWith(
           isAnalyzing: false,
           validationStatus: 'service_error',
@@ -226,17 +242,15 @@ class ScanNotifier extends StateNotifier<ScanState> {
       // Valid tomato leaf! Show transition confirmation
       state = state.copyWith(
         validationStatus: 'verified',
-        currentStep: '✓ Image Verified — Tomato leaf detected. Starting disease analysis...',
+        currentStep:
+            '✓ Image Verified — Tomato leaf detected. Starting disease analysis...',
         detectedSubject: result.detectedSubject,
       );
       await Future.delayed(const Duration(milliseconds: 500));
 
       if (token != _analysisToken) return null;
 
-      state = state.copyWith(
-        isAnalyzing: false,
-        result: result,
-      );
+      state = state.copyWith(isAnalyzing: false, result: result);
 
       return result;
     } catch (e) {
@@ -251,8 +265,3 @@ class ScanNotifier extends StateNotifier<ScanState> {
     }
   }
 }
-
-final scanProvider = StateNotifierProvider<ScanNotifier, ScanState>((ref) {
-  final aiService = ref.watch(aiServiceProvider);
-  return ScanNotifier(aiService);
-});

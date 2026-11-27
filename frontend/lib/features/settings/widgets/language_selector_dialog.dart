@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
 
-class LanguageSelectorDialog extends ConsumerWidget {
+class LanguageSelectorDialog extends StatelessWidget {
   const LanguageSelectorDialog({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final currentLocale = ref.watch(languageProvider);
+    final currentLocale = context.watch<LanguageNotifier>().locale;
 
     return AlertDialog(
       title: Row(
@@ -30,7 +30,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
             children: [
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '🇬🇧',
                 label: 'English',
                 subLabel: 'English (Default)',
@@ -40,7 +39,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '🇵🇰',
                 label: 'اردو',
                 subLabel: 'Urdu (پاکستان)',
@@ -50,7 +48,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '💬',
                 label: 'Roman Urdu',
                 subLabel: 'Aasan Urdu (English Script)',
@@ -60,7 +57,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '🌾',
                 label: 'سنڌي',
                 subLabel: 'Sindhi (سنڌ)',
@@ -70,7 +66,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '🚜',
                 label: 'پنجابی',
                 subLabel: 'Punjabi (پنجاب)',
@@ -80,7 +75,6 @@ class LanguageSelectorDialog extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildLanguageOption(
                 context,
-                ref,
                 flag: '🏔️',
                 label: 'پښتو',
                 subLabel: 'Pashto (خیبر پښتونخوا)',
@@ -101,8 +95,7 @@ class LanguageSelectorDialog extends ConsumerWidget {
   }
 
   Widget _buildLanguageOption(
-    BuildContext context,
-    WidgetRef ref, {
+    BuildContext context, {
     required String flag,
     required String label,
     required String subLabel,
@@ -119,7 +112,7 @@ class LanguageSelectorDialog extends ConsumerWidget {
       ),
       child: ListTile(
         onTap: () {
-          ref.read(languageProvider.notifier).setLanguage(langCode);
+          context.read<LanguageNotifier>().setLanguage(langCode);
           Navigator.of(context).pop();
         },
         leading: Container(

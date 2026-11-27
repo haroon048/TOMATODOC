@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -14,26 +14,26 @@ import '../widgets/invalid_tomato_dialog.dart';
 import '../widgets/scan_guidance_card.dart';
 import 'analysis_state_screen.dart';
 
-class ScanScreen extends ConsumerWidget {
+class ScanScreen extends StatelessWidget {
   const ScanScreen({super.key});
 
-  Future<void> _handleStartAnalysis(BuildContext context, WidgetRef ref) async {
+  Future<void> _handleStartAnalysis(BuildContext context) async {
     final loc = AppLocalizations.of(context);
-    final currentLocale = ref.read(languageProvider);
-    final notifier = ref.read(scanProvider.notifier);
+    final currentLocale = context.read<LanguageNotifier>().locale;
+    final notifier = context.read<ScanNotifier>();
 
     final result = await notifier.analyzeImage(currentLocale.languageCode);
 
     if (!context.mounted) return;
 
     if (result == null &&
-        !ref.read(scanProvider).isAnalyzing &&
-        ref.read(scanProvider).errorMessage == null) {
+        !notifier.state.isAnalyzing &&
+        notifier.state.errorMessage == null) {
       return;
     }
 
     if (result != null && result.isTomatoValid && result.prediction != null) {
-      final scanState = ref.read(scanProvider);
+      final scanState = notifier.state;
       final imageFile = scanState.selectedImage;
       final imageBytes = scanState.imageBytes;
       notifier.clearSelectedImage();
@@ -67,7 +67,7 @@ class ScanScreen extends ConsumerWidget {
         message: message,
         detectedSubject: result.detectedSubject,
         onTryAnother: () {
-          ref.read(scanProvider.notifier).clearSelectedImage();
+          context.read<ScanNotifier>().clearSelectedImage();
         },
       );
     } else if (result != null && result.status == 'validation_service_error') {
@@ -84,12 +84,12 @@ class ScanScreen extends ConsumerWidget {
         title: title,
         message: message,
         onTryAnother: () {
-          ref.read(scanProvider.notifier).clearSelectedImage();
+          context.read<ScanNotifier>().clearSelectedImage();
         },
-        onRetry: () => _handleStartAnalysis(context, ref),
+        onRetry: () => _handleStartAnalysis(context),
       );
     } else {
-      final errorMsg = ref.read(scanProvider).errorMessage;
+      final errorMsg = notifier.state.errorMessage;
       final displayError = errorMsg ?? loc.translate('error_network');
 
       InvalidTomatoDialog.show(
@@ -98,17 +98,17 @@ class ScanScreen extends ConsumerWidget {
         title: 'Unable to Analyze Image',
         message: displayError,
         onTryAnother: () {
-          ref.read(scanProvider.notifier).clearSelectedImage();
+          context.read<ScanNotifier>().clearSelectedImage();
         },
-        onRetry: () => _handleStartAnalysis(context, ref),
+        onRetry: () => _handleStartAnalysis(context),
       );
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final scanState = ref.watch(scanProvider);
+    final scanState = context.watch<ScanNotifier>().state;
     final hasSelectedImage = scanState.selectedImage != null || scanState.imageBytes != null;
 
     if (scanState.isAnalyzing) {
@@ -116,7 +116,7 @@ class ScanScreen extends ConsumerWidget {
         imageFile: scanState.selectedImage,
         imageBytes: scanState.imageBytes,
         currentStep: scanState.currentStep ?? loc.translate('analyzing_title'),
-        onCancel: () => ref.read(scanProvider.notifier).cancelAnalysis(),
+        onCancel: () => context.read<ScanNotifier>().cancelAnalysis(),
       );
     }
 
@@ -144,10 +144,10 @@ class ScanScreen extends ConsumerWidget {
                 selectedImage: scanState.selectedImage,
                 imageBytes: scanState.imageBytes,
                 onPickImage: (source) {
-                  ref.read(scanProvider.notifier).pickImage(source, context: context);
+                  context.read<ScanNotifier>().pickImage(source, context: context);
                 },
                 onRemoveImage: () {
-                  ref.read(scanProvider.notifier).clearSelectedImage();
+                  context.read<ScanNotifier>().clearSelectedImage();
                 },
               ),
               const SizedBox(height: 24),
@@ -163,7 +163,7 @@ class ScanScreen extends ConsumerWidget {
                         subtitle: loc.translate('take_photo_sub'),
                         filled: true,
                         onTap: () {
-                          ref.read(scanProvider.notifier).pickImage(ImageSource.camera, context: context);
+                          context.read<ScanNotifier>().pickImage(ImageSource.camera, context: context);
                         },
                       ),
                     ),
@@ -174,7 +174,7 @@ class ScanScreen extends ConsumerWidget {
                         title: loc.translate('gallery_label'),
                         subtitle: loc.translate('gallery_sub'),
                         onTap: () {
-                          ref.read(scanProvider.notifier).pickImage(ImageSource.gallery, context: context);
+                          context.read<ScanNotifier>().pickImage(ImageSource.gallery, context: context);
                         },
                       ),
                     ),
@@ -184,7 +184,7 @@ class ScanScreen extends ConsumerWidget {
                 AppButton(
                   text: loc.translate('btn_analyze_leaf').toUpperCase(),
                   icon: Icons.psychology_rounded,
-                  onPressed: () => _handleStartAnalysis(context, ref),
+                  onPressed: () => _handleStartAnalysis(context),
                 ),
               ],
             ],

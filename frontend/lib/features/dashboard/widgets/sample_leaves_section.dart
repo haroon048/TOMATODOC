@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:provider/provider.dart' as provider_package;
+import 'package:provider/provider.dart';
+
 import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
 import '../../../core/localization/app_language.dart';
@@ -12,28 +12,25 @@ import '../../scan/providers/scan_provider.dart';
 
 /// Guest sample leaves — one real leaf photo per disease.
 /// Tapping a sample loads it into the Scan flow (login required first).
-class SampleLeavesSection extends ConsumerWidget {
+class SampleLeavesSection extends StatelessWidget {
   final VoidCallback onNavigateToScan;
 
   const SampleLeavesSection({super.key, required this.onNavigateToScan});
 
   Future<void> _handleSampleTap(
     BuildContext context,
-    WidgetRef ref,
     String classKey,
     String fileName,
   ) async {
-    final auth = provider_package.Provider.of<AuthProvider>(
-      context,
-      listen: false,
-    );
+    final auth = context.read<AuthProvider>();
+    final scan = context.read<ScanNotifier>();
     if (!auth.isLoggedIn) {
       final loggedIn = await LoginRequiredDialog.show(context);
       if (!loggedIn) return;
     }
 
     final bytes = await rootBundle.load('assets/images/samples/$fileName');
-    ref.read(scanProvider.notifier).selectSampleImage(
+    scan.selectSampleImage(
           bytes.buffer.asUint8List(),
           fileName,
         );
@@ -54,9 +51,9 @@ class SampleLeavesSection extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final langCode = ref.watch(languageProvider).languageCode;
+    final langCode = context.watch<LanguageNotifier>().locale.languageCode;
     final diseases = DiseaseRepository.getAllDiseases(langCode);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -116,7 +113,6 @@ class SampleLeavesSection extends ConsumerWidget {
               return GestureDetector(
                 onTap: () => _handleSampleTap(
                   context,
-                  ref,
                   disease.key,
                   '${disease.key}.jpg',
                 ),

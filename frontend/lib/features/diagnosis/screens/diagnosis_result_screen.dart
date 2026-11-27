@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
 import '../../../core/localization/app_language.dart';
@@ -20,7 +20,7 @@ import '../widgets/result_header_card.dart';
 import '../widgets/symptoms_causes_card.dart';
 import '../widgets/top_predictions_card.dart';
 
-class DiagnosisResultScreen extends ConsumerStatefulWidget {
+class DiagnosisResultScreen extends StatefulWidget {
   final PredictionResult result;
   final File? imageFile;
   final Uint8List? imageBytes;
@@ -33,10 +33,10 @@ class DiagnosisResultScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<DiagnosisResultScreen> createState() => _DiagnosisResultScreenState();
+  State<DiagnosisResultScreen> createState() => _DiagnosisResultScreenState();
 }
 
-class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
+class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
   bool _isSaved = false;
   bool _isSpeaking = false;
   bool _autoSaveDone = false;
@@ -50,7 +50,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     // without tapping Save does not lose the diagnosis.
     if (_autoSaveDone) return;
     _autoSaveDone = true;
-    final langCode = ref.read(languageProvider).languageCode;
+    final langCode = context.read<LanguageNotifier>().locale.languageCode;
     final prediction = PredictionDetail.fromClassIndex(
       classIndex: widget.result.prediction?.classIndex ?? 2,
       confidence: widget.result.prediction?.confidence ?? 0.0,
@@ -119,6 +119,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
     bool silent = false,
   }) async {
     final loc = AppLocalizations.of(context);
+    final history = context.read<HistoryNotifier>();
     final recordId = DateTime.now().millisecondsSinceEpoch.toString();
 
     // Persist the photo inside the app's own storage so History keeps
@@ -140,7 +141,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
       topPredictions: widget.result.topPredictions,
     );
 
-    await ref.read(historyProvider.notifier).addRecord(record);
+    await history.addRecord(record);
     _savedRecord = record;
 
     if (!mounted) return;
@@ -158,7 +159,7 @@ class _DiagnosisResultScreenState extends ConsumerState<DiagnosisResultScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final currentLocale = ref.watch(languageProvider);
+    final currentLocale = context.watch<LanguageNotifier>().locale;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Dynamically localized prediction detail

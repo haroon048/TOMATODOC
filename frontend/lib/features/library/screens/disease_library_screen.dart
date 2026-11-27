@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
 import '../../../core/localization/app_language.dart';
@@ -16,15 +16,15 @@ import '../widgets/disease_grid_card.dart';
 /// of a text-heavy list — real leaf photo per disease, category filter
 /// chips, and no long description on the cards. Details live one tap away
 /// on the Treatment screen.
-class DiseaseLibraryScreen extends ConsumerStatefulWidget {
+class DiseaseLibraryScreen extends StatefulWidget {
   const DiseaseLibraryScreen({super.key});
 
   @override
-  ConsumerState<DiseaseLibraryScreen> createState() =>
+  State<DiseaseLibraryScreen> createState() =>
       _DiseaseLibraryScreenState();
 }
 
-class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
+class _DiseaseLibraryScreenState extends State<DiseaseLibraryScreen> {
   String _searchQuery = '';
   String _selectedCategory = 'All';
 
@@ -81,7 +81,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
   }
 
   void _openTreatment(BuildContext context, LocalizedDisease disease) {
-    final currentLocale = ref.read(languageProvider);
+    final currentLocale = context.read<LanguageNotifier>().locale;
     final predDetail = PredictionDetail.fromClassIndex(
       classIndex: disease.classIndex,
       confidence: 100.0,
@@ -100,7 +100,7 @@ class _DiseaseLibraryScreenState extends ConsumerState<DiseaseLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final currentLocale = ref.watch(languageProvider);
+    final currentLocale = context.watch<LanguageNotifier>().locale;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final allDiseases =
         DiseaseRepository.getAllDiseases(currentLocale.languageCode);

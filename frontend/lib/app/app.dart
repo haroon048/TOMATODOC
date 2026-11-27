@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../core/constants/app_constants.dart';
 import '../core/localization/app_language.dart';
 import '../core/localization/app_localizations.dart';
@@ -8,13 +8,13 @@ import '../features/splash/screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_provider.dart';
 
-class TomatoDocApp extends ConsumerWidget {
+class TomatoDocApp extends StatelessWidget {
   const TomatoDocApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentLocale = ref.watch(languageProvider);
-    final themeMode = ref.watch(themeModeProvider);
+  Widget build(BuildContext context) {
+    final currentLocale = context.watch<LanguageNotifier>().locale;
+    final themeMode = context.watch<ThemeModeNotifier>().themeMode;
     final isRtl = ['ur', 'sd', 'pa', 'ps'].contains(currentLocale.languageCode);
 
     return MaterialApp(

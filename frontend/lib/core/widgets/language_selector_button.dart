@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../app/theme/app_colors.dart';
 import '../../features/settings/widgets/language_selector_dialog.dart';
 import '../constants/app_constants.dart';
 import '../localization/app_language.dart';
 
-class LanguageSelectorButton extends ConsumerWidget {
+class LanguageSelectorButton extends StatelessWidget {
   final bool isCompact;
 
   const LanguageSelectorButton({
@@ -14,8 +14,8 @@ class LanguageSelectorButton extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentLocale = ref.watch(languageProvider);
+  Widget build(BuildContext context) {
+    final currentLocale = context.watch<LanguageNotifier>().locale;
     final langInfo = _getLangInfo(currentLocale.languageCode);
 
     if (isCompact) {

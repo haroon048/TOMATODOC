@@ -1,24 +1,36 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import '../../../models/diagnosis_record.dart';
 import '../../../services/storage_service.dart';
 
-final storageServiceProvider = Provider<StorageService>((ref) => StorageService());
-
-class HistoryNotifier extends StateNotifier<AsyncValue<List<DiagnosisRecord>>> {
+class HistoryNotifier extends ChangeNotifier {
   final StorageService _storageService;
 
-  HistoryNotifier(this._storageService) : super(const AsyncValue.loading()) {
+  List<DiagnosisRecord> _records = [];
+  bool _isLoading = true;
+  Object? _error;
+
+  HistoryNotifier(this._storageService) {
     loadHistory();
   }
 
+  List<DiagnosisRecord> get records => _records;
+
+  bool get isLoading => _isLoading;
+
+  Object? get error => _error;
+
   Future<void> loadHistory() async {
-    state = const AsyncValue.loading();
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
     try {
-      final records = await _storageService.getDiagnosisRecords();
-      state = AsyncValue.data(records);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      _records = await _storageService.getDiagnosisRecords();
+      _isLoading = false;
+    } catch (e) {
+      _error = e;
+      _isLoading = false;
     }
+    notifyListeners();
   }
 
   Future<void> addRecord(DiagnosisRecord record) async {
@@ -33,12 +45,9 @@ class HistoryNotifier extends StateNotifier<AsyncValue<List<DiagnosisRecord>>> {
 
   Future<void> clearAll() async {
     await _storageService.clearHistory();
-    state = const AsyncValue.data([]);
+    _records = [];
+    _isLoading = false;
+    _error = null;
+    notifyListeners();
   }
 }
-
-final historyProvider =
-    StateNotifierProvider<HistoryNotifier, AsyncValue<List<DiagnosisRecord>>>((ref) {
-  final storageService = ref.watch(storageServiceProvider);
-  return HistoryNotifier(storageService);
-});

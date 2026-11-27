@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/theme_provider.dart';
@@ -22,14 +21,14 @@ import '../widgets/theme_segmented_control.dart';
 /// sections grouped into rounded cards, Light/Dark as a segmented
 /// control, live backend status, and a red Danger Zone for the
 /// destructive actions.
-class SettingsScreen extends ConsumerStatefulWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen> {
   BackendStatus _backendStatus = BackendStatus.checking;
 
   @override
@@ -237,8 +236,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final isGuest = auth.isGuest;
-    final currentLocale = ref.watch(languageProvider);
-    final themeMode = ref.watch(themeModeProvider);
+    final currentLocale = context.watch<LanguageNotifier>().locale;
+    final themeMode = context.watch<ThemeModeNotifier>().themeMode;
     final isDark = themeMode == ThemeMode.dark;
 
     return Scaffold(
@@ -366,7 +365,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 mode: themeMode,
                 isDark: isDark,
                 onChanged: (mode) =>
-                    ref.read(themeModeProvider.notifier).setThemeMode(mode),
+                    context.read<ThemeModeNotifier>().setThemeMode(mode),
               ),
               const SizedBox(height: 20),
 

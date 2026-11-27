@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/theme_provider.dart';
 import '../../settings/widgets/language_selector_dialog.dart';
 
-class HomeHeader extends ConsumerWidget {
+class HomeHeader extends StatelessWidget {
   final String userName;
   final String? photoUrl;
   final String subtitle;
@@ -46,8 +46,8 @@ class HomeHeader extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isDarkMode = ref.watch(themeModeProvider) == ThemeMode.dark;
+  Widget build(BuildContext context) {
+    final isDarkMode = context.watch<ThemeModeNotifier>().themeMode == ThemeMode.dark;
     final initial = userName.isNotEmpty ? userName[0].toUpperCase() : 'F';
     final topPadding = MediaQuery.of(context).padding.top;
 
@@ -143,7 +143,7 @@ class HomeHeader extends ConsumerWidget {
                 ? Icons.light_mode_rounded
                 : Icons.dark_mode_rounded,
             tooltip: isDarkMode ? 'Light mode' : 'Dark mode',
-            onTap: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+            onTap: () => context.read<ThemeModeNotifier>().toggleTheme(),
           ),
           const SizedBox(width: 8),
           _circleButton(

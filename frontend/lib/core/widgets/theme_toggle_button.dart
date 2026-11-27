@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/theme_provider.dart';
 
-class ThemeToggleButton extends ConsumerWidget {
+class ThemeToggleButton extends StatelessWidget {
   final bool isCompact;
 
   const ThemeToggleButton({
@@ -12,8 +12,8 @@ class ThemeToggleButton extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
+  Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeModeNotifier>().themeMode;
     final isDark = themeMode == ThemeMode.dark;
 
     if (isCompact) {
@@ -65,7 +65,7 @@ class ThemeToggleButton extends ConsumerWidget {
         ),
         tooltip: isDark ? 'Click for Light Mode' : 'Click for Dark Mode',
         onPressed: () {
-          ref.read(themeModeProvider.notifier).toggleTheme();
+          context.read<ThemeModeNotifier>().toggleTheme();
         },
       );
     }
@@ -75,7 +75,7 @@ class ThemeToggleButton extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () {
-          ref.read(themeModeProvider.notifier).toggleTheme();
+          context.read<ThemeModeNotifier>().toggleTheme();
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

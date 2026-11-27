@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/data/disease_repository.dart';
 import '../../../core/localization/app_language.dart';
@@ -17,7 +17,7 @@ import '../widgets/treatment_section_card.dart';
 /// disease name on a gradient, then scannable sections — About, Symptoms,
 /// Chemical, Dosage, Organic, Safety, Prevention — each in its own
 /// accent-coloured card instead of four identical plain cards.
-class TreatmentScreen extends ConsumerWidget {
+class TreatmentScreen extends StatelessWidget {
   final String diseaseName;
   final PredictionDetail prediction;
 
@@ -104,9 +104,9 @@ class TreatmentScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final currentLocale = ref.watch(languageProvider);
+    final currentLocale = context.watch<LanguageNotifier>().locale;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final localizedDisease = DiseaseRepository.getDisease(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -11,15 +10,15 @@ import '../../scan/screens/scan_screen.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../widgets/bottom_nav_bar.dart';
 
-class MainNavigationScreen extends ConsumerStatefulWidget {
+class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
   @override
-  ConsumerState<MainNavigationScreen> createState() =>
+  State<MainNavigationScreen> createState() =>
       _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
   Future<void> _onTabTapped(int index) async {

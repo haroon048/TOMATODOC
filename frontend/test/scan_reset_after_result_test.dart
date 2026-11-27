@@ -3,7 +3,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
+import 'package:frontend/app/theme/theme_provider.dart';
+import 'package:frontend/core/localization/app_language.dart';
+import 'package:frontend/features/history/providers/history_provider.dart';
+import 'package:frontend/services/storage_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/features/diagnosis/screens/diagnosis_result_screen.dart';
@@ -45,14 +49,17 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final container = ProviderContainer(
-      overrides: [aiServiceProvider.overrideWithValue(FakeAIService())],
-    );
-    addTearDown(container.dispose);
+    final scanNotifier = ScanNotifier(FakeAIService());
+    addTearDown(scanNotifier.dispose);
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<ScanNotifier>.value(value: scanNotifier),
+          ChangeNotifierProvider(create: (_) => LanguageNotifier()),
+          ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+          ChangeNotifierProvider(create: (_) => HistoryNotifier(StorageService())),
+        ],
         child: const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: [
@@ -67,7 +74,7 @@ void main() {
     );
     await tester.pump();
 
-    container.read(scanProvider.notifier).selectSampleImage(
+    scanNotifier.selectSampleImage(
           base64Decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
           ),
@@ -83,8 +90,8 @@ void main() {
 
     expect(find.byType(DiagnosisResultScreen), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
-    expect(container.read(scanProvider).selectedImage, isNull);
-    expect(container.read(scanProvider).imageBytes, isNull);
+    expect(scanNotifier.state.selectedImage, isNull);
+    expect(scanNotifier.state.imageBytes, isNull);
 
     await tester.ensureVisible(find.text('SCAN ANOTHER LEAF'));
     await tester.tap(find.text('SCAN ANOTHER LEAF'));
@@ -94,7 +101,7 @@ void main() {
     expect(find.byType(Image), findsNothing);
     expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
-    expect(container.read(scanProvider).selectedImage, isNull);
-    expect(container.read(scanProvider).imageBytes, isNull);
+    expect(scanNotifier.state.selectedImage, isNull);
+    expect(scanNotifier.state.imageBytes, isNull);
   });
 }

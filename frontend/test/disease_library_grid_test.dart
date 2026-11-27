@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
+import 'package:frontend/app/theme/theme_provider.dart';
+import 'package:frontend/core/localization/app_language.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/localization/app_localizations.dart';
 import 'package:frontend/features/library/screens/disease_library_screen.dart';
@@ -15,13 +18,18 @@ void main() {
   // at once; the width stays phone-narrow, so horizontal overflow is
   // still caught.
   Future<void> pumpGrid(WidgetTester tester, {bool largeText = false}) async {
+    SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(720, 3200);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      ProviderScope(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => LanguageNotifier()),
+          ChangeNotifierProvider(create: (_) => ThemeModeNotifier()),
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: const [

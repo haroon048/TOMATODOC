@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_language.dart';
@@ -8,15 +8,15 @@ import '../models/mic_issue.dart';
 import '../providers/assistant_provider.dart';
 import '../widgets/chat_bubble.dart';
 
-class AssistantChatScreen extends ConsumerStatefulWidget {
+class AssistantChatScreen extends StatefulWidget {
   const AssistantChatScreen({super.key});
 
   @override
-  ConsumerState<AssistantChatScreen> createState() =>
+  State<AssistantChatScreen> createState() =>
       _AssistantChatScreenState();
 }
 
-class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
+class _AssistantChatScreenState extends State<AssistantChatScreen> {
   late final AssistantProvider _provider;
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -95,13 +95,13 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
   void _send() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    final langCode = ref.read(languageProvider).languageCode;
+    final langCode = context.read<LanguageNotifier>().locale.languageCode;
     _controller.clear();
     _provider.sendMessage(text, langCode: langCode);
   }
 
   Future<void> _onMicPressed() async {
-    final langCode = ref.read(languageProvider).languageCode;
+    final langCode = context.read<LanguageNotifier>().locale.languageCode;
     if (_provider.isListening) {
       await _provider.stopListening();
       final text = _provider.recognizedText.trim();
@@ -156,7 +156,7 @@ class _AssistantChatScreenState extends ConsumerState<AssistantChatScreen> {
             label: Text(suggestion),
             onPressed: () => provider.sendMessage(
               suggestion,
-              langCode: ref.read(languageProvider).languageCode,
+              langCode: context.read<LanguageNotifier>().locale.languageCode,
             ),
           );
         }).toList(),

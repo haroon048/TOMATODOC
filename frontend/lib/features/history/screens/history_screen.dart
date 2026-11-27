@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -12,14 +12,14 @@ import '../../diagnosis/screens/diagnosis_detail_screen.dart';
 import '../providers/history_provider.dart';
 import '../widgets/history_item_card.dart';
 
-class HistoryScreen extends ConsumerStatefulWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
   @override
-  ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
+  State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
-class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+class _HistoryScreenState extends State<HistoryScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -32,11 +32,79 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final historyAsync = ref.watch(historyProvider);
-    final hasRecords = historyAsync.maybeWhen(
-      data: (records) => records.isNotEmpty,
-      orElse: () => false,
-    );
+    final history = context.watch<HistoryNotifier>();
+    final hasRecords = history.records.isNotEmpty;
+
+    final Widget historyBody;
+    if (history.isLoading) {
+      historyBody = const Center(child: CircularProgressIndicator());
+    } else if (history.error != null) {
+      historyBody = EmptyStateWidget(
+        icon: Icons.error_outline_rounded,
+        title: loc.translate('error_general'),
+        subtitle: history.error.toString(),
+      );
+    } else {
+      final records = history.records;
+      final filtered = records.where((r) {
+        if (_searchQuery.isEmpty) return true;
+        final nameMatch = r.diseaseName.toLowerCase().contains(_searchQuery);
+        final dateMatch = DateFormat(
+          'dd MMM yyyy',
+        ).format(r.timestamp).toLowerCase().contains(_searchQuery);
+        return nameMatch || dateMatch;
+      }).toList();
+
+      if (filtered.isEmpty) {
+        historyBody = EmptyStateWidget(
+          icon: Icons.history_rounded,
+          title: loc.translate('empty_history'),
+          subtitle: loc.translate('empty_history_sub'),
+        );
+      } else {
+        // Group by Today, Yesterday, Earlier
+        final todayList = <DiagnosisRecord>[];
+        final yesterdayList = <DiagnosisRecord>[];
+        final earlierList = <DiagnosisRecord>[];
+
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final yesterday = today.subtract(const Duration(days: 1));
+
+        for (var rec in filtered) {
+          final recDate = DateTime(
+            rec.timestamp.year,
+            rec.timestamp.month,
+            rec.timestamp.day,
+          );
+          if (recDate.isAtSameMomentAs(today)) {
+            todayList.add(rec);
+          } else if (recDate.isAtSameMomentAs(yesterday)) {
+            yesterdayList.add(rec);
+          } else {
+            earlierList.add(rec);
+          }
+        }
+
+        historyBody = ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+          children: [
+            if (todayList.isNotEmpty) ...[
+              _buildGroupHeader(loc.translate('today_group')),
+              ...todayList.map((rec) => _buildItem(context, rec)),
+            ],
+            if (yesterdayList.isNotEmpty) ...[
+              _buildGroupHeader(loc.translate('yesterday_group')),
+              ...yesterdayList.map((rec) => _buildItem(context, rec)),
+            ],
+            if (earlierList.isNotEmpty) ...[
+              _buildGroupHeader(loc.translate('earlier_group')),
+              ...earlierList.map((rec) => _buildItem(context, rec)),
+            ],
+          ],
+        );
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -61,7 +129,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           children: [
             // Search Input
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 12.0,
+              ),
               child: TextField(
                 controller: _searchController,
                 onChanged: (val) {
@@ -84,70 +155,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
 
             // History Records List
-            Expanded(
-              child: historyAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, __) => EmptyStateWidget(
-                  icon: Icons.error_outline_rounded,
-                  title: loc.translate('error_general'),
-                  subtitle: e.toString(),
-                ),
-                data: (records) {
-                  final filtered = records.where((r) {
-                    if (_searchQuery.isEmpty) return true;
-                    final nameMatch = r.diseaseName.toLowerCase().contains(_searchQuery);
-                    final dateMatch = DateFormat('dd MMM yyyy').format(r.timestamp).toLowerCase().contains(_searchQuery);
-                    return nameMatch || dateMatch;
-                  }).toList();
-
-                  if (filtered.isEmpty) {
-                    return EmptyStateWidget(
-                      icon: Icons.history_rounded,
-                      title: loc.translate('empty_history'),
-                      subtitle: loc.translate('empty_history_sub'),
-                    );
-                  }
-
-                  // Group by Today, Yesterday, Earlier
-                  final todayList = <DiagnosisRecord>[];
-                  final yesterdayList = <DiagnosisRecord>[];
-                  final earlierList = <DiagnosisRecord>[];
-
-                  final now = DateTime.now();
-                  final today = DateTime(now.year, now.month, now.day);
-                  final yesterday = today.subtract(const Duration(days: 1));
-
-                  for (var rec in filtered) {
-                    final recDate = DateTime(rec.timestamp.year, rec.timestamp.month, rec.timestamp.day);
-                    if (recDate.isAtSameMomentAs(today)) {
-                      todayList.add(rec);
-                    } else if (recDate.isAtSameMomentAs(yesterday)) {
-                      yesterdayList.add(rec);
-                    } else {
-                      earlierList.add(rec);
-                    }
-                  }
-
-                  return ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                    children: [
-                      if (todayList.isNotEmpty) ...[
-                        _buildGroupHeader(loc.translate('today_group')),
-                        ...todayList.map((rec) => _buildItem(context, rec)),
-                      ],
-                      if (yesterdayList.isNotEmpty) ...[
-                        _buildGroupHeader(loc.translate('yesterday_group')),
-                        ...yesterdayList.map((rec) => _buildItem(context, rec)),
-                      ],
-                      if (earlierList.isNotEmpty) ...[
-                        _buildGroupHeader(loc.translate('earlier_group')),
-                        ...earlierList.map((rec) => _buildItem(context, rec)),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ),
+            Expanded(child: historyBody),
           ],
         ),
       ),
@@ -196,11 +204,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       confirmColor: AppColors.error,
     );
     if (confirmed && context.mounted) {
-      await ref.read(historyProvider.notifier).clearAll();
+      await context.read<HistoryNotifier>().clearAll();
     }
   }
 
-  Future<void> _confirmDelete(BuildContext context, DiagnosisRecord record) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    DiagnosisRecord record,
+  ) async {
     final loc = AppLocalizations.of(context);
     final confirmed = await AppConfirmDialog.show(
       context,
@@ -213,7 +224,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       confirmColor: AppColors.error,
     );
     if (confirmed && context.mounted) {
-      await ref.read(historyProvider.notifier).deleteRecord(record.id);
+      await context.read<HistoryNotifier>().deleteRecord(record.id);
     }
   }
 }
