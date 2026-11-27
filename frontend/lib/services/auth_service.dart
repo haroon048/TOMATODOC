@@ -76,6 +76,9 @@ class AuthService {
       password: password,
     );
     await credential.user?.updateDisplayName(fullName);
+    try {
+      await credential.user?.sendEmailVerification();
+    } catch (_) {}
     await credential.user?.reload();
     final user = _mapUser(_auth.currentUser);
     if (user == null) throw Exception('Registration failed. Please try again.');
@@ -122,6 +125,51 @@ class AuthService {
     await user.reauthenticateWithCredential(credential);
   }
 
+  bool get isEmailVerified {
+    try {
+      return _auth.currentUser?.emailVerified ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> sendVerificationEmail() async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    await user.sendEmailVerification();
+  }
+
+  Future<UserModel?> reloadCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    await user.reload();
+    return _mapUser(_auth.currentUser);
+  }
+
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    final uid = user.uid;
+    try {
+      final diagnoses = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('diagnoses')
+          .get();
+      if (diagnoses.docs.isNotEmpty) {
+        final batch = FirebaseFirestore.instance.batch();
+        for (final doc in diagnoses.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      }
+    } catch (_) {}
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(uid).delete();
+    } catch (_) {}
+    await user.delete();
+  }
+
   Future<UserModel> updatePhotoUrl(String photoUrl) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('No user logged in.');
@@ -131,11 +179,5 @@ class AuthService {
     if (updated == null) throw Exception('Profile update failed.');
     await _syncProfileDoc(photoUrl: photoUrl);
     return updated;
-  }
-
-  Future<void> changePassword(String newPassword) async {
-    final user = _auth.currentUser;
-    if (user == null) throw Exception('No user logged in.');
-    await user.updatePassword(newPassword);
   }
 }

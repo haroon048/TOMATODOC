@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
@@ -30,6 +31,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   BackendStatus _backendStatus = BackendStatus.checking;
+  bool _isWakingUp = false;
+  bool _backendNotReady = false;
 
   @override
   void initState() {
@@ -38,19 +41,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _checkBackend() async {
-    setState(() => _backendStatus = BackendStatus.checking);
+    setState(() {
+      _backendStatus = BackendStatus.checking;
+      _isWakingUp = false;
+      _backendNotReady = false;
+    });
+    Future.delayed(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      if (_backendStatus == BackendStatus.checking) {
+        setState(() => _isWakingUp = true);
+      }
+    });
     final client = DirectHttpClient.create();
     try {
       final response = await client
           .get(Uri.parse('${ApiConstants.baseUrl}/health'))
-          .timeout(const Duration(seconds: 3));
+          .timeout(const Duration(seconds: 60));
       if (!mounted) return;
-      setState(() => _backendStatus = response.statusCode == 200
-          ? BackendStatus.connected
-          : BackendStatus.unreachable);
+      bool modelLoaded = false;
+      try {
+        final body = json.decode(response.body);
+        if (body is Map<String, dynamic>) {
+          modelLoaded = body['model_loaded'] == true;
+        }
+      } catch (_) {}
+      setState(() {
+        _isWakingUp = false;
+        if (response.statusCode == 200 && modelLoaded) {
+          _backendStatus = BackendStatus.connected;
+          _backendNotReady = false;
+        } else if (response.statusCode == 200) {
+          _backendStatus = BackendStatus.unreachable;
+          _backendNotReady = true;
+        } else {
+          _backendStatus = BackendStatus.unreachable;
+          _backendNotReady = false;
+        }
+      });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _backendStatus = BackendStatus.unreachable);
+      setState(() {
+        _isWakingUp = false;
+        _backendStatus = BackendStatus.unreachable;
+        _backendNotReady = false;
+      });
     } finally {
       client.close();
     }
@@ -230,6 +264,114 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  void _showDeleteAccountDialog(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final passwordController = TextEditingController();
+    var isDeleting = false;
+    String? dialogError;
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            title: const Text('Delete Account?'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'This permanently deletes your account, profile and all diagnosis history. This cannot be undone. Your profile photo may remain on the image host.',
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'Current password',
+                    errorText: dialogError,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                if (isDeleting)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed:
+                    isDeleting ? null : () => Navigator.of(ctx).pop(),
+                child: Text(loc.translate('btn_cancel')),
+              ),
+              TextButton(
+                onPressed: isDeleting
+                    ? null
+                    : () async {
+                        final password = passwordController.text;
+                        if (password.isEmpty) {
+                          setDialogState(() {
+                            dialogError = 'Please enter your current password.';
+                          });
+                          return;
+                        }
+                        setDialogState(() {
+                          isDeleting = true;
+                          dialogError = null;
+                        });
+                        final auth = context.read<AuthProvider>();
+                        final ok = await auth.deleteAccount(
+                          password: password,
+                        );
+                        if (!ctx.mounted) return;
+                        if (ok) {
+                          Navigator.of(ctx).pop();
+                          if (context.mounted) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const LoginScreen(isEntry: true),
+                              ),
+                              (route) => false,
+                            );
+                          }
+                        } else {
+                          setDialogState(() {
+                            isDeleting = false;
+                            dialogError = auth.errorMessage ??
+                                'Something went wrong. Please try again.';
+                          });
+                        }
+                      },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                ),
+                child: const Text(
+                  'Delete Account',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ).whenComplete(passwordController.dispose);
+  }
+
+  void _showSnackBar(
+    BuildContext context,
+    String message, {
+    bool error = false,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? AppColors.error : AppColors.success,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -359,6 +501,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 24),
 
+              if (user != null && auth.hasPendingEmailChange) ...[
+                _buildNoticeBanner(
+                  icon: Icons.mark_email_unread_outlined,
+                  message:
+                      'Email change pending — verification link sent to ${auth.pendingEmail}. Confirm it, then reopen the app.',
+                  isDark: isDark,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (user != null &&
+                  !auth.hasPendingEmailChange &&
+                  !auth.isEmailVerified) ...[
+                _buildNoticeBanner(
+                  icon: Icons.mark_email_read_outlined,
+                  message:
+                      'Email not verified — a verification email was sent to ${user.email}. Check your inbox.',
+                  isDark: isDark,
+                  actionLabel: 'Resend',
+                  onAction: () async {
+                    final ok = await context
+                        .read<AuthProvider>()
+                        .resendVerificationEmail();
+                    if (!context.mounted) return;
+                    _showSnackBar(
+                      context,
+                      ok
+                          ? 'Verification email sent.'
+                          : (auth.errorMessage ??
+                              'Could not send the verification email.'),
+                      error: !ok,
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+
               // Theme & Appearance — segmented Light / Dark
               _buildSectionTitle('Theme & Appearance (موڈ منتخب کریں)'),
               ThemeSegmentedControl(
@@ -405,6 +583,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   status: _backendStatus,
                   onRefresh: _checkBackend,
                 ),
+                if (_isWakingUp &&
+                    _backendStatus == BackendStatus.checking)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Text(
+                      'Waking up… The free server sleeps when idle — this can take up to a minute.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                if (_backendNotReady)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Text(
+                      'Backend answered but the AI model is not loaded yet — not ready.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
               ]),
               const SizedBox(height: 20),
 
@@ -456,13 +657,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   border: Border.all(
                     color: AppColors.error.withValues(alpha: 0.35),
                   ),
-                  child: SettingsTile(
-                    grouped: true,
-                    icon: Icons.logout_rounded,
-                    title: loc.translate('logout_label'),
-                    iconColor: AppColors.error,
-                    textColor: AppColors.error,
-                    onTap: () => _showLogoutConfirmDialog(context),
+                  child: Column(
+                    children: [
+                      SettingsTile(
+                        grouped: true,
+                        icon: Icons.logout_rounded,
+                        title: loc.translate('logout_label'),
+                        iconColor: AppColors.error,
+                        textColor: AppColors.error,
+                        onTap: () => _showLogoutConfirmDialog(context),
+                      ),
+                      if (user != null)
+                        Divider(
+                          height: 1,
+                          indent: 68,
+                          endIndent: 16,
+                          color: AppColors.error.withValues(alpha: 0.35),
+                        ),
+                      if (user != null)
+                        SettingsTile(
+                          grouped: true,
+                          icon: Icons.delete_forever_rounded,
+                          title: 'Delete Account',
+                          subtitle:
+                              'Permanently delete your account and history',
+                          iconColor: AppColors.error,
+                          textColor: AppColors.error,
+                          onTap: () => _showDeleteAccountDialog(context),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -513,6 +736,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
       default:
         return 'English (Default)';
     }
+  }
+
+  Widget _buildNoticeBanner({
+    required IconData icon,
+    required String message,
+    required bool isDark,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.warning.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 20,
+            color: AppColors.warning,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary,
+              ),
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                actionLabel,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSectionTitle(String title, {Color? color}) {

@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/user_model.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/storage_service.dart';
 
-/// Auth state with the Provider package (ChangeNotifier).
-/// Single source of truth for login state across the app.
-class AuthProvider extends ChangeNotifier {
+class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthService _authService = AuthService();
   StreamSubscription<UserModel?>? _subscription;
 
@@ -14,10 +13,13 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   String? _profileNotice;
+  String? _registrationNotice;
+  String? _pendingEmail;
   bool _needsReauth = false;
   bool _isGuest = false;
 
   static const String _guestKey = 'guest_mode';
+  static const String _pendingEmailKey = 'pending_email_change';
 
   AuthProvider() {
     _user = _authService.getCurrentUser();
@@ -25,6 +27,8 @@ class AuthProvider extends ChangeNotifier {
       _user = user;
       notifyListeners();
     });
+    WidgetsBinding.instance.addObserver(this);
+    _loadPendingEmail();
   }
 
   UserModel? get user => _user;
@@ -33,7 +37,59 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String? get profileNotice => _profileNotice;
+  String? get registrationNotice => _registrationNotice;
   bool get needsReauth => _needsReauth;
+  String? get pendingEmail => _pendingEmail;
+  bool get hasPendingEmailChange => _pendingEmail != null;
+  bool get isEmailVerified => _authService.isEmailVerified;
+
+  Future<void> _loadPendingEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    _pendingEmail = prefs.getString(_pendingEmailKey);
+    if (_pendingEmail != null) notifyListeners();
+  }
+
+  Future<void> _setPendingEmail(String? email) async {
+    _pendingEmail = email;
+    final prefs = await SharedPreferences.getInstance();
+    if (email == null) {
+      await prefs.remove(_pendingEmailKey);
+    } else {
+      await prefs.setString(_pendingEmailKey, email);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      reloadUser();
+    }
+  }
+
+  Future<void> reloadUser() async {
+    try {
+      final reloaded = await _authService.reloadCurrentUser();
+      if (reloaded == null) return;
+      final changed = reloaded.email != _user?.email;
+      _user = reloaded;
+      if (_pendingEmail != null && _pendingEmail == reloaded.email) {
+        await _setPendingEmail(null);
+      }
+      if (changed) notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<bool> resendVerificationEmail() async {
+    _errorMessage = null;
+    try {
+      await _authService.sendVerificationEmail();
+      return true;
+    } catch (e) {
+      _errorMessage = _friendlyError(e);
+      notifyListeners();
+      return false;
+    }
+  }
 
   Future<void> loadGuestMode() async {
     final prefs = await SharedPreferences.getInstance();
@@ -75,6 +131,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> register(String fullName, String email, String password) async {
     _isLoading = true;
     _errorMessage = null;
+    _registrationNotice = null;
     notifyListeners();
     try {
       _user = await _authService.register(
@@ -83,6 +140,8 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       await _clearGuestMode();
+      _registrationNotice =
+          'Verification email sent to $email. Check your inbox to verify your account.';
       _isLoading = false;
       notifyListeners();
       return true;
@@ -99,7 +158,9 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     await _authService.logout();
     await _clearGuestMode();
+    await _setPendingEmail(null);
     _user = null;
+    _registrationNotice = null;
     _isLoading = false;
     notifyListeners();
   }
@@ -184,6 +245,7 @@ class AuthProvider extends ChangeNotifier {
       }
       if (emailChanged) {
         await _authService.updateEmailAddress(email);
+        await _setPendingEmail(email);
         _profileNotice =
             'Verification link sent to $email. Confirm it to complete the email change.';
       }
@@ -219,21 +281,39 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> changePassword(String newPassword) async {
+  Future<bool> deleteAccount({required String password}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
-      await _authService.changePassword(newPassword);
-      _isLoading = false;
-      notifyListeners();
-      return true;
+      await _authService.reauthenticate(password);
     } catch (e) {
       _isLoading = false;
       _errorMessage = _friendlyError(e);
       notifyListeners();
       return false;
     }
+    final uid = _user?.id;
+    try {
+      await _authService.deleteAccount();
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = _friendlyError(e);
+      notifyListeners();
+      return false;
+    }
+    if (uid != null) {
+      try {
+        await StorageService().clearLocalHistoryForUser(uid);
+      } catch (_) {}
+    }
+    await _clearGuestMode();
+    await _setPendingEmail(null);
+    _user = null;
+    _registrationNotice = null;
+    _isLoading = false;
+    notifyListeners();
+    return true;
   }
 
   String _friendlyError(Object e) {
@@ -265,6 +345,7 @@ class AuthProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _subscription?.cancel();
     super.dispose();
   }

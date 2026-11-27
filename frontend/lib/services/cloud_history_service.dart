@@ -21,10 +21,17 @@ class CloudHistoryService {
         .collection(_diagnosesCollection);
   }
 
+  static bool _isTombstoneDoc(Map<String, dynamic> data) {
+    return data['deleted'] == true;
+  }
+
+  static String _tombstoneDocId(String recordId) => 'deleted_$recordId';
+
   Future<List<DiagnosisRecord>?> getRecords(String uid) async {
     try {
       final snapshot = await _diagnosesRef(uid).get();
       final records = snapshot.docs
+          .where((doc) => !_isTombstoneDoc(doc.data()))
           .map((doc) => DiagnosisRecord.fromJson(doc.data()))
           .toList();
       records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -34,37 +41,115 @@ class CloudHistoryService {
     }
   }
 
-  Future<void> saveRecord(String uid, DiagnosisRecord record) async {
+  Future<Set<String>> getDeletedIds(String uid) async {
     try {
-      await _diagnosesRef(uid).doc(record.id).set(record.toJson());
-    } catch (_) {}
+      final snapshot = await _diagnosesRef(uid).get();
+      return snapshot.docs
+          .where((doc) => _isTombstoneDoc(doc.data()))
+          .map((doc) {
+            final stored = doc.data()['recordId'];
+            if (stored is String && stored.isNotEmpty) return stored;
+            final id = doc.id;
+            return id.startsWith('deleted_') ? id.substring(8) : id;
+          })
+          .toSet();
+    } catch (_) {
+      return <String>{};
+    }
   }
 
-  Future<void> saveRecords(String uid, List<DiagnosisRecord> records) async {
+  Future<bool> saveRecord(String uid, DiagnosisRecord record) async {
+    try {
+      await _diagnosesRef(uid).doc(record.id).set(record.toJson());
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> saveRecords(String uid, List<DiagnosisRecord> records) async {
+    if (records.isEmpty) return true;
     try {
       final batch = FirebaseFirestore.instance.batch();
       for (final record in records) {
         batch.set(_diagnosesRef(uid).doc(record.id), record.toJson());
       }
       await batch.commit();
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future<void> deleteRecord(String uid, String id) async {
+  Future<bool> deleteRecord(String uid, String id) async {
     try {
-      await _diagnosesRef(uid).doc(id).delete();
-    } catch (_) {}
+      final batch = FirebaseFirestore.instance.batch();
+      batch.delete(_diagnosesRef(uid).doc(id));
+      batch.set(_diagnosesRef(uid).doc(_tombstoneDocId(id)), {
+        'deleted': true,
+        'recordId': id,
+        'deletedAt': FieldValue.serverTimestamp(),
+      });
+      await batch.commit();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  Future<void> clearAll(String uid) async {
+  Future<bool> addDeletedIds(String uid, Set<String> ids) async {
+    if (ids.isEmpty) return true;
+    try {
+      final batch = FirebaseFirestore.instance.batch();
+      for (final id in ids) {
+        batch.set(_diagnosesRef(uid).doc(_tombstoneDocId(id)), {
+          'deleted': true,
+          'recordId': id,
+          'deletedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> clearAll(String uid) async {
     try {
       final snapshot = await _diagnosesRef(uid).get();
-      if (snapshot.docs.isEmpty) return;
+      if (snapshot.docs.isEmpty) return true;
+      final tombstones = snapshot.docs
+          .where((doc) => !_isTombstoneDoc(doc.data()))
+          .map((doc) => doc.id)
+          .toList();
       final batch = FirebaseFirestore.instance.batch();
       for (final doc in snapshot.docs) {
         batch.delete(doc.reference);
       }
+      for (final id in tombstones) {
+        batch.set(_diagnosesRef(uid).doc(_tombstoneDocId(id)), {
+          'deleted': true,
+          'recordId': id,
+          'deletedAt': FieldValue.serverTimestamp(),
+        });
+      }
       await batch.commit();
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteProfileDoc(String uid) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection(_usersCollection)
+          .doc(uid)
+          .delete();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
