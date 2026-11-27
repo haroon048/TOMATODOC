@@ -1,3 +1,5 @@
+import '../core/data/disease_repository.dart';
+
 class TreatmentDetails {
   final String chemicalTreatment;
   final String organicTreatment;
@@ -10,6 +12,15 @@ class TreatmentDetails {
     required this.dosageInstructions,
     required this.safetyPrecautions,
   });
+
+  factory TreatmentDetails.fromLocalized(LocalizedDisease disease) {
+    return TreatmentDetails(
+      chemicalTreatment: disease.chemicalTreatment,
+      organicTreatment: disease.organicTreatment,
+      dosageInstructions: disease.dosageInstructions,
+      safetyPrecautions: disease.safetyPrecautions,
+    );
+  }
 }
 
 class DiseaseInfo {
@@ -32,6 +43,25 @@ class DiseaseInfo {
     required this.prevention,
     required this.treatment,
   });
+
+  factory DiseaseInfo.fromLocalized(LocalizedDisease disease) {
+    return DiseaseInfo(
+      key: disease.key,
+      displayName: disease.displayName,
+      severity: disease.severity,
+      description: disease.description,
+      symptoms: disease.symptoms,
+      recommendations: disease.recommendations,
+      prevention: disease.prevention,
+      treatment: TreatmentDetails.fromLocalized(disease),
+    );
+  }
+
+  factory DiseaseInfo.fromRepository(int classIndex, String langCode) {
+    return DiseaseInfo.fromLocalized(
+      DiseaseRepository.getDisease(classIndex, langCode),
+    );
+  }
 
   static const Map<String, TreatmentDetails> defaultTreatments = {
     'Bacterial_Spot': TreatmentDetails(
