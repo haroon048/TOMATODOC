@@ -1,8 +1,8 @@
 import os
 import uuid
-import shutil
-from fastapi import APIRouter, UploadFile, File, Query, HTTPException  # type: ignore
-from PIL import Image, UnidentifiedImageError  # type: ignore
+from fastapi import APIRouter, UploadFile, File, Query, HTTPException, Request
+from fastapi.responses import JSONResponse
+from PIL import Image, UnidentifiedImageError
 
 from app.schemas.prediction import (
     PredictionResponse,
@@ -11,6 +11,7 @@ from app.schemas.prediction import (
     TopPrediction,
     DiseasePrediction,
 )
+from app.core.rate_limit import check_rate_limit
 from app.services.image_validation_service import image_validation_service
 from app.services.model_service import model_service
 from app.utils.class_names import CLASS_NAMES
@@ -22,30 +23,76 @@ router = APIRouter(
     tags=["Prediction"]
 )
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+def _check_upload(file: UploadFile) -> str:
+    original_filename = file.filename or "uploaded_image.jpg"
+    file_extension = os.path.splitext(original_filename)[1].lower()
+    if not file_extension or file_extension not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image format. Please upload a JPG, JPEG, PNG, or WEBP image."
+        )
+    content_type = (file.content_type or "").lower().strip()
+    if content_type and content_type not in ALLOWED_CONTENT_TYPES and content_type != "application/octet-stream":
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image format. Please upload a JPG, JPEG, PNG, or WEBP image."
+        )
+    return file_extension
+
+
+def _save_upload(file: UploadFile, dest_path: str, request: Request) -> None:
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            if int(content_length) > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Image is too large. Maximum upload size is 10 MB."
+                )
+        except ValueError:
+            pass
+    size = 0
+    with open(dest_path, "wb") as buffer:
+        while True:
+            chunk = file.file.read(1024 * 1024)
+            if not chunk:
+                break
+            size += len(chunk)
+            if size > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Image is too large. Maximum upload size is 10 MB."
+                )
+            buffer.write(chunk)
+
+
+def _upload_dir() -> str:
+    upload_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "uploads"))
+    os.makedirs(upload_dir, exist_ok=True)
+    return upload_dir
+
 
 @router.post(
     "/validate-image",
     response_model=ImageValidationOnlyResponse
 )
-async def validate_image_only(
+def validate_image_only(
+    request: Request,
     file: UploadFile = File(...),
     lang: str = Query("en", description="Language code for messaging")
 ):
-    """
-    Dedicated endpoint to validate whether the uploaded image is a tomato plant/leaf
-    before disease detection runs.
-    """
-    original_filename = file.filename or "uploaded_image.jpg"
-    file_extension = os.path.splitext(original_filename)[1].lower() or ".jpg"
-
-    upload_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "uploads"))
-    os.makedirs(upload_dir, exist_ok=True)
-    temp_path = os.path.join(upload_dir, f"val_{uuid.uuid4()}{file_extension}")
+    check_rate_limit(request)
+    file_extension = _check_upload(file)
+    temp_path = os.path.join(_upload_dir(), f"val_{uuid.uuid4()}{file_extension}")
 
     try:
-        with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-
+        _save_upload(file, temp_path, request)
         val_result = image_validation_service.validate_image(temp_path, lang=lang)
         return ImageValidationOnlyResponse(
             success=(val_result.is_valid is True),
@@ -56,6 +103,14 @@ async def validate_image_only(
             detected_subject=val_result.detected_subject,
             reason=val_result.reason
         )
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] Image validation failed: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail="Image validation failed, please try again."
+        )
     finally:
         if os.path.exists(temp_path):
             os.remove(temp_path)
@@ -65,36 +120,19 @@ async def validate_image_only(
     "/",
     response_model=PredictionResponse
 )
-async def predict_disease(
+def predict_disease(
+    request: Request,
     file: UploadFile = File(...),
     lang: str = Query("en", description="Language code for messaging")
 ):
-    """
-    Two-Stage Tomato Disease Detection Gateway:
-    1. Validation Stage: Pre-checks whether the image is actually a tomato leaf/plant.
-       - If INVALID: Stops immediately. Disease model NEVER runs.
-       - If SERVICE ERROR: Stops immediately. Returns service error.
-    2. Disease Classification Stage: Runs only when the image passes tomato validation.
-    """
+    check_rate_limit(request)
     original_filename = file.filename or "uploaded_image.jpg"
-    file_extension = os.path.splitext(original_filename)[1].lower()
-
-    allowed_extensions = [".jpg", ".jpeg", ".png", ".webp"]
-    if not file_extension or file_extension not in allowed_extensions:
-        file_extension = ".jpg"
-
-    upload_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "uploads"))
-    os.makedirs(upload_dir, exist_ok=True)
-    file_path = os.path.join(upload_dir, f"{uuid.uuid4()}{file_extension}")
+    file_extension = _check_upload(file)
+    file_path = os.path.join(_upload_dir(), f"{uuid.uuid4()}{file_extension}")
 
     try:
-        # ==========================================
-        # STEP 1: SAVE UPLOADED FILE
-        # ==========================================
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        _save_upload(file, file_path, request)
 
-        # Basic image integrity verification
         try:
             with Image.open(file_path) as img:
                 img.verify()
@@ -109,9 +147,6 @@ async def predict_disease(
                 top_predictions=None
             )
 
-        # ==========================================
-        # STEP 2: TOMATO IMAGE VALIDATION GATEWAY
-        # ==========================================
         val_result = image_validation_service.validate_image(file_path, lang=lang)
         val_info = ValidationInfo(
             image_valid=val_result.is_valid,
@@ -122,8 +157,22 @@ async def predict_disease(
             reason=val_result.reason
         )
 
-        # IMPORTANT RULE: If validation fails or service error occurs,
-        # STOP PROCESSING IMMEDIATELY. DO NOT RUN DISEASE MODEL.
+        if val_result.status == "validation_service_error":
+            return JSONResponse(
+                status_code=502,
+                content=PredictionResponse(
+                    success=False,
+                    image_valid=None,
+                    status="validation_service_error",
+                    message=val_result.message,
+                    filename=original_filename,
+                    detected_subject=val_result.detected_subject,
+                    validation=val_info,
+                    prediction=None,
+                    top_predictions=None
+                ).model_dump()
+            )
+
         if val_result.is_valid is not True:
             return PredictionResponse(
                 success=False,
@@ -137,10 +186,25 @@ async def predict_disease(
                 top_predictions=None
             )
 
-        # ==========================================
-        # STEP 3: RUN TOMATO DISEASE MODEL (VALIDATED)
-        # ==========================================
-        result = model_service.predict(file_path)
+        try:
+            result = model_service.predict(file_path)
+        except RuntimeError as e:
+            print(f"[ERROR] Prediction failed, model unavailable: {e}")
+            return JSONResponse(
+                status_code=503,
+                content=PredictionResponse(
+                    success=False,
+                    image_valid=True,
+                    status="model_unavailable",
+                    message="The AI model is currently unavailable. Please try again later.",
+                    filename=original_filename,
+                    detected_subject=val_result.detected_subject,
+                    validation=val_info,
+                    prediction=None,
+                    top_predictions=None
+                ).model_dump()
+            )
+
         class_index = result["class_index"]
         confidence = result["confidence"]
 
@@ -203,9 +267,10 @@ async def predict_disease(
     except HTTPException:
         raise
     except Exception as e:
+        print(f"[ERROR] Prediction failed: {e}")
         raise HTTPException(
             status_code=500,
-            detail=f"Prediction failed: {str(e)}"
+            detail="Prediction failed, please try again."
         )
     finally:
         if os.path.exists(file_path):

@@ -1,14 +1,14 @@
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ChatHistoryMessage(BaseModel):
     role: str
-    text: str
+    text: str = Field(..., max_length=500)
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(..., max_length=500)
     lang: str = "en"
     history: List[ChatHistoryMessage] = []
 

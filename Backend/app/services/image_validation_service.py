@@ -9,7 +9,73 @@ from PIL import Image
 import numpy as np
 
 from app.core.config import settings
-from app.services.leaf_validator import validate_tomato_leaf
+
+
+MESSAGES = {
+    "valid": {
+        "en": "Tomato image verified successfully.",
+        "ur": "ٹماٹر کی تصویر کی تصدیق کامیابی سے ہو گئی۔",
+        "ur_roman": "Tamatar ki tasweer ki tasdeeq kamyabi se ho gayi.",
+        "sd": "ٽماٽي جي تصوير جي تصديق ڪاميابي سان ٿي وئي.",
+        "pa": "ٹماٹر دی تصویر دی تصدیق کامیابی نال ہو گئی۔",
+        "ps": "د روميانو د انځور تاييد په برياليتوب سره وشو.",
+    },
+    "invalid": {
+        "en": "This image does not appear to contain a tomato plant or tomato leaf. Please upload a clear image of a tomato leaf for disease detection.",
+        "ur": "اس تصویر میں ٹماٹر کا پودا یا پتا نظر نہیں آ رہا۔ برائے مہربانی بیماری کی تشخیص کے لیے ٹماٹر کے پتے کی واضح تصویر اپلوڈ کریں۔",
+        "ur_roman": "Is tasweer mein tamatar ka poda ya patta nazar nahi aa raha. Barah-e-karam beemari ki tashkhees ke liye tamatar ke pattay ki saaf tasweer upload karein.",
+        "sd": "هن تصوير ۾ ٽماٽي جو ٻوٽو يا پن نظر نه ٿو اچي. مهرباني ڪري بيماري جي تشخيص لاءِ ٽماٽي جي پن جي صاف تصوير اپلوڊ ڪريو.",
+        "pa": "ایس تصویر وچ ٹماٹر دا بوٹا یا پتا نظر نہیں آ رہیا۔ مہربانی کر کے بیماری دی تشخیص لئی ٹماٹر دے پتے دی صاف تصویر لاؤ۔",
+        "ps": "په دې انځور کې د روميانو بوټی يا پاڼه نه ښکاري. مهرباني وکړئ د ناروغۍ د تشخيص لپاره د روميانو د پاڼې روښانه انځور اپلوډ کړئ.",
+    },
+    "invalid_other_plant": {
+        "en": "Unsupported Plant. This image does not appear to contain a tomato plant (detected: {subject}). Please upload a tomato leaf image.",
+        "ur": "غیر معاون پودا۔ اس تصویر میں ٹماٹر کا پودا نظر نہیں آ رہا (پہچانا گیا: {subject})۔ برائے مہربانی ٹماٹر کے پتے کی تصویر اپلوڈ کریں۔",
+        "ur_roman": "Ghair maawan poda. Is tasweer mein tamatar ka poda nazar nahi aa raha (pehchana gaya: {subject}). Barah-e-karam tamatar ke pattay ki tasweer upload karein.",
+        "sd": "اڻ سهائتو ٻوٽو. هن تصوير ۾ ٽماٽي جو ٻوٽو نظر نه ٿو اچي (سڃاڻپ: {subject}). مهرباني ڪري ٽماٽي جي پن جي تصوير اپلوڊ ڪريو.",
+        "pa": "غیر معاون بوٹا۔ ایس تصویر وچ ٹماٹر دا بوٹا نظر نہیں آ رہیا (پہچانیا گیا: {subject})۔ مہربانی کر کے ٹماٹر دے پتے دی تصویر لاؤ۔",
+        "ps": "نه ملاتړ کېدونکی بوټی. په دې انځور کې د روميانو بوټی نه ښکاري (پېژندل شوی: {subject}). مهرباني وکړئ د روميانو د پاڼې انځور اپلوډ کړئ.",
+    },
+    "invalid_quality_low": {
+        "en": "Image Quality Too Low. Please capture a clearer image of the tomato leaf.",
+        "ur": "تصویر کا معیار بہت کم ہے۔ برائے مہربانی ٹماٹر کے پتے کی واضح تصویر لیں۔",
+        "ur_roman": "Tasweer ka mayaar bohat kam hai. Barah-e-karam tamatar ke pattay ki saaf tasweer lein.",
+        "sd": "تصوير جو معيار تمام گهٽ آهي. مهرباني ڪري ٽماٽي جي پن جي صاف تصوير وٺو.",
+        "pa": "تصویر دا معیار بہت گھٹ ہے۔ مہربانی کر کے ٹماٹر دے پتے دی صاف تصویر لؤ۔",
+        "ps": "د انځور کيفيت ډېر ټيټ دی. مهرباني وکړئ د روميانو د پاڼې روښانه انځور واخلئ.",
+    },
+    "invalid_quality_blank": {
+        "en": "Image Quality Too Low. The image appears blank or unreadable.",
+        "ur": "تصویر کا معیار بہت کم ہے۔ تصویر خالی یا ناقابلِ فہم معلوم ہوتی ہے۔",
+        "ur_roman": "Tasweer ka mayaar bohat kam hai. Tasweer khaali ya naqabil-e-fehem maloom hoti hai.",
+        "sd": "تصوير جو معيار تمام گهٽ آهي. تصوير خالي يا ناقابل فهم لڳي ٿي.",
+        "pa": "تصویر دا معیار بہت گھٹ ہے۔ تصویر خالی یا سمجھ توں باہر لگدی ہے۔",
+        "ps": "د انځور کيفيت ډېر ټيټ دی. انځور خالي يا نه لوستل کېدونکی ښکاري.",
+    },
+    "invalid_quality_unreadable": {
+        "en": "Unable to read image file. Please upload a valid image.",
+        "ur": "تصویری فائل پڑھی نہیں جا سکی۔ برائے مہربانی درست تصویر اپلوڈ کریں۔",
+        "ur_roman": "Tasweeri file parhi nahi ja saki. Barah-e-karam durust tasweer upload karein.",
+        "sd": "تصويري فائيل پڙهي نه سگهي وئي. مهرباني ڪري صحيح تصوير اپلوڊ ڪريو.",
+        "pa": "تصویری فائل پڑھی نہیں جا سکی۔ مہربانی کر کے درست تصویر لاؤ۔",
+        "ps": "د انځور فايل ونه لوستل شو. مهرباني وکړئ يو صحيح انځور اپلوډ کړئ.",
+    },
+    "service_error": {
+        "en": "Image verification service is temporarily unavailable. Please try again later.",
+        "ur": "تصویر کی تصدیق کی سروس عارضی طور پر دستیاب نہیں ہے۔ برائے مہربانی کچھ دیر بعد دوبارہ کوشش کریں۔",
+        "ur_roman": "Tasweer ki tasdeeq ki service aarzi tor par dastiyab nahi hai. Barah-e-karam kuch der baad dobara koshish karein.",
+        "sd": "تصوير جي تصديق جي سروس عارضي طور تي دستياب ناهي. مهرباني ڪري ڪجهه دير کان پوءِ ٻيهر ڪوشش ڪريو.",
+        "pa": "تصویر دی تصدیق دی سروس عارضی طور تے دستیاب نہیں ہے۔ مہربانی کر کے کچھ دیر بعد دوبارہ کوشش کرو۔",
+        "ps": "د انځور د تاييد خدمت په لنډمهاله توګه شتون نه لري. مهرباني وکړئ لږ وروسته بيا هڅه وکړئ.",
+    },
+}
+
+
+def _localize(key: str, lang: str, **kwargs) -> str:
+    lang_code = (lang or "en").lower().strip()
+    table = MESSAGES.get(key, MESSAGES["invalid"])
+    text = table.get(lang_code, table["en"])
+    return text.format(**kwargs) if kwargs else text
 
 
 class ValidationResult:
@@ -22,8 +88,8 @@ class ValidationResult:
         detected_subject: Optional[str] = None,
         reason: Optional[str] = None
     ):
-        self.is_valid = is_valid  # True, False, or None (service error)
-        self.status = status      # "valid_image", "invalid_image", "validation_service_error", "invalid_quality"
+        self.is_valid = is_valid
+        self.status = status
         self.message = message
         self.confidence = confidence
         self.detected_subject = detected_subject
@@ -41,11 +107,6 @@ class ValidationResult:
 
 
 class ImageValidationService:
-    """
-    Image Validation Gateway for Tomato Disease Detection System.
-    Pre-checks uploaded images using Google Gemini Vision API before
-    allowing the tomato disease classification model to run.
-    """
 
     def __init__(self):
         self.api_key = settings.GEMINI_API_KEY
@@ -54,12 +115,11 @@ class ImageValidationService:
         self.timeout = settings.VALIDATION_TIMEOUT_SECONDS
 
     def validate_image(self, image_path: str, lang: str = "en") -> ValidationResult:
-        # 1. Edge Case: Verify file existence and basic image integrity
         if not os.path.exists(image_path) or os.path.getsize(image_path) == 0:
             return ValidationResult(
                 is_valid=False,
                 status="invalid_quality",
-                message="Please select or capture a valid image first."
+                message=_localize("invalid_quality_low", lang)
             )
 
         try:
@@ -67,37 +127,33 @@ class ImageValidationService:
                 img = raw_img.convert("RGB")
                 width, height = img.size
 
-                # Edge Case: Very low resolution
                 if width < 50 or height < 50:
                     return ValidationResult(
                         is_valid=False,
                         status="invalid_quality",
-                        message="Image Quality Too Low. Please capture a clearer image of the tomato leaf."
+                        message=_localize("invalid_quality_low", lang)
                     )
 
-                # Edge Case: Solid blank image check (low pixel standard deviation)
                 arr = np.array(img.resize((64, 64)))
                 if np.std(arr) < 8.0:
                     return ValidationResult(
                         is_valid=False,
                         status="invalid_quality",
-                        message="Image Quality Too Low. The image appears blank or unreadable."
+                        message=_localize("invalid_quality_blank", lang)
                     )
 
-                # Downscale for ultra-fast, reliable API transmission (< 1s payload)
                 img.thumbnail((400, 400), Image.Resampling.BILINEAR)
                 buf = BytesIO()
                 img.save(buf, format="JPEG", quality=80)
                 b64_image = base64.b64encode(buf.getvalue()).decode("utf-8")
 
-        except Exception as e:
+        except Exception:
             return ValidationResult(
                 is_valid=False,
                 status="invalid_quality",
-                message=f"Unable to read image file: {str(e)}"
+                message=_localize("invalid_quality_unreadable", lang)
             )
 
-        # 2. Call External Validation API with Multi-Model Fallback
         candidate_models = []
         for m in [self.model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"]:
             if m and m not in candidate_models:
@@ -140,7 +196,6 @@ class ImageValidationService:
             }
         }
 
-        api_success = False
         last_error = None
 
         for model_name in candidate_models:
@@ -162,38 +217,40 @@ class ImageValidationService:
                     detected_subject = parsed_json.get("detected_subject", "unknown subject")
                     reason = parsed_json.get("reason", "")
 
-                    # Apply configurable validation threshold
-                    if is_tomato and confidence >= self.threshold:
+                    if is_tomato:
+                        if confidence < self.threshold:
+                            print(f"[WARN] Gemini accepted a tomato image with low confidence {confidence:.2f} (threshold {self.threshold}).")
                         return ValidationResult(
                             is_valid=True,
                             status="valid_image",
-                            message="Tomato image verified successfully.",
+                            message=_localize("valid", lang),
                             confidence=confidence,
                             detected_subject=detected_subject,
                             reason=reason
                         )
+
+                    lower_subj = (detected_subject or "").lower()
+                    plant_keywords = ["leaf", "plant", "tree", "foliage", "flower", "crop", "apple", "potato", "pepper", "chili", "avocado", "corn"]
+                    is_other_plant = any(kw in lower_subj for kw in plant_keywords)
+
+                    if is_other_plant:
+                        msg = _localize("invalid_other_plant", lang, subject=detected_subject)
                     else:
-                        lower_subj = (detected_subject or "").lower()
-                        plant_keywords = ["leaf", "plant", "tree", "foliage", "flower", "crop", "apple", "potato", "pepper", "chili", "avocado", "corn"]
-                        is_other_plant = any(kw in lower_subj for kw in plant_keywords)
+                        msg = _localize("invalid", lang)
 
-                        if is_other_plant:
-                            msg = f"Unsupported Plant. This image does not appear to contain a tomato plant (detected: {detected_subject}). Please upload a tomato leaf image."
-                        else:
-                            msg = "This image does not appear to contain a tomato plant or tomato leaf. Please upload a clear image of a tomato leaf for disease detection."
-
-                        return ValidationResult(
-                            is_valid=False,
-                            status="invalid_image",
-                            message=msg,
-                            confidence=confidence,
-                            detected_subject=detected_subject,
-                            reason=reason
-                        )
+                    return ValidationResult(
+                        is_valid=False,
+                        status="invalid_image",
+                        message=msg,
+                        confidence=confidence,
+                        detected_subject=detected_subject,
+                        reason=reason
+                    )
 
             except urllib.error.HTTPError as e:
                 last_error = f"HTTP {e.code}"
-                # If 503 or 429, continue to next fallback model immediately
+                if e.code in (401, 403):
+                    break
                 continue
             except (TimeoutError, urllib.error.URLError) as e:
                 last_error = f"Network/Timeout: {str(e)}"
@@ -202,34 +259,15 @@ class ImageValidationService:
                 last_error = str(e)
                 continue
 
-        # 3. Fallback: Local Agronomic Foliage Validation (ensures app never blocks user when external API has outages)
-        try:
-            is_foliage_valid, reject_reason = validate_tomato_leaf(image_path, lang=lang)
-            if is_foliage_valid:
-                return ValidationResult(
-                    is_valid=True,
-                    status="valid_image",
-                    message="Tomato leaf verified successfully.",
-                    confidence=0.88,
-                    detected_subject="tomato leaf",
-                    reason="Verified via agronomic chlorophyll and foliage analysis."
-                )
-            else:
-                return ValidationResult(
-                    is_valid=False,
-                    status="invalid_image",
-                    message="This image does not appear to contain a tomato plant or tomato leaf. Please upload a clear image of a tomato leaf for disease detection.",
-                    confidence=0.0,
-                    detected_subject="non-plant or non-leaf content",
-                    reason=reject_reason or "Optical foliage analysis detected insufficient leaf chlorophyll tissue."
-                )
-        except Exception:
-            return ValidationResult(
-                is_valid=None,
-                status="validation_service_error",
-                message=f"Unable to Analyze Image. Image verification service is temporarily unavailable: {last_error or 'service timeout'}."
-            )
+        print(f"[ERROR] Image validation failed on all Gemini models: {last_error or 'unknown error'}.")
+        return ValidationResult(
+            is_valid=None,
+            status="validation_service_error",
+            message=_localize("service_error", lang),
+            confidence=0.0,
+            detected_subject=None,
+            reason=last_error
+        )
 
 
 image_validation_service = ImageValidationService()
-

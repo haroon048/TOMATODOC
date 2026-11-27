@@ -1,4 +1,5 @@
 import json
+import time
 import urllib.request
 import urllib.error
 from typing import Any, Dict, List, Optional
@@ -14,6 +15,13 @@ _LANGUAGE_NAMES = {
     "pa": "Punjabi (Shahmukhi script)",
     "ps": "Pashto",
 }
+
+_TOTAL_TIMEOUT_SECONDS = 25.0
+
+
+def _normalize_lang(lang: str) -> str:
+    code = (lang or "en").lower().strip()
+    return code if code in _LANGUAGE_NAMES else "en"
 
 
 class ChatService:
@@ -39,7 +47,7 @@ class ChatService:
         return "\n".join(lines)
 
     def _system_prompt(self, lang: str) -> str:
-        language = _LANGUAGE_NAMES.get(lang, "English")
+        language = _LANGUAGE_NAMES.get(_normalize_lang(lang), "English")
         return (
             "You are Sahayak, a friendly voice assistant for tomato farmers using the TOMATODOC app. "
             "The farmer may not be able to read well, so use short, simple sentences and plain words.\n"
@@ -53,7 +61,7 @@ class ChatService:
             "{\n"
             '  "reply": string,\n'
             '  "disease_key": string (one of the keys below) or null,\n'
-            '  "suggestions": array of 2 short follow-up questions in the same language\n'
+            '  "suggestions": array of 3 short follow-up questions in the same language\n'
             "}\n"
             "disease_key must be null unless the reply is about one specific disease.\n"
             "Tomato disease facts:\n"
@@ -75,7 +83,11 @@ class ChatService:
                 "thinkingConfig": {"thinkingBudget": 0},
             },
         }
+        deadline = time.monotonic() + _TOTAL_TIMEOUT_SECONDS
         for model_name in candidate_models:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             url = (
                 "https://generativelanguage.googleapis.com/v1beta/models/"
                 f"{model_name}:generateContent?key={self.api_key}"
@@ -86,7 +98,7 @@ class ChatService:
                     data=json.dumps(payload).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                 )
-                with urllib.request.urlopen(req, timeout=self.timeout) as response:
+                with urllib.request.urlopen(req, timeout=min(self.timeout, remaining)) as response:
                     resp_data = json.loads(response.read().decode("utf-8"))
                     text_content = resp_data["candidates"][0]["content"]["parts"][0]["text"]
                     return json.loads(text_content)
@@ -95,6 +107,7 @@ class ChatService:
         return None
 
     def answer(self, message: str, lang: str = "en", history: Optional[List[Any]] = None) -> Dict[str, Any]:
+        lang = _normalize_lang(lang)
         if not self.api_key:
             return {
                 "success": False,

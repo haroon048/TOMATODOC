@@ -1,7 +1,8 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from fastapi.middleware.cors import CORSMiddleware # type: ignore
-
+from app.core.config import settings
 from app.services.model_service import model_service
 from app.api.routes.prediction import router as prediction_router
 from app.api.routes.chat import router as chat_router
@@ -15,8 +16,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -34,9 +35,16 @@ def root():
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy",
-        "model_loaded": model_service.model is not None,
-        "input_shape": str(model_service.model.input_shape) if model_service.model is not None else "(1, 224, 224, 3)",
-        "output_shape": str(model_service.model.output_shape) if model_service.model is not None else "(1, 11)"
+    model_loaded = model_service.model is not None
+    body = {
+        "status": "healthy" if model_loaded else "degraded",
+        "model_loaded": model_loaded,
+        "gemini_configured": bool(settings.GEMINI_API_KEY),
     }
+    if model_loaded:
+        body["input_shape"] = str(model_service.model.input_shape)
+        body["output_shape"] = str(model_service.model.output_shape)
+    return JSONResponse(
+        content=body,
+        status_code=200 if model_loaded else 503,
+    )
