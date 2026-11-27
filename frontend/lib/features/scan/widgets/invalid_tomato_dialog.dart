@@ -221,7 +221,11 @@ class InvalidTomatoDialog extends StatelessWidget {
                     onPressed: onTryAnother,
                     icon: const Icon(Icons.add_photo_alternate_rounded, size: 18),
                     label: Text(
-                      onRetry != null ? 'New Image' : 'Try Another Image',
+                      AppLocalizations.of(context).translate(
+                        onRetry != null
+                            ? 'btn_new_image'
+                            : 'btn_try_another_image',
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

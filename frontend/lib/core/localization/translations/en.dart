@@ -1,7 +1,5 @@
 const Map<String, String> enTranslations = {
   // App Title
-  'app_title': 'TomatoDoc',
-  'app_sub_title': 'Tomato Disease Detection System',
 
   // Common Navigation
   'nav_home': 'Home',
@@ -57,8 +55,6 @@ const Map<String, String> enTranslations = {
   'home_hero_title': 'Detect Tomato Leaf Diseases',
   'home_hero_subtitle': 'Analyze leaf images with AI and receive immediate treatment guidance.',
   'btn_start_diagnosis': 'START DIAGNOSIS',
-  'quick_action_camera': 'Camera',
-  'quick_action_gallery': 'Gallery',
   'recent_diagnosis_title': 'Recent Diagnoses',
   'btn_view_all': 'View History',
   'no_recent_diagnoses': 'No recent diagnoses found.',
@@ -70,7 +66,6 @@ const Map<String, String> enTranslations = {
   'gallery_label': 'Gallery',
   'take_photo_sub': 'Snap it with your camera',
   'gallery_sub': 'Pick from your phone',
-  'btn_change_image': 'Change Image',
   'btn_analyze_leaf': 'ANALYZE LEAF',
   'supported_formats': 'Supported formats: JPG, PNG, WEBP',
   'quality_tip_title': 'For Best Results:',
@@ -80,19 +75,13 @@ const Map<String, String> enTranslations = {
 
   // Analysis State
   'analyzing_title': 'Analyzing Tomato Leaf...',
-  'analyzing_step_1': 'Uploading leaf image...',
-  'analyzing_step_2': 'AI Model evaluating visual symptoms...',
-  'analyzing_step_3': 'Compiling treatment recommendations...',
   'please_wait': 'Please wait a moment',
 
   // Result Screen
   'result_title': 'DIAGNOSIS RESULT',
   'detected_disease': 'Detected Disease',
-  'ai_confidence': 'AI Confidence',
-  'severity_label': 'Disease Severity',
   'disease_overview': 'Disease Overview',
   'symptoms_heading': 'Key Symptoms',
-  'causes_heading': 'Root Causes',
   'btn_view_treatment': 'VIEW TREATMENT GUIDE',
   'btn_save_result': 'SAVE RESULT',
   'btn_scan_another': 'SCAN ANOTHER LEAF',
@@ -107,12 +96,10 @@ const Map<String, String> enTranslations = {
   'dosage_instructions': 'Dosage & Application',
   'safety_precautions': 'Safety Precautions',
   'prevention_heading': 'Prevention & Maintenance',
-  'recommended_action': 'Recommended Action Plan',
 
   // History Screen
   'history_title': 'Diagnosis History',
   'search_history_hint': 'Search disease or date...',
-  'filter_all': 'All',
   'today_group': 'Today',
   'yesterday_group': 'Yesterday',
   'earlier_group': 'Earlier',
@@ -122,25 +109,18 @@ const Map<String, String> enTranslations = {
   // Report Generation
   'report_title': 'Diagnosis Report',
   'btn_generate_report': 'GENERATE REPORT',
-  'btn_download_report': 'Download PDF',
-  'btn_share_report': 'Share Report',
-  'report_date': 'Generated Date',
-  'report_patient': 'User Profile',
 
   // Settings
   'settings_title': 'Settings',
   'account_section': 'Account',
-  'profile_label': 'User Profile',
   'logout_label': 'Log Out',
   'logout_confirm_title': 'Log Out',
   'logout_confirm_body': 'Are you sure you want to log out of your account?',
   'language_section': 'Language',
-  'current_language': 'English',
   'switch_language': 'Select Language',
   'app_info_section': 'Application Info',
   'version_label': 'Version',
   'about_label': 'About TomatoDoc',
-  'data_section': 'Data Management',
   'clear_history_label': 'Clear Diagnosis History',
   'confirm_clear_title': 'Clear History?',
   'confirm_clear_body': 'Are you sure you want to delete all saved diagnosis records? This action cannot be undone.',
@@ -150,7 +130,6 @@ const Map<String, String> enTranslations = {
   // Dialogs & Messages
   'success_save': 'Diagnosis saved to history successfully!',
   'error_network': 'Unable to connect to AI server. Please check network connection.',
-  'error_invalid_image': 'Please select a valid tomato leaf image file.',
   'error_general': 'An unexpected error occurred. Please try again.',
 
   // Onboarding
@@ -189,12 +168,7 @@ const Map<String, String> enTranslations = {
   'theme_light': 'Light',
   'theme_dark': 'Dark',
   'btn_save': 'Save',
-  'new_password_label': 'New Password',
-  'confirm_new_password_label': 'Confirm New Password',
   'profile_updated': 'Profile updated.',
-  'password_changed': 'Password changed.',
-  'password_min': 'Password must be at least 6 characters.',
-  'password_mismatch': 'Passwords do not match.',
 
   // History delete
   'delete_record_title': 'Delete this record?',
@@ -206,7 +180,6 @@ const Map<String, String> enTranslations = {
   'assistant_input_hint': 'Type or speak your question…',
   'assistant_listening': 'Listening… speak now',
   'assistant_empty': 'Ask me about tomato leaf diseases — tap the mic and speak, or type below.',
-  'assistant_mic_unavailable': 'Microphone is not available on this device.',
   'mic_permission_needed':
       'Microphone permission is needed to speak. Allow Microphone for TOMATODOC in app settings.',
   'speech_recognizer_unavailable':

@@ -1,7 +1,5 @@
 const Map<String, String> psTranslations = {
   // App Title
-  'app_title': 'ټماټو ډاک (TomatoDoc)',
-  'app_sub_title': 'د رومیانو د ناروغیو د تشخیص نظام',
 
   // Common Navigation
   'nav_home': 'کور',
@@ -57,8 +55,6 @@ const Map<String, String> psTranslations = {
   'home_hero_title': 'د رومیانو د پاڼو ناروغی معلومه کړئ',
   'home_hero_subtitle': 'د AI په مرسته پاڼې وارزوئ او سمدستی درملنه ترلاسه کړئ.',
   'btn_start_diagnosis': 'ناروغی وګورئ',
-  'quick_action_camera': 'کیمره',
-  'quick_action_gallery': 'ګالری',
   'recent_diagnosis_title': 'وروستۍ کتل شوې پاڼې',
   'btn_view_all': 'ټول وګورئ',
   'no_recent_diagnoses': 'تر اوسه کوم ریکارډ نشته.',
@@ -73,7 +69,6 @@ const Map<String, String> psTranslations = {
   'gallery_sub': 'له خپل ټلیفون څخه غوره کړئ',
   'btn_take_photo': 'انځور واخلئ (Camera)',
   'btn_upload_gallery': 'له ګالری غوره کړئ',
-  'btn_change_image': 'انځور بدل کړئ',
   'btn_analyze_leaf': 'پاڼه وڅېړئ (AI)',
   'supported_formats': 'فارمیټ: JPG, PNG, WEBP',
   'quality_tip_title': 'د غوره پایلې لپاره:',
@@ -83,19 +78,13 @@ const Map<String, String> psTranslations = {
 
   // Analysis State
   'analyzing_title': 'AI ارزونه کوی...',
-  'analyzing_step_1': 'انځور پورته کېږی...',
-  'analyzing_step_2': 'AI موډل نښې څېړی...',
-  'analyzing_step_3': 'درملنه چمتو کېږی...',
   'please_wait': 'مهربانی وکړئ لږ انتظار وکړئ',
 
   // Result Screen
   'result_title': 'د تشخیص پایله',
   'detected_disease': 'پېژندل شوې ناروغی',
-  'ai_confidence': 'د AI باور (Confidence)',
-  'severity_label': 'د ناروغۍ شدت',
   'disease_overview': 'د ناروغۍ تفصیل',
   'symptoms_heading': 'مهمې نښې',
-  'causes_heading': 'لاملونه',
   'btn_view_treatment': 'د درملنې لارښود وګورئ',
   'btn_save_result': 'ریکارډ خوندی کړئ',
   'btn_scan_another': 'بله پاڼه وګورئ',
@@ -110,12 +99,10 @@ const Map<String, String> psTranslations = {
   'dosage_instructions': 'د درملو اندازه او طریقه',
   'safety_precautions': 'حفاظتی تدابیر',
   'prevention_heading': 'د مخنیوی لارښوونې',
-  'recommended_action': 'وړاندیز شوی عمل',
 
   // History Screen
   'history_title': 'د تشخیص تاریخچه',
   'search_history_hint': 'پلټنه وکړئ...',
-  'filter_all': 'ټول',
   'today_group': 'نن',
   'yesterday_group': 'پرون',
   'earlier_group': 'مخکې',
@@ -125,25 +112,18 @@ const Map<String, String> psTranslations = {
   // Report Generation
   'report_title': 'د تشخیص راپور',
   'btn_generate_report': 'راپور جوړ کړئ',
-  'btn_download_report': 'PDF ډاونلوډ کړئ',
-  'btn_share_report': 'شریک کړئ',
-  'report_date': 'نېټه',
-  'report_patient': 'د بزګر پروفایل',
 
   // Settings
   'settings_title': 'تنظیمات',
   'account_section': 'حساب',
-  'profile_label': 'پروفایل',
   'logout_label': 'وتل',
   'logout_confirm_title': 'وتل',
   'logout_confirm_body': 'ایا تاسو باوری یاست چې له خپل حساب څخه ووځئ؟',
   'language_section': 'ژبه (Language)',
-  'current_language': 'پښتو',
   'switch_language': 'ژبه غوره کړئ',
   'app_info_section': 'د اپلیکیشن په اړه',
   'version_label': 'نسخه',
   'about_label': 'د ټماټو ډاک په اړه',
-  'data_section': 'د معلوماتو مدیریت',
   'clear_history_label': 'تاریخچه پاکه کړئ',
   'confirm_clear_title': 'ریکارډ پاک کړئ؟',
   'confirm_clear_body': 'ایا تاسو باوری یاست چې ټول ریکارډونه ړنګ کړئ؟',
@@ -153,7 +133,6 @@ const Map<String, String> psTranslations = {
   // Dialogs & Messages
   'success_save': 'ریکارډ په بریالیتوب سره خوندی شو!',
   'error_network': 'له سرور سره اړیکه ونه شوه.',
-  'error_invalid_image': 'مهربانی وکړئ سم انځور وټاکئ.',
   'error_general': 'ناڅاپی تېروتنه رامنځته شوه.',
 
   // Voice Assistant
@@ -192,12 +171,7 @@ const Map<String, String> psTranslations = {
   'theme_light': 'روښانه',
   'theme_dark': 'تیاره',
   'btn_save': 'خوندی کول',
-  'new_password_label': 'نوی پاسورډ',
-  'confirm_new_password_label': 'نوی پاسورډ تایید کړئ',
   'profile_updated': 'پروفایل تازه شو.',
-  'password_changed': 'پاسورډ بدل شو.',
-  'password_min': 'پاسورډ باید لږترلږه 6 توری وی.',
-  'password_mismatch': 'پاسورډونه سره سمون نه خوری.',
 
   // History delete
   'delete_record_title': 'دا ریکارډ ړنګ کړئ؟',
@@ -208,7 +182,6 @@ const Map<String, String> psTranslations = {
   'assistant_input_hint': 'خپله پوښتنه ولیکئ یا ووایاست…',
   'assistant_listening': 'اورېدلم… ووایاست',
   'assistant_empty': 'د رومیانو د پاڼو د ناروغیو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
-  'assistant_mic_unavailable': 'په دې آله کې مایک نشته.',
   'mic_permission_needed':
       'د ویلو لپاره د مایک اجازه پکار ده. د اپ په تنظیماتو کې د TOMATODOC لپاره Microphone ته اجازه ورکړئ.',
   'speech_recognizer_unavailable':

@@ -1,7 +1,5 @@
 const Map<String, String> urTranslations = {
   // App Title
-  'app_title': 'ٹماٹو ڈاک',
-  'app_sub_title': 'ٹماٹر کی بیماریوں کی تشخیص کا نظام',
 
   // Common Navigation
   'nav_home': 'ہوم',
@@ -57,8 +55,6 @@ const Map<String, String> urTranslations = {
   'home_hero_title': 'ٹماٹر کے پتوں کی بیماریوں کی تشخیص',
   'home_hero_subtitle': 'پتے کی تصویر سکین کریں اور AI کی مدد سے فوری علاج کی رہنمائی حاصل کریں۔',
   'btn_start_diagnosis': 'تشخیص شروع کریں',
-  'quick_action_camera': 'کیمرہ',
-  'quick_action_gallery': 'گیلری',
   'recent_diagnosis_title': 'حالیہ تشخیصات',
   'btn_view_all': 'ہسٹری دیکھیں',
   'no_recent_diagnoses': 'کوئی حالیہ تشخیص موجود نہیں ہے۔',
@@ -72,7 +68,6 @@ const Map<String, String> urTranslations = {
   'gallery_sub': 'اپنے فون سے منتخب کریں',
   'btn_take_photo': 'تصویر لیں',
   'btn_upload_gallery': 'گیلری سے اپ لوڈ کریں',
-  'btn_change_image': 'تصویر تبدیل کریں',
   'btn_analyze_leaf': 'پتے کی تشخیص کریں',
   'supported_formats': 'سپورٹ شدہ فارمیٹس: JPG, PNG, WEBP',
   'quality_tip_title': 'بہترین نتائج کے لیے:',
@@ -82,19 +77,13 @@ const Map<String, String> urTranslations = {
 
   // Analysis State
   'analyzing_title': 'پتے کی تجزیہ جاری ہے...',
-  'analyzing_step_1': 'تصویر اپ لوڈ ہو رہی ہے...',
-  'analyzing_step_2': 'AI ماڈل علامات کا جائزہ لے رہا ہے...',
-  'analyzing_step_3': 'علاج کی ہدایات تیار کی جا رہی ہیں...',
   'please_wait': 'برائے مہربانی انتظار کریں',
 
   // Result Screen
   'result_title': 'تشخیص کا نتیجہ',
   'detected_disease': 'تشخیص شدہ بیماری',
-  'ai_confidence': 'AI کا اعتماد',
-  'severity_label': 'بیماری کی شدت',
   'disease_overview': 'بیماری کا جائزہ',
   'symptoms_heading': 'اہم علامات',
-  'causes_heading': 'وجوہات',
   'btn_view_treatment': 'علاج کی رہنمائی دیکھیں',
   'btn_save_result': 'نتیجہ محفوظ کریں',
   'btn_scan_another': 'دوسرا پتہ سکین کریں',
@@ -109,12 +98,10 @@ const Map<String, String> urTranslations = {
   'dosage_instructions': 'خوارک اور استعمال کی ہدایات',
   'safety_precautions': 'احتیاطی تدابیر',
   'prevention_heading': 'بچاؤ اور دیکھ بھال',
-  'recommended_action': 'تجویز کردہ لائحہ عمل',
 
   // History Screen
   'history_title': 'تشخیصات کی ہسٹری',
   'search_history_hint': 'بیماری یا تاریخ تلاش کریں...',
-  'filter_all': 'تمام',
   'today_group': 'آج',
   'yesterday_group': 'گزشتہ کل',
   'earlier_group': 'پہلے',
@@ -124,25 +111,18 @@ const Map<String, String> urTranslations = {
   // Report Generation
   'report_title': 'تشخیصی رپورٹ',
   'btn_generate_report': 'رپورٹ تیار کریں',
-  'btn_download_report': 'PDF ڈاؤن لوڈ کریں',
-  'btn_share_report': 'رپورٹ شیئر کریں',
-  'report_date': 'تاریخ',
-  'report_patient': 'صارف کی معلومات',
 
   // Settings
   'settings_title': 'سیٹنگز',
   'account_section': 'اکاؤنٹ',
-  'profile_label': 'صارف کا پروفائل',
   'logout_label': 'لاگ آؤٹ',
   'logout_confirm_title': 'لاگ آؤٹ',
   'logout_confirm_body': 'کیا آپ واقعی اپنے اکاؤنٹ سے لاگ آؤٹ کرنا چاہتے ہیں؟',
   'language_section': 'زبان',
-  'current_language': 'اردو',
   'switch_language': 'زبان منتخب کریں',
   'app_info_section': 'ایپلیکیشن کی معلومات',
   'version_label': 'ورژن',
   'about_label': 'ٹماٹو ڈاک کے بارے میں',
-  'data_section': 'ڈیٹا ہینڈلنگ',
   'clear_history_label': 'ہسٹری صاف کریں',
   'confirm_clear_title': 'ہسٹری صاف کریں؟',
   'confirm_clear_body': 'کیا آپ تمام محفوظ شدہ ہسٹری حذف کرنا چاہتے ہیں؟',
@@ -152,7 +132,6 @@ const Map<String, String> urTranslations = {
   // Dialogs & Messages
   'success_save': 'تشخیص ہسٹری میں محفوظ ہو گئی!',
   'error_network': 'سرور سے رابطہ نہیں ہو سکا۔ نیٹ ورک چیک کریں۔',
-  'error_invalid_image': 'برائے مہربانی ٹماٹر کے پتے کی درست تصویر منتخب کریں۔',
   'error_general': 'غیر متوقع خرابی پیش آئی۔ دوبارہ کوشش کریں۔',
 
   // Onboarding
@@ -192,12 +171,7 @@ const Map<String, String> urTranslations = {
   'theme_light': 'روشن',
   'theme_dark': 'تاریک',
   'btn_save': 'محفوظ کریں',
-  'new_password_label': 'نیا پاسورڈ',
-  'confirm_new_password_label': 'نیا پاسورڈ تصدیق کریں',
   'profile_updated': 'پروفائل اپڈیٹ ہو گیا۔',
-  'password_changed': 'پاسورڈ تبدیل ہو گیا۔',
-  'password_min': 'پاسورڈ کم از کم 6 حروف کا ہونا چاہیے۔',
-  'password_mismatch': 'پاسورڈ میچ نہیں کر رہے۔',
 
   // History delete
   'delete_record_title': 'یہ ریکارڈ حذف کریں؟',
@@ -208,7 +182,6 @@ const Map<String, String> urTranslations = {
   'assistant_input_hint': 'اپنا سوال لکھیں یا بولیں…',
   'assistant_listening': 'سن رہا ہوں… بولیں',
   'assistant_empty': 'ٹماٹر کے پتوں کی بیماریوں کے بارے میں پوچھیں — مائیک دبائیں اور بولیں، یا نیچے لکھیں۔',
-  'assistant_mic_unavailable': 'اس ڈیوائس پر مائیک دستیاب نہیں ہے۔',
   'mic_permission_needed':
       'بولنے کے لیے مائیک کی اجازت چاہیے۔ ایپ سیٹنگز میں TOMATODOC کے لیے Microphone کی اجازت دیں۔',
   'speech_recognizer_unavailable':

@@ -31,7 +31,6 @@ void main() {
         'assistant_input_hint',
         'assistant_listening',
         'assistant_empty',
-        'assistant_mic_unavailable',
       ];
       for (final entry in languages.entries) {
         for (final key in assistantKeys) {

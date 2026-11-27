@@ -1,7 +1,5 @@
 const Map<String, String> paTranslations = {
   // App Title
-  'app_title': 'TomatoDoc (ٹماٹو ڈاک)',
-  'app_sub_title': 'ٹماٹر دیاں بیماریاں لبھن دا نظام',
 
   // Common Navigation
   'nav_home': 'ہوم',
@@ -57,8 +55,6 @@ const Map<String, String> paTranslations = {
   'home_hero_title': 'ٹماٹر دے پتیاں دیاں بیماریاں چیک کرو',
   'home_hero_subtitle': 'AI نال پتے چیک کرو تے فورا علاج پاؤ۔',
   'btn_start_diagnosis': 'بیماری چیک کرو',
-  'quick_action_camera': 'کیمرہ',
-  'quick_action_gallery': 'گیلری',
   'recent_diagnosis_title': 'ہنے چیک کیتے گئے پتے',
   'btn_view_all': 'سارے ویکھو',
   'no_recent_diagnoses': 'اجے تک کوئی ریکارڈ نئیں ملیا۔',
@@ -73,7 +69,6 @@ const Map<String, String> paTranslations = {
   'gallery_sub': 'اپنے فون چوں چُنو',
   'btn_take_photo': 'فوٹو کھچو (Camera)',
   'btn_upload_gallery': 'گیلری چوں چُنو',
-  'btn_change_image': 'فوٹو بدلو',
   'btn_analyze_leaf': 'پتہ چیک کرو (AI)',
   'supported_formats': 'فارمیٹ: JPG, PNG, WEBP',
   'quality_tip_title': 'چنگے نتیجے لئی:',
@@ -83,19 +78,13 @@ const Map<String, String> paTranslations = {
 
   // Analysis State
   'analyzing_title': 'AI تجزیہ کر ریا اے...',
-  'analyzing_step_1': 'فوٹو اپلوڈ ہو رہی اے...',
-  'analyzing_step_2': 'AI ماڈل بیماری لبھ ریا اے...',
-  'analyzing_step_3': 'علاج تیار ہو ریا اے...',
   'please_wait': 'تھوڑا انتظار کرو جی',
 
   // Result Screen
   'result_title': 'تشخیص دا نتیجہ',
   'detected_disease': 'لبھی گئی بیماری',
-  'ai_confidence': 'AI یقین (Confidence)',
-  'severity_label': 'بیماری دی شدت',
   'disease_overview': 'بیماری دا ویروا',
   'symptoms_heading': 'خاص نشانیاں',
-  'causes_heading': 'وجوہات',
   'btn_view_treatment': 'علاج دی گائیڈ ویکھو',
   'btn_save_result': 'ریکارڈ سانبھ لوو',
   'btn_scan_another': 'ہور پتہ چیک کرو',
@@ -110,12 +99,10 @@ const Map<String, String> paTranslations = {
   'dosage_instructions': 'دوائی دی مقدار تے طریقہ',
   'safety_precautions': 'حفاظتی تدبیراں',
   'prevention_heading': 'بچاؤ دے انتظام',
-  'recommended_action': 'تجویز کیتا عمل',
 
   // History Screen
   'history_title': 'پرانا ریکارڈ (History)',
   'search_history_hint': 'کھوج کرو...',
-  'filter_all': 'سارے',
   'today_group': 'اج',
   'yesterday_group': 'کل',
   'earlier_group': 'پہلاں دا',
@@ -125,25 +112,18 @@ const Map<String, String> paTranslations = {
   // Report Generation
   'report_title': 'تشخیص دی رپورٹ',
   'btn_generate_report': 'رپورٹ بناؤ',
-  'btn_download_report': 'PDF ڈاؤنلوڈ کرو',
-  'btn_share_report': 'شیئر کرو',
-  'report_date': 'تریخ',
-  'report_patient': 'کسان پروفائل',
 
   // Settings
   'settings_title': 'سیٹنگز',
   'account_section': 'کھاتا',
-  'profile_label': 'پروفائل',
   'logout_label': 'لاگ آؤٹ',
   'logout_confirm_title': 'لاگ آؤٹ',
   'logout_confirm_body': 'کی تسیں اپنے کھاتے چوں لاگ آؤٹ کرنا چاہندے او؟',
   'language_section': 'بولی (Language)',
-  'current_language': 'پنجابی',
   'switch_language': 'بولی چُنو',
   'app_info_section': 'ایپ بارے',
   'version_label': 'ورژن',
   'about_label': 'TomatoDoc بارے',
-  'data_section': 'ڈیٹا مینجمنٹ',
   'clear_history_label': 'ریکارڈ صاف کرو',
   'confirm_clear_title': 'ریکارڈ مکاؤ؟',
   'confirm_clear_body': 'کی تسیں سارا ریکارڈ ڈیلیٹ کرنا چاہندے او؟',
@@ -153,7 +133,6 @@ const Map<String, String> paTranslations = {
   // Dialogs & Messages
   'success_save': 'ریکارڈ کامیابی نال سانبھیا گیا!',
   'error_network': 'سرور نال رابطہ نئیں ہو سکیا۔',
-  'error_invalid_image': 'صحیح فوٹو چُنو جی۔',
   'error_general': 'کوئی خرابی ہو گئی اے۔',
 
   // Voice Assistant
@@ -192,12 +171,7 @@ const Map<String, String> paTranslations = {
   'theme_light': 'روشن',
   'theme_dark': 'ہنیرا',
   'btn_save': 'سانبھ لوو',
-  'new_password_label': 'نواں پاسورڈ',
-  'confirm_new_password_label': 'نواں پاسورڈ پکا کرو',
   'profile_updated': 'پروفائل اپڈیٹ ہو گیا۔',
-  'password_changed': 'پاسورڈ بدل گیا۔',
-  'password_min': 'پاسورڈ گھٹو گھٹ 6 اکھراں دا ہووے۔',
-  'password_mismatch': 'پاسورڈ رلدے نئیں پئے۔',
   'delete_record_title': 'ایہ ریکارڈ ڈیلیٹ کر دئیے؟',
   'delete_record_body': 'ہسٹری چوں ہٹا دتا جائے گا۔ ایہ واپس نئیں ہو سکدا۔',
   'btn_delete': 'ڈیلیٹ کرو',
@@ -206,7 +180,6 @@ const Map<String, String> paTranslations = {
   'assistant_input_hint': 'اپنا سوال لکھو یا بولو…',
   'assistant_listening': 'سن رہیا ہاں… بولو',
   'assistant_empty': 'ٹماٹر دے پتیاں دیاں بیماریاں بارے پچھو — مائیک دباؤ تے بولو، یا تھلے لکھو۔',
-  'assistant_mic_unavailable': 'ایس ڈیوائس تے مائیک دستیاب نہیں ہے۔',
   'mic_permission_needed':
       'بولن لئی مائیک دی اجازت چاہیدی اے۔ ایپ سیٹنگز وچ TOMATODOC لئی Microphone دی اجازت دیو۔',
   'speech_recognizer_unavailable':

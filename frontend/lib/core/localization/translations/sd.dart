@@ -1,7 +1,5 @@
 const Map<String, String> sdTranslations = {
   // App Title
-  'app_title': 'ٽماٽو ڊاڪ (TomatoDoc)',
-  'app_sub_title': 'ٽماٽي جي بيمارين جي سڃاڻپ وارو نظام',
 
   // Common Navigation
   'nav_home': 'مکيه',
@@ -57,8 +55,6 @@ const Map<String, String> sdTranslations = {
   'home_hero_title': 'ٽماٽي جي پنن جون بيماريون چيڪ ڪريو',
   'home_hero_subtitle': 'AI ذريعي پنن جو تجزيو ڪريو ۽ فوري علاج حاصل ڪريو.',
   'btn_start_diagnosis': 'بيماري چيڪ ڪريو',
-  'quick_action_camera': 'ڪيمرا',
-  'quick_action_gallery': 'گيلري',
   'recent_diagnosis_title': 'تازو چيڪ ڪيل پن',
   'btn_view_all': 'سڀ ڏسو',
   'no_recent_diagnoses': 'اڃا تائين ڪو رڪارڊ ناهي مليو.',
@@ -73,7 +69,6 @@ const Map<String, String> sdTranslations = {
   'gallery_sub': 'پنهنجي فون مان چونڊيو',
   'btn_take_photo': 'تصوير ڪڍو (Camera)',
   'btn_upload_gallery': 'گيلري مان کڻو',
-  'btn_change_image': 'تصوير مٽايو',
   'btn_analyze_leaf': 'پن جي تشخيص ڪريو (AI)',
   'supported_formats': 'فارميٽ: JPG, PNG, WEBP',
   'quality_tip_title': 'بهترين نتيجن لاءِ:',
@@ -83,19 +78,13 @@ const Map<String, String> sdTranslations = {
 
   // Analysis State
   'analyzing_title': 'AI تجزيو ڪري رهيو آهي...',
-  'analyzing_step_1': 'تصوير اپلوڊ ٿي رهي آهي...',
-  'analyzing_step_2': 'AI ماڊل بيماري جي سڃاڻپ ڪري رهيو آهي...',
-  'analyzing_step_3': 'علاج تيار ٿي رهيو آهي...',
   'please_wait': 'مهرباني ڪري انتظار ڪريو',
 
   // Result Screen
   'result_title': 'تشخيص جو نتيجو',
   'detected_disease': 'سڃاڻپ ٿيل بيماري',
-  'ai_confidence': 'AI اعتماد (Confidence)',
-  'severity_label': 'بيماري جي شدت',
   'disease_overview': 'بيماري جو تفصيل',
   'symptoms_heading': 'خاص علامتون',
-  'causes_heading': 'سبب',
   'btn_view_treatment': 'علاج جي گائيڊ ڏسو',
   'btn_save_result': 'رڪارڊ محفوظ ڪريو',
   'btn_scan_another': 'ٻيو پن چيڪ ڪريو',
@@ -110,12 +99,10 @@ const Map<String, String> sdTranslations = {
   'dosage_instructions': 'دوائن جو مقدار ۽ طريقو',
   'safety_precautions': 'حفاظتي اپاءَ',
   'prevention_heading': 'بچاءُ جا انتظام',
-  'recommended_action': 'تجويز ڪيل عمل',
 
   // History Screen
   'history_title': 'تشخيص جي تاريخ',
   'search_history_hint': 'ڳولا ڪريو...',
-  'filter_all': 'سڀ',
   'today_group': 'اڄ',
   'yesterday_group': 'ڪالهه',
   'earlier_group': 'اڳوڻو',
@@ -125,25 +112,18 @@ const Map<String, String> sdTranslations = {
   // Report Generation
   'report_title': 'تشخيص جي رپورٽ',
   'btn_generate_report': 'رپورٽ تيار ڪريو',
-  'btn_download_report': 'PDF ڊائون لوڊ ڪريو',
-  'btn_share_report': 'شيئر ڪريو',
-  'report_date': 'تاريخ',
-  'report_patient': 'هارين جو پروفائل',
 
   // Settings
   'settings_title': 'سيٽنگون',
   'account_section': 'کاتو',
-  'profile_label': 'پروفائل',
   'logout_label': 'لاگ آئوٽ',
   'logout_confirm_title': 'لاگ آئوٽ',
   'logout_confirm_body': 'ڇا توهان پڪ پنهنجي کاتي مان لاگ آئوٽ ڪرڻ چاهيو ٿا؟',
   'language_section': 'ٻولي (Language)',
-  'current_language': 'سنڌي',
   'switch_language': 'ٻولي چونڊيو',
   'app_info_section': 'ايپ بابت معلومات',
   'version_label': 'ورزن',
   'about_label': 'ٽماٽو ڊاڪ بابت',
-  'data_section': 'ڊيٽا مئنيجمينٽ',
   'clear_history_label': 'تاريخ صاف ڪريو',
   'confirm_clear_title': 'ڊيٽا ختم ڪريو؟',
   'confirm_clear_body': 'ڇا توهان پڪ سڀ رڪارڊ ختم ڪرڻ چاهيو ٿا؟',
@@ -153,7 +133,6 @@ const Map<String, String> sdTranslations = {
   // Dialogs & Messages
   'success_save': 'رڪارڊ ڪاميابي سان محفوظ ٿي ويو!',
   'error_network': 'سرور سان رابطو نه ٿي سگهيو.',
-  'error_invalid_image': 'مهرباني ڪري صحيح تصوير چونڊيو.',
   'error_general': 'ڪا خرابي پيش آئي آهي.',
 
   // Voice Assistant
@@ -192,12 +171,7 @@ const Map<String, String> sdTranslations = {
   'theme_light': 'روشن',
   'theme_dark': 'اونداهو',
   'btn_save': 'محفوظ ڪريو',
-  'new_password_label': 'نئون پاسورڊ',
-  'confirm_new_password_label': 'نئين پاسورڊ جي تصديق',
   'profile_updated': 'پروفائل اپڊيٽ ٿي ويو.',
-  'password_changed': 'پاسورڊ بدلجي ويو.',
-  'password_min': 'پاسورڊ گهٽ ۾ گهٽ 6 اکر هجي.',
-  'password_mismatch': 'پاسورڊ پاڻ ۾ نٿا ملن.',
   'delete_record_title': 'هي رڪارڊ ختم ڪريو؟',
   'delete_record_body': 'تاريخ مان هٽايو ويندو. هي واپس نه ٿو ٿي سگهي.',
   'btn_delete': 'ختم ڪريو',
@@ -206,7 +180,6 @@ const Map<String, String> sdTranslations = {
   'assistant_input_hint': 'پنهنجو سوال لکو يا ڳالهايو…',
   'assistant_listening': 'ٻڌي رهيو آهيان… ڳالهايو',
   'assistant_empty': 'ٽماٽي جي پنن جي بيمارين بابت پڇو — مائيڪ دٻايو ۽ ڳالهايو، يا هيٺ لکو.',
-  'assistant_mic_unavailable': 'هن ڊوائيس تي مائيڪ دستياب ناهي.',
   'mic_permission_needed':
       'ڳالهائڻ لاءِ مائيڪ جي اجازت گهرجي. ايپ سيٽنگز ۾ TOMATODOC لاءِ Microphone جي اجازت ڏيو.',
   'speech_recognizer_unavailable':

@@ -1,7 +1,5 @@
 const Map<String, String> urRomanTranslations = {
   // App Title
-  'app_title': 'TomatoDoc',
-  'app_sub_title': 'Tamatar Bemari Shanakht System',
 
   // Common Navigation
   'nav_home': 'Home',
@@ -57,8 +55,6 @@ const Map<String, String> urRomanTranslations = {
   'home_hero_title': 'Tamatar Ke Paton Ki Bemari Shanakht',
   'home_hero_subtitle': 'AI se patay ki tasveer check karein aur foran behtareen ilaaj ki maloomat payein.',
   'btn_start_diagnosis': 'BEMARI CHECK KAREIN',
-  'quick_action_camera': 'Camera',
-  'quick_action_gallery': 'Gallery',
   'recent_diagnosis_title': 'Haaliyah Check kiye gaye Patay',
   'btn_view_all': 'Sab Dekhein',
   'no_recent_diagnoses': 'Abhi tak koi patta check nahi kiya gaya.',
@@ -71,7 +67,6 @@ const Map<String, String> urRomanTranslations = {
   'gallery_label': 'Gallery',
   'take_photo_sub': 'Camera se photo lo',
   'gallery_sub': 'Gallery se chuno',
-  'btn_change_image': 'Tasveer Badlein',
   'btn_analyze_leaf': 'PATTA CHECK KAREIN (AI)',
   'supported_formats': 'Format: JPG, PNG, WEBP',
   'quality_tip_title': 'Behtareen Nateeja Ke Liye:',
@@ -81,19 +76,13 @@ const Map<String, String> urRomanTranslations = {
 
   // Analysis State
   'analyzing_title': 'AI Tajziya Kar Raha Hai...',
-  'analyzing_step_1': 'Tasveer upload ho rahi hai...',
-  'analyzing_step_2': 'AI Model bemari ke nishanaat check kar raha hai...',
-  'analyzing_step_3': 'Ilaaj aur mashwaray tayyar ho rahe hain...',
   'please_wait': 'Barahe karam intezar farmayein',
 
   // Result Screen
   'result_title': 'AI NATIJA (DIAGNOSIS)',
   'detected_disease': 'Tashkheesh Shuda Bemari',
-  'ai_confidence': 'AI Yaqeen (Confidence)',
-  'severity_label': 'Bemari Ki Shiddat',
   'disease_overview': 'Bemari Ki Tafseel',
   'symptoms_heading': 'Ahem Alamaat (Symptoms)',
-  'causes_heading': 'Wajuhaat (Causes)',
   'btn_view_treatment': 'ILAAJ KI GUIDE DEKHEIN',
   'btn_save_result': 'RECORD MEIN SAVE KAREIN',
   'btn_scan_another': 'DOOSRA PATTA CHECK KAREIN',
@@ -108,12 +97,10 @@ const Map<String, String> urRomanTranslations = {
   'dosage_instructions': 'Dawa Ki Miqdaar Aur Tareeqa',
   'safety_precautions': 'Zaroori Hifazati Tadabeer',
   'prevention_heading': 'Aainda Bachao Ke Tariqay',
-  'recommended_action': 'Tajjweez Karda Amal',
 
   // History Screen
   'history_title': 'Pichla Record (History)',
   'search_history_hint': 'Bemari ya tareekh talash karein...',
-  'filter_all': 'Sab',
   'today_group': 'Aaj',
   'yesterday_group': 'Kal',
   'earlier_group': 'Pehle Ka',
@@ -123,25 +110,18 @@ const Map<String, String> urRomanTranslations = {
   // Report Generation
   'report_title': 'Tashkhees Report',
   'btn_generate_report': 'REPORT BANAYEIN',
-  'btn_download_report': 'PDF Download Karein',
-  'btn_share_report': 'Share Karein',
-  'report_date': 'Tareekh',
-  'report_patient': 'Kisaan / User Profile',
 
   // Settings
   'settings_title': 'Settings',
   'account_section': 'Mera Account',
-  'profile_label': 'Meri Profile',
   'logout_label': 'Log Out Karein',
   'logout_confirm_title': 'Log Out Karein?',
   'logout_confirm_body': 'Kya aap apne account se log out karna chahte hain?',
   'language_section': 'Zaban (Language)',
-  'current_language': 'Roman Urdu',
   'switch_language': 'Zaban Muntakhib Karein',
   'app_info_section': 'App Ki Maloomat',
   'version_label': 'App Version',
   'about_label': 'TomatoDoc Ke Barey Mein',
-  'data_section': 'Data Ka Intezam',
   'clear_history_label': 'Saara Record Khatam Karein',
   'confirm_clear_title': 'Record Delete Karein?',
   'confirm_clear_body': 'Kya aap sach mein saari tareekh delete karna chahte hain?',
@@ -151,7 +131,6 @@ const Map<String, String> urRomanTranslations = {
   // Dialogs & Messages
   'success_save': 'Record kamiyabi se save ho gaya!',
   'error_network': 'AI server se rabta nahi ho saka. Connection check karein.',
-  'error_invalid_image': 'Barahe karam durust patay ki tasveer chunein.',
   'error_general': 'Ghair mutawaqqo khata aai. Dobara koshish karein.',
 
   // Onboarding
@@ -189,12 +168,7 @@ const Map<String, String> urRomanTranslations = {
   'theme_light': 'Roshni',
   'theme_dark': 'Andhera',
   'btn_save': 'Save Karo',
-  'new_password_label': 'Naya Password',
-  'confirm_new_password_label': 'Naya Password Dobara Likho',
   'profile_updated': 'Profile update ho gayi.',
-  'password_changed': 'Password badal gaya.',
-  'password_min': 'Password kam se kam 6 harf ka ho.',
-  'password_mismatch': 'Password match nahi kar rahe.',
 
   // History delete
   'delete_record_title': 'Ye record delete kar dun?',
@@ -206,7 +180,6 @@ const Map<String, String> urRomanTranslations = {
   'assistant_input_hint': 'Apna sawal likhein ya bolein…',
   'assistant_listening': 'Sun raha hun… bolein',
   'assistant_empty': 'Tamatar ke patton ki beemariyon ke bare mein poochein — mic dabayein aur bolein, ya neeche likhein.',
-  'assistant_mic_unavailable': 'Is device par mic available nahi hai.',
   'mic_permission_needed':
       'Bolne ke liye mic ki permission chahiye. App settings mein TOMATODOC ke liye Microphone allow karen.',
   'speech_recognizer_unavailable':
