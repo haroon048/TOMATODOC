@@ -12,6 +12,7 @@ import 'features/history/providers/history_provider.dart';
 import 'features/onboarding/providers/onboarding_provider.dart';
 import 'features/plants/providers/plants_provider.dart';
 import 'features/scan/providers/scan_provider.dart';
+import 'features/weather/providers/weather_provider.dart';
 import 'services/ai_service.dart';
 import 'services/plant_storage_service.dart';
 import 'services/storage_service.dart';
@@ -48,6 +49,9 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (_) => PlantsNotifier(PlantStorageService()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => WeatherNotifier(),
         ),
       ],
       child: const TomatoDocApp(),
