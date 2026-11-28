@@ -9,6 +9,8 @@ class AppConstants {
   static const String keyLanguage = 'selected_language';
   static const String keyDiagnosisHistory = 'diagnosis_history';
   static const String keyAssistantChatHistory = 'assistant_chat_history';
+  static const String keyMyPlants = 'my_plants';
+  static const String keyPlantReminders = 'plant_reminders';
 
   // Languages
   static const String langEnglish = 'en';

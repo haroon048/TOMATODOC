@@ -14,6 +14,7 @@ import '../../../models/prediction_result.dart';
 import '../../../services/storage_service.dart';
 import '../../../services/voice_assistant_service.dart';
 import '../../history/providers/history_provider.dart';
+import '../../plants/providers/plants_provider.dart';
 import '../../reports/screens/report_preview_screen.dart';
 import '../../treatment/screens/treatment_screen.dart';
 import '../widgets/result_header_card.dart';
@@ -125,6 +126,76 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
       SnackBar(
         content: Text(AppLocalizations.of(context).translate('error_general')),
         backgroundColor: AppColors.error,
+      ),
+    );
+  }
+
+  Future<void> _showSaveToPlantDialog() async {
+    final record = _savedRecord;
+    if (record == null) return;
+    final loc = AppLocalizations.of(context);
+    final plantsNotifier = context.read<PlantsNotifier>();
+    final nameController = TextEditingController();
+    final plants = plantsNotifier.plants;
+    final selectedId = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(loc.translate('save_to_plant_title')),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (plants.isEmpty)
+                Text(loc.translate('my_plants_empty'))
+              else
+                ...plants.map(
+                  (plant) => ListTile(
+                    leading: const Icon(Icons.eco_rounded),
+                    title: Text(plant.name),
+                    onTap: () =>
+                        Navigator.of(dialogContext).pop(plant.id),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: loc.translate('plant_name_label'),
+                  hintText: loc.translate('plant_name_hint'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(loc.translate('btn_cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('__new__'),
+            child: Text(loc.translate('btn_add_plant')),
+          ),
+        ],
+      ),
+    );
+    final newPlantName = nameController.text.trim();
+    nameController.dispose();
+    if (selectedId == null || !mounted) return;
+    if (selectedId == '__new__') {
+      if (newPlantName.isEmpty) return;
+      final plant = await plantsNotifier.addPlant(newPlantName);
+      await plantsNotifier.linkScans(plant.id, [record.id]);
+    } else {
+      await plantsNotifier.linkScans(selectedId, [record.id]);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(loc.translate('saved_to_plant')),
+        backgroundColor: AppColors.success,
       ),
     );
   }
@@ -419,6 +490,15 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
                 icon: Icons.picture_as_pdf_rounded,
                 onPressed: () => _handleGenerateReport(prediction),
               ),
+              if (_savedRecord != null) ...[
+                const SizedBox(height: 12),
+                AppButton(
+                  text: loc.translate('btn_save_to_plant'),
+                  isOutlined: true,
+                  icon: Icons.eco_rounded,
+                  onPressed: _showSaveToPlantDialog,
+                ),
+              ],
               const SizedBox(height: 20),
             ],
           ),
