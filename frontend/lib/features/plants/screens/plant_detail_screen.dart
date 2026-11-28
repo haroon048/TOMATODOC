@@ -31,6 +31,15 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     return current.isEmpty ? widget.plant : current.first;
   }
 
+  Plant _readPlant() {
+    final current = context
+        .read<PlantsNotifier>()
+        .plants
+        .where((p) => p.id == widget.plant.id)
+        .toList();
+    return current.isEmpty ? widget.plant : current.first;
+  }
+
   String _progressKey(PlantProgress progress) {
     switch (progress) {
       case PlantProgress.improved:
@@ -79,61 +88,248 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     List<DiagnosisRecord> unlinked,
   ) async {
     final loc = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final selected = <String>{};
-    final confirmed = await showDialog<bool>(
+    var isSaving = false;
+    await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(loc.translate('link_scans_title')),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: unlinked.isEmpty
-                ? Text(loc.translate('no_history_to_link'))
-                : ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: unlinked.length,
-                    itemBuilder: (_, index) {
-                      final record = unlinked[index];
-                      final checked = selected.contains(record.id);
-                      return CheckboxListTile(
-                        value: checked,
-                        title: Text(record.diseaseName),
-                        subtitle: Text(
-                          DateFormat(
-                            'dd MMM yyyy',
-                          ).format(record.timestamp),
-                        ),
-                        onChanged: (value) {
-                          setDialogState(() {
-                            if (value == true) {
-                              selected.add(record.id);
-                            } else {
-                              selected.remove(record.id);
-                            }
-                          });
-                        },
-                      );
-                    },
-                  ),
+        builder: (dialogContext, setDialogState) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(loc.translate('btn_cancel')),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          elevation: 0,
+          backgroundColor: isDark ? AppColors.darkCard : AppColors.surface,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primary, AppColors.primaryDark],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.link_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  loc.translate('link_scans_title'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                if (unlinked.isEmpty)
+                  Text(
+                    loc.translate('no_history_to_link'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      height: 1.6,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: unlinked.length,
+                      itemBuilder: (_, index) {
+                        final record = unlinked[index];
+                        final checked = selected.contains(record.id);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Material(
+                            color: checked
+                                ? AppColors.primary.withValues(alpha: 0.12)
+                                : isDark
+                                    ? AppColors.darkCardBorder
+                                    : AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: isSaving
+                                  ? null
+                                  : () {
+                                      setDialogState(() {
+                                        if (checked) {
+                                          selected.remove(record.id);
+                                        } else {
+                                          selected.add(record.id);
+                                        }
+                                      });
+                                    },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Checkbox(
+                                      value: checked,
+                                      activeColor: AppColors.primary,
+                                      onChanged: isSaving
+                                          ? null
+                                          : (value) {
+                                              setDialogState(() {
+                                                if (value == true) {
+                                                  selected.add(record.id);
+                                                } else {
+                                                  selected.remove(record.id);
+                                                }
+                                              });
+                                            },
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            record.diseaseName,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDark
+                                                  ? AppColors.darkTextPrimary
+                                                  : AppColors.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            DateFormat(
+                                              'dd MMM yyyy',
+                                            ).format(record.timestamp),
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: isDark
+                                                  ? AppColors
+                                                      .darkTextSecondary
+                                                  : AppColors.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: isSaving || unlinked.isEmpty
+                        ? null
+                        : () async {
+                            if (selected.isEmpty) {
+                              Navigator.of(dialogContext).pop(true);
+                              return;
+                            }
+                            setDialogState(() => isSaving = true);
+                            try {
+                              await context
+                                  .read<PlantsNotifier>()
+                                  .linkScans(
+                                    _readPlant().id,
+                                    selected.toList(),
+                                  );
+                              if (dialogContext.mounted) {
+                                Navigator.of(dialogContext).pop(true);
+                              }
+                            } catch (_) {
+                              setDialogState(() => isSaving = false);
+                            }
+                          },
+                    child: isSaving
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            loc.translate('btn_save'),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(false),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                  ),
+                  child: Text(
+                    loc.translate('btn_cancel'),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(loc.translate('btn_save')),
-            ),
-          ],
+          ),
         ),
       ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    if (selected.isEmpty) return;
-    await context.read<PlantsNotifier>().linkScans(
-      _plant.id,
-      selected.toList(),
     );
   }
 
@@ -142,33 +338,151 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     DiagnosisRecord record,
   ) async {
     final loc = AppLocalizations.of(context);
-    final days = await showDialog<int>(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    var isSaving = false;
+    final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(loc.translate('btn_set_reminder')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(loc.translate('reminder_days_3')),
-              onTap: () => Navigator.of(dialogContext).pop(3),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          elevation: 0,
+          backgroundColor: isDark ? AppColors.darkCard : AppColors.surface,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primary, AppColors.primaryDark],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.alarm_add_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  loc.translate('btn_set_reminder'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                if (isSaving)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: CircularProgressIndicator(),
+                  )
+                else
+                  ...[3, 7, 14].map((days) {
+                    final key = days == 3
+                        ? 'reminder_days_3'
+                        : days == 7
+                            ? 'reminder_days_7'
+                            : 'reminder_days_14';
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        color: isDark
+                            ? AppColors.darkCardBorder
+                            : AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            setDialogState(() => isSaving = true);
+                            try {
+                              await context
+                                  .read<PlantsNotifier>()
+                                  .addReminder(
+                                    plant: _readPlant(),
+                                    record: record,
+                                    days: days,
+                                  );
+                              if (dialogContext.mounted) {
+                                Navigator.of(dialogContext).pop(true);
+                              }
+                            } catch (_) {
+                              setDialogState(() => isSaving = false);
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            child: Center(
+                              child: Text(
+                                loc.translate(key),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? AppColors.darkTextPrimary
+                                      : AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(false),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                  ),
+                  child: Text(
+                    loc.translate('btn_cancel'),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            ListTile(
-              title: Text(loc.translate('reminder_days_7')),
-              onTap: () => Navigator.of(dialogContext).pop(7),
-            ),
-            ListTile(
-              title: Text(loc.translate('reminder_days_14')),
-              onTap: () => Navigator.of(dialogContext).pop(14),
-            ),
-          ],
+          ),
         ),
       ),
     );
-    if (days == null || !context.mounted) return;
+    if (saved != true || !context.mounted) return;
     final notifier = context.read<PlantsNotifier>();
-    await notifier.addReminder(plant: _plant, record: record, days: days);
-    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

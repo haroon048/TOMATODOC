@@ -6,19 +6,23 @@ class Plant {
   final String id;
   final String name;
   final DateTime createdAt;
+  final DateTime updatedAt;
   final List<String> scanIds;
 
   Plant({
     required this.id,
     required this.name,
     required this.createdAt,
+    DateTime? updatedAt,
     this.scanIds = const [],
-  });
+  }) : updatedAt = updatedAt ?? createdAt;
 
-  Plant copyWith({String? name, List<String>? scanIds}) => Plant(
+  Plant copyWith({String? name, List<String>? scanIds, DateTime? updatedAt}) =>
+      Plant(
         id: id,
         name: name ?? this.name,
         createdAt: createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
         scanIds: scanIds ?? this.scanIds,
       );
 
@@ -26,18 +30,24 @@ class Plant {
         'id': id,
         'name': name,
         'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
         'scanIds': scanIds,
       };
 
-  factory Plant.fromJson(Map<String, dynamic> json) => Plant(
-        id: json['id'] ?? '',
-        name: json['name'] ?? '',
-        createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
-        scanIds: (json['scanIds'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            [],
-      );
+  factory Plant.fromJson(Map<String, dynamic> json) {
+    final createdAt =
+        DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now();
+    return Plant(
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      createdAt: createdAt,
+      updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? createdAt,
+      scanIds: (json['scanIds'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+    );
+  }
 
   static List<DiagnosisRecord> linkedRecords(
     Plant plant,

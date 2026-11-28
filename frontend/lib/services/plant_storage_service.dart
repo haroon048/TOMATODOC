@@ -81,33 +81,56 @@ class PlantStorageService {
     return getPlantsForUser(await _currentUid());
   }
 
+  static List<Plant> mergePlants(List<Plant> local, List<Plant> cloud) {
+    final localById = {for (final plant in local) plant.id: plant};
+    final merged = <Plant>[];
+    for (final cloudPlant in cloud) {
+      final localPlant = localById[cloudPlant.id];
+      if (localPlant == null) {
+        merged.add(cloudPlant);
+      } else if (localPlant.updatedAt.isAfter(cloudPlant.updatedAt)) {
+        merged.add(localPlant);
+      } else {
+        merged.add(cloudPlant);
+      }
+    }
+    final cloudIds = cloud.map((plant) => plant.id).toSet();
+    merged.addAll(local.where((plant) => !cloudIds.contains(plant.id)));
+    merged.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return merged;
+  }
+
   Future<List<Plant>> getPlantsForUser(String? uid) async {
     final prefs = await _prefsWithLegacyRemoved();
     final local = await _readLocalPlants(prefs, uid);
     if (uid == null) return local;
     final cloud = await _cloud.getPlants(uid);
     if (cloud == null) return local;
-    final cloudIds = cloud.map((p) => p.id).toSet();
-    final missing = local.where((p) => !cloudIds.contains(p.id)).toList();
-    if (missing.isNotEmpty) {
-      await _cloud.savePlants(uid, missing);
+    final merged = mergePlants(local, cloud);
+    final cloudById = {for (final plant in cloud) plant.id: plant};
+    final toUpload = merged.where((plant) {
+      final cloudPlant = cloudById[plant.id];
+      return cloudPlant == null ||
+          plant.updatedAt.isAfter(cloudPlant.updatedAt);
+    }).toList();
+    if (toUpload.isNotEmpty) {
+      await _cloud.savePlants(uid, toUpload);
     }
-    final merged = [...cloud, ...missing];
-    merged.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     await _writeLocalPlants(prefs, uid, merged);
     return merged;
   }
 
   Future<void> savePlant(Plant plant) async {
+    final stamped = plant.copyWith(updatedAt: DateTime.now());
     final prefs = await _prefsWithLegacyRemoved();
     final uid = await _currentUid();
     final plants = await _readLocalPlants(prefs, uid);
-    plants.removeWhere((p) => p.id == plant.id);
-    plants.insert(0, plant);
+    plants.removeWhere((p) => p.id == stamped.id);
+    plants.insert(0, stamped);
     plants.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     await _writeLocalPlants(prefs, uid, plants);
     if (uid != null) {
-      await _cloud.savePlant(uid, plant);
+      await _cloud.savePlant(uid, stamped);
     }
   }
 
