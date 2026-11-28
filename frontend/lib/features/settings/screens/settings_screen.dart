@@ -364,19 +364,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ).whenComplete(passwordController.dispose);
   }
 
-  void _showSnackBar(
-    BuildContext context,
-    String message, {
-    bool error = false,
-  }) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: error ? AppColors.error : AppColors.success,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -522,34 +509,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
-              if (user != null &&
-                  !auth.hasPendingEmailChange &&
-                  !auth.isEmailVerified) ...[
-                _buildNoticeBanner(
-                  icon: Icons.mark_email_read_outlined,
-                  message: loc
-                      .translate('email_not_verified')
-                      .replaceAll('{email}', user.email),
-                  isDark: isDark,
-                  actionLabel: loc.translate('resend_label'),
-                  onAction: () async {
-                    final ok = await context
-                        .read<AuthProvider>()
-                        .resendVerificationEmail();
-                    if (!context.mounted) return;
-                    _showSnackBar(
-                      context,
-                      ok
-                          ? loc.translate('verification_email_sent')
-                          : (auth.errorMessage ??
-                              loc.translate('verification_email_failed')),
-                      error: !ok,
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-              ],
-
               // Theme & Appearance — segmented Light / Dark
               _buildSectionTitle(loc.translate('theme_section')),
               ThemeSegmentedControl(
