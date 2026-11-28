@@ -79,6 +79,9 @@ const Map<String, String> psTranslations = {
   // Analysis State
   'analyzing_title': 'AI ارزونه کوی...',
   'please_wait': 'مهربانی وکړئ لږ انتظار وکړئ',
+  'analysis_step_checking': 'کتل کېږې چې دا د رومیانو پاڼه ده که نه...',
+  'analysis_step_analyzing': 'د ناروغی ارزونه کېږې...',
+  'analysis_step_waiting': 'اوس هم کار روان دی — ښایی سرور ویده وی، لږ نور انتظار وکړی...',
 
   // Result Screen
   'result_title': 'د تشخیص پایله',

@@ -76,6 +76,9 @@ const Map<String, String> enTranslations = {
   // Analysis State
   'analyzing_title': 'Analyzing Tomato Leaf...',
   'please_wait': 'Please wait a moment',
+  'analysis_step_checking': 'Checking whether this is a tomato leaf...',
+  'analysis_step_analyzing': 'Analyzing the disease...',
+  'analysis_step_waiting': 'Still working — the server may have been asleep, please wait a little longer...',
 
   // Result Screen
   'result_title': 'DIAGNOSIS RESULT',

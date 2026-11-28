@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../models/prediction_result.dart';
 import '../../../services/ai_service.dart';
+import '../../../services/backend_warmup_service.dart';
 import '../../../services/camera/web_camera_helper.dart';
 import '../widgets/invalid_tomato_dialog.dart';
 
@@ -54,8 +56,13 @@ class ScanState {
 
 class ScanNotifier extends ChangeNotifier {
   final AIService _aiService;
+  final BackendWarmupService? warmupService;
+  final Duration stage2After;
+  final Duration stage3After;
   final ImagePicker _picker = ImagePicker();
   int _analysisToken = 0;
+  Timer? _stageTimer2;
+  Timer? _stageTimer3;
   ScanState _state = ScanState();
 
   ScanState get state => _state;
@@ -65,7 +72,39 @@ class ScanNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  ScanNotifier(this._aiService);
+  ScanNotifier(
+    this._aiService, {
+    this.warmupService,
+    this.stage2After = const Duration(seconds: 8),
+    this.stage3After = const Duration(seconds: 20),
+  }) {
+    warmupService?.warmUp();
+  }
+
+  @override
+  void dispose() {
+    _cancelStageTimers();
+    super.dispose();
+  }
+
+  void _startStageTimers(int token) {
+    _cancelStageTimers();
+    _stageTimer2 = Timer(stage2After, () {
+      if (token != _analysisToken) return;
+      state = state.copyWith(currentStep: 'analysis_step_analyzing');
+    });
+    _stageTimer3 = Timer(stage3After, () {
+      if (token != _analysisToken) return;
+      state = state.copyWith(currentStep: 'analysis_step_waiting');
+    });
+  }
+
+  void _cancelStageTimers() {
+    _stageTimer2?.cancel();
+    _stageTimer3?.cancel();
+    _stageTimer2 = null;
+    _stageTimer3 = null;
+  }
 
   Future<void> pickImage(ImageSource source, {BuildContext? context}) async {
     try {
@@ -160,12 +199,14 @@ class ScanNotifier extends ChangeNotifier {
   }
 
   void clearSelectedImage() {
+    _cancelStageTimers();
     _analysisToken++;
     state = ScanState();
   }
 
   void cancelAnalysis() {
     _aiService.cancelCurrentRequest();
+    _cancelStageTimers();
     _analysisToken++;
     state = state.copyWith(
       isAnalyzing: false,
@@ -180,10 +221,10 @@ class ScanNotifier extends ChangeNotifier {
 
     state = state.copyWith(
       isAnalyzing: true,
-      currentStep:
-          'Checking whether this image contains a tomato plant or tomato leaf...',
+      currentStep: 'analysis_step_checking',
       clearError: true,
     );
+    _startStageTimers(token);
 
     try {
       final result = await _aiService.predictDisease(
@@ -195,6 +236,8 @@ class ScanNotifier extends ChangeNotifier {
 
       if (token != _analysisToken) return null;
 
+      _cancelStageTimers();
+
       // Check validation outcome from the gateway
       if (result.imageValid == false ||
           result.status == 'invalid_image' ||
@@ -203,6 +246,7 @@ class ScanNotifier extends ChangeNotifier {
           isAnalyzing: false,
           errorMessage: result.message,
           result: result,
+          clearStep: true,
         );
         return result;
       }
@@ -213,28 +257,26 @@ class ScanNotifier extends ChangeNotifier {
           isAnalyzing: false,
           errorMessage: result.message,
           result: result,
+          clearStep: true,
         );
         return result;
       }
 
-      // Valid tomato leaf! Show transition confirmation
       state = state.copyWith(
-        currentStep:
-            '✓ Image Verified — Tomato leaf detected. Starting disease analysis...',
+        isAnalyzing: false,
+        result: result,
+        clearStep: true,
       );
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      if (token != _analysisToken) return null;
-
-      state = state.copyWith(isAnalyzing: false, result: result);
 
       return result;
     } catch (e) {
       if (token != _analysisToken) return null;
 
+      _cancelStageTimers();
       state = state.copyWith(
         isAnalyzing: false,
         errorMessage: e.toString().replaceAll('Exception: ', ''),
+        clearStep: true,
       );
       return null;
     }

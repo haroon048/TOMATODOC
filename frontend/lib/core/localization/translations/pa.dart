@@ -79,6 +79,9 @@ const Map<String, String> paTranslations = {
   // Analysis State
   'analyzing_title': 'AI تجزیہ کر ریا اے...',
   'please_wait': 'تھوڑا انتظار کرو جی',
+  'analysis_step_checking': 'جانچ ہو رہی اے کہ اے ٹماٹر دا پتا اے یا نہیں...',
+  'analysis_step_analyzing': 'بیماری دا تجزیہ ہو ریا اے...',
+  'analysis_step_waiting': 'ابھی کم جاری اے — سرور سُتا ہویا ہو سکدا اے، تھوڑا ہور انتظار کرو...',
 
   // Result Screen
   'result_title': 'تشخیص دا نتیجہ',

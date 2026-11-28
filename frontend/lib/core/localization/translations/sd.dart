@@ -79,6 +79,9 @@ const Map<String, String> sdTranslations = {
   // Analysis State
   'analyzing_title': 'AI تجزيو ڪري رهيو آهي...',
   'please_wait': 'مهرباني ڪري انتظار ڪريو',
+  'analysis_step_checking': 'جانچ ٿي رهي آهي ته ڇا هي ٽماٽي جو پن آهي...',
+  'analysis_step_analyzing': 'بيماري جو تجزيو ٿي رهيو آهي...',
+  'analysis_step_waiting': 'اڃا ڪم جاري آهي — سرور شايد سمھيل هو، ٿورو وڌيڪ انتظار ڪريو...',
 
   // Result Screen
   'result_title': 'تشخيص جو نتيجو',

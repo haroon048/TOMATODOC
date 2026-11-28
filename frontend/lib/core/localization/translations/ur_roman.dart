@@ -77,6 +77,9 @@ const Map<String, String> urRomanTranslations = {
   // Analysis State
   'analyzing_title': 'AI Tajziya Kar Raha Hai...',
   'please_wait': 'Barahe karam intezar farmayein',
+  'analysis_step_checking': 'Check ho raha hai ke ye tamatar ka patta hai ya nahi...',
+  'analysis_step_analyzing': 'Beemari ka tajziya ho raha hai...',
+  'analysis_step_waiting': 'Abhi kaam jaari hai — server so raha hoga, thora aur intezar karein...',
 
   // Result Screen
   'result_title': 'AI NATIJA (DIAGNOSIS)',

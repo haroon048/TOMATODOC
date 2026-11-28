@@ -78,6 +78,9 @@ const Map<String, String> urTranslations = {
   // Analysis State
   'analyzing_title': 'پتے کی تجزیہ جاری ہے...',
   'please_wait': 'برائے مہربانی انتظار کریں',
+  'analysis_step_checking': 'جانچ ہو رہی ہے کہ آیا یہ ٹماٹر کا پتا ہے...',
+  'analysis_step_analyzing': 'بیماری کا تجزیہ ہو رہا ہے...',
+  'analysis_step_waiting': 'ابھی کام جاری ہے — سرور سو رہا ہوگا، تھوڑا اور انتظار کریں...',
 
   // Result Screen
   'result_title': 'تشخیص کا نتیجہ',

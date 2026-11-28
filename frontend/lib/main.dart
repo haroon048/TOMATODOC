@@ -14,6 +14,7 @@ import 'features/plants/providers/plants_provider.dart';
 import 'features/scan/providers/scan_provider.dart';
 import 'features/weather/providers/weather_provider.dart';
 import 'services/ai_service.dart';
+import 'services/backend_warmup_service.dart';
 import 'services/plant_storage_service.dart';
 import 'services/storage_service.dart';
 
@@ -42,7 +43,10 @@ void main() async {
           create: (_) => LanguageNotifier(),
         ),
         ChangeNotifierProvider(
-          create: (_) => ScanNotifier(AIService()),
+          create: (_) => ScanNotifier(
+            AIService(),
+            warmupService: BackendWarmupService.instance,
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => HistoryNotifier(StorageService()),
@@ -57,4 +61,7 @@ void main() async {
       child: const TomatoDocApp(),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    BackendWarmupService.instance.warmUp();
+  });
 }

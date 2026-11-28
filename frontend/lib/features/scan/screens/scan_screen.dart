@@ -120,7 +120,7 @@ class ScanScreen extends StatelessWidget {
       return AnalysisStateScreen(
         imageFile: scanState.selectedImage,
         imageBytes: scanState.imageBytes,
-        currentStep: scanState.currentStep ?? loc.translate('analyzing_title'),
+        currentStep: loc.translate(scanState.currentStep ?? 'analyzing_title'),
         onCancel: () => context.read<ScanNotifier>().cancelAnalysis(),
       );
     }
