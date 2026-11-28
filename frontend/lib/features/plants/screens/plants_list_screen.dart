@@ -209,6 +209,8 @@ class _PlantsListScreenState extends State<PlantsListScreen> {
         title: Text(loc.translate('my_plants_title')),
       ),
       body: SafeArea(
+        left: false,
+        right: false,
         child: plantsNotifier.isLoading
             ? const Center(child: CircularProgressIndicator())
             : plantsNotifier.plants.isEmpty &&
