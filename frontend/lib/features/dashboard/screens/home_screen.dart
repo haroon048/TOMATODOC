@@ -7,6 +7,7 @@ import '../../assistant/widgets/assistant_fab.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/widgets/login_required_dialog.dart';
 import '../../diagnosis/screens/diagnosis_detail_screen.dart';
+import '../../farm_dashboard/screens/farm_dashboard_screen.dart';
 import '../../history/providers/history_provider.dart';
 import '../../library/screens/disease_library_screen.dart';
 import '../../plants/screens/plants_list_screen.dart';
@@ -295,6 +296,92 @@ class HomeScreen extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         loc.translate('my_plants_subtitle'),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isDark
+                                              ? AppColors.darkTextSecondary
+                                              : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 16,
+                                  color: isDark
+                                      ? AppColors.gold
+                                      : AppColors.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Farm Dashboard Card
+                      Material(
+                        color: isDark ? AppColors.darkCard : AppColors.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: isDark
+                                ? AppColors.gold.withValues(alpha: 0.4)
+                                : AppColors.primary,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const FarmDashboardScreen(),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? AppColors.gold.withValues(alpha: 0.15)
+                                        : AppColors.primaryLight,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.bar_chart_rounded,
+                                    color: isDark
+                                        ? AppColors.gold
+                                        : AppColors.primary,
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        loc.translate('farm_dashboard_title'),
+                                        style: TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? AppColors.gold
+                                              : AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        loc.translate(
+                                          'farm_dashboard_subtitle',
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: isDark
