@@ -91,6 +91,7 @@ class _PlantsListScreenState extends State<PlantsListScreen> {
                   decoration: InputDecoration(
                     labelText: loc.translate('plant_name_label'),
                     hintText: loc.translate('plant_name_hint'),
+                    floatingLabelAlignment: FloatingLabelAlignment.center,
                   ),
                 ),
                 const SizedBox(height: 26),
