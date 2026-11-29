@@ -1,3 +1,4 @@
+import logging
 import re
 import secrets
 import smtplib
@@ -10,6 +11,8 @@ from email.message import EmailMessage
 from email.utils import formataddr
 
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 _CODE_TTL_SECONDS = 600
 _RESEND_COOLDOWN_SECONDS = 60
@@ -103,7 +106,8 @@ def _send_email(to_email, code):
             server.send_message(message)
     except OtpError:
         raise
-    except Exception:
+    except Exception as exc:
+        logger.error("OTP email send failed: %s: %s", type(exc).__name__, exc)
         raise OtpError(
             502,
             "send_failed",
