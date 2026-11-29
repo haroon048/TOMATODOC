@@ -13,11 +13,13 @@ import '../../../services/voice_assistant_service.dart';
 import '../models/chat_message.dart';
 import '../models/mic_issue.dart';
 import '../services/assistant_service.dart';
+import '../services/tts_settings_service.dart';
 
 class AssistantProvider extends ChangeNotifier {
   static const int _maxStoredMessages = 50;
 
   final AssistantService _service;
+  final TtsSettingsService _ttsSettings;
   final SpeechToText _speech = SpeechToText();
 
   static String historyKeyForUser(String? uid) {
@@ -49,7 +51,9 @@ class AssistantProvider extends ChangeNotifier {
     AssistantService? service,
     String? userId,
     Stream<String?>? authStateChanges,
-  }) : _service = service ?? AssistantService() {
+    TtsSettingsService? ttsSettings,
+  })  : _service = service ?? AssistantService(),
+        _ttsSettings = ttsSettings ?? TtsSettingsService() {
     _currentUserId = userId ?? _firebaseUid();
     historyReady = _loadHistory();
     _authSubscription =
@@ -79,6 +83,9 @@ class AssistantProvider extends ChangeNotifier {
 
   bool _voiceNotice = false;
   bool get voiceNotice => _voiceNotice;
+
+  bool _englishVoiceFallback = false;
+  bool get englishVoiceFallback => _englishVoiceFallback;
 
   MicIssue? _micIssue;
   MicIssue? get micIssue => _micIssue;
@@ -240,8 +247,9 @@ class AssistantProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    final desired = listenLocaleCandidates(langCode).first;
-    final localeId = await _resolveListenLocale(langCode);
+    final effectiveLang = _englishVoiceFallback ? 'en' : langCode;
+    final desired = listenLocaleCandidates(effectiveLang).first;
+    final localeId = await _resolveListenLocale(effectiveLang);
     if (localeId.split('-').first != desired.split('-').first) {
       _micIssue = MicIssue.localeFallback;
     }
@@ -323,13 +331,13 @@ class AssistantProvider extends ChangeNotifier {
 
   Future<void> speakMessage(ChatMessage message, {String? langCode}) async {
     if (message.isUser || message.text.isEmpty) return;
-    final code = langCode ?? _lastLangCode;
-    if (langCode != null) _lastLangCode = langCode;
+    final code = _englishVoiceFallback ? 'en' : (langCode ?? _lastLangCode);
+    _lastLangCode = code;
     final native = await VoiceAssistantService.speakText(
       message.text,
       code,
     );
-    if (!native && !_voiceNotice) {
+    if (!native && !_voiceNotice && !_englishVoiceFallback) {
       _voiceNotice = true;
       notifyListeners();
     }
@@ -345,6 +353,26 @@ class AssistantProvider extends ChangeNotifier {
   void clearMicIssue() {
     _micIssue = null;
     notifyListeners();
+  }
+
+  Future<void> continueWithEnglishVoice({bool speakLastReply = false}) async {
+    _englishVoiceFallback = true;
+    _voiceNotice = false;
+    _micIssue = null;
+    notifyListeners();
+    if (!speakLastReply) return;
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (!_messages[i].isUser) {
+        await speakMessage(_messages[i], langCode: 'en');
+        return;
+      }
+    }
+  }
+
+  Future<void> openVoiceSettings() async {
+    final opened = await _ttsSettings.openTtsSettings();
+    if (opened) return;
+    await openMicSettings();
   }
 
   Future<void> openMicSettings() async {

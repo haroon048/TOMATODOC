@@ -7,6 +7,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../models/mic_issue.dart';
 import '../providers/assistant_provider.dart';
 import '../widgets/chat_bubble.dart';
+import '../widgets/voice_data_dialog.dart';
 
 class AssistantChatScreen extends StatefulWidget {
   const AssistantChatScreen({super.key});
@@ -58,14 +59,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     }
     if (_provider.voiceNotice && mounted) {
       _provider.clearVoiceNotice();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).translate('voice_data_missing'),
-          ),
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      _showVoiceDataDialog(speakLastReply: true);
     }
     if (_provider.micIssue != null && mounted) {
       final issue = _provider.micIssue!;
@@ -83,12 +77,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
           ),
         );
       } else if (issue == MicIssue.localeFallback) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loc.translate('mic_listen_fallback')),
-            duration: const Duration(seconds: 6),
-          ),
-        );
+        _showVoiceDataDialog(speakLastReply: false);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -103,6 +92,21 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
       _lastMessageCount = messageCount;
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     }
+  }
+
+  void _showVoiceDataDialog({required bool speakLastReply}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (_) => VoiceDataDialog(
+          onOpenSettings: () => _provider.openVoiceSettings(),
+          onContinueInEnglish: () => _provider.continueWithEnglishVoice(
+            speakLastReply: speakLastReply,
+          ),
+        ),
+      );
+    });
   }
 
   void _scrollToBottom() {
