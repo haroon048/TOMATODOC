@@ -2,6 +2,7 @@ import logging
 import re
 import secrets
 import smtplib
+import socket
 import threading
 import time
 from collections import deque
@@ -98,9 +99,16 @@ def _send_email(to_email, code):
         subtype="html",
     )
     try:
+        ipv4 = socket.getaddrinfo(
+            settings.SMTP_HOST,
+            settings.SMTP_PORT,
+            socket.AF_INET,
+            socket.SOCK_STREAM,
+        )[0][4][0]
         with smtplib.SMTP(
-            settings.SMTP_HOST, settings.SMTP_PORT, timeout=_SMTP_TIMEOUT_SECONDS
+            ipv4, settings.SMTP_PORT, timeout=_SMTP_TIMEOUT_SECONDS
         ) as server:
+            server.host = settings.SMTP_HOST
             server.starttls()
             server.login(user, password)
             server.send_message(message)

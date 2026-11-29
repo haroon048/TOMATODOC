@@ -1,4 +1,5 @@
 import os
+import socket
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -15,9 +16,11 @@ from app.services import otp_service
 
 class _FakeSMTP:
     sent = []
+    instances = []
 
     def __init__(self, *args, **kwargs):
-        pass
+        self.host_arg = args[0] if args else None
+        _FakeSMTP.instances.append(self)
 
     def __enter__(self):
         return self
@@ -41,7 +44,15 @@ def client(monkeypatch):
     monkeypatch.setattr(settings, "SMTP_USER", "tomatodoc@example.com")
     monkeypatch.setattr(settings, "SMTP_APP_PASSWORD", "app-password")
     monkeypatch.setattr(otp_service.smtplib, "SMTP", _FakeSMTP)
+    monkeypatch.setattr(
+        otp_service.socket,
+        "getaddrinfo",
+        lambda *args, **kwargs: [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("142.250.153.108", 587))
+        ],
+    )
     _FakeSMTP.sent.clear()
+    _FakeSMTP.instances.clear()
     otp_service.reset_store()
     rate_limit_module._hits.clear()
     app = FastAPI()
@@ -184,3 +195,12 @@ def test_is_valid_email():
     assert otp_service.is_valid_email("user@") is False
     assert otp_service.is_valid_email("@example.com") is False
     assert otp_service.is_valid_email("") is False
+
+
+def test_send_code_connects_ipv4_and_keeps_domain_host(client):
+    response = client.post("/auth/send-code", json={"email": "a@b.com"})
+    assert response.status_code == 200
+    assert len(_FakeSMTP.instances) == 1
+    server = _FakeSMTP.instances[0]
+    assert server.host_arg == "142.250.153.108"
+    assert server.host == settings.SMTP_HOST
