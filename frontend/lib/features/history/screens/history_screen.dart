@@ -126,6 +126,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ],
       ),
       body: SafeArea(
+        left: false,
+        right: false,
         child: Column(
           children: [
             // Search Input
