@@ -206,6 +206,8 @@ const Map<String, String> paTranslations = {
       'ایس ڈیوائس تے آواز پہچانن دی سہولت دستیاب نہیں ہے۔ چیک کرو کہ Google ایپ انسٹال تے اپ ڈیٹ ہے۔',
   'voice_data_missing':
       'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے۔ Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
+  'mic_listen_fallback':
+      'ایس زبان دی آواز دا ڈیٹا ایس فون تے انسٹال نہیں ہے، اس لئی مائیک کسے ہور زبان وچ سن رہیا ہے۔ اینوں Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان دے طور تے جاری رکھو',
   'theme_system': 'سسٹم',

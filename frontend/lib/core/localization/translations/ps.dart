@@ -208,6 +208,8 @@ const Map<String, String> psTranslations = {
       'په دې آله کې د غږ پېژندنه نشته. وګورئ چې د Google اپ نصب او تازه دی.',
   'voice_data_missing':
       'د دې ژبې غږ په دې آله کې نشته. Settings → Text-to-speech → Install voice data کې یې نصب کړئ.',
+  'mic_listen_fallback':
+      'د دې ژبې لپاره غږیز معلومات په دې آله کې نشته، نو مایک په بله ژبه اوری. دا له Settings → Text-to-speech → Install voice data څخه نصب کړه.',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'د میلمه په توګه دوام ورکړئ',
   'theme_system': 'سیسټم',

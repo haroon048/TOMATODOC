@@ -1,1 +1,1 @@
-enum MicIssue { permission, recognizer }
+enum MicIssue { permission, recognizer, localeFallback }

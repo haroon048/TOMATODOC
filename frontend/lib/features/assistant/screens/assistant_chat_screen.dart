@@ -82,6 +82,13 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
             ),
           ),
         );
+      } else if (issue == MicIssue.localeFallback) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(loc.translate('mic_listen_fallback')),
+            duration: const Duration(seconds: 6),
+          ),
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

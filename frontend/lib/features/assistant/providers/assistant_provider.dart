@@ -240,7 +240,11 @@ class AssistantProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    final desired = listenLocaleCandidates(langCode).first;
     final localeId = await _resolveListenLocale(langCode);
+    if (localeId.split('-').first != desired.split('-').first) {
+      _micIssue = MicIssue.localeFallback;
+    }
     _recognizedText = '';
     try {
       await _speech.listen(
@@ -263,25 +267,50 @@ class AssistantProvider extends ChangeNotifier {
     return true;
   }
 
+  static List<String> listenLocaleCandidates(String langCode) {
+    switch (langCode) {
+      case 'en':
+        return const ['en-US'];
+      case 'ur':
+      case 'ur_roman':
+        return const ['ur-PK'];
+      case 'pa':
+        return const ['pa-PK'];
+      case 'ps':
+        return const ['ps-AF', 'ps-PK'];
+      case 'sd':
+        return const ['sd-PK'];
+      default:
+        return const ['ur-PK'];
+    }
+  }
+
+  static String resolveListenLocale(String langCode, List<String> offered) {
+    final candidates = listenLocaleCandidates(langCode);
+    for (final candidate in candidates) {
+      if (offered.contains(candidate)) return candidate;
+    }
+    final prefix = candidates.first.split('-').first;
+    final sameLanguage =
+        offered.where((id) => id.split('-').first == prefix).toList();
+    if (sameLanguage.isNotEmpty) return sameLanguage.first;
+    for (final fallback in ['ur-PK', 'en-US']) {
+      if (offered.contains(fallback)) return fallback;
+    }
+    if (offered.isNotEmpty) return offered.first;
+    return candidates.first;
+  }
+
   Future<String> _resolveListenLocale(String langCode) async {
-    final desired = _speechLocale(langCode);
     try {
       final offered = await _speech.locales();
-      if (offered.any((locale) => locale.localeId == desired)) {
-        return desired;
-      }
-      final prefix = desired.split('-').first;
-      final sameLanguage = offered
-          .where((locale) => locale.localeId.split('-').first == prefix)
-          .toList();
-      if (sameLanguage.isNotEmpty) return sameLanguage.first.localeId;
-      const fallback = 'en-US';
-      if (offered.any((locale) => locale.localeId == fallback)) {
-        return fallback;
-      }
-      if (offered.isNotEmpty) return offered.first.localeId;
-    } catch (_) {}
-    return desired;
+      return resolveListenLocale(
+        langCode,
+        offered.map((locale) => locale.localeId).toList(),
+      );
+    } catch (_) {
+      return listenLocaleCandidates(langCode).first;
+    }
   }
 
   Future<void> stopListening() async {
@@ -327,21 +356,6 @@ class AssistantProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     notifyListeners();
-  }
-
-  String _speechLocale(String langCode) {
-    switch (langCode) {
-      case 'en':
-        return 'en-US';
-      case 'sd':
-        return 'sd';
-      case 'pa':
-        return 'pa-PK';
-      case 'ps':
-        return 'ps-AF';
-      default:
-        return 'ur-PK';
-    }
   }
 
   @override

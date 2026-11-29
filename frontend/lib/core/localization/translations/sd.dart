@@ -206,6 +206,8 @@ const Map<String, String> sdTranslations = {
       'هن ڊوائيس تي آواز سڃاڻڻ جي سهولت دستياب ناهي. چيڪ ڪريو ته Google ايپ انسٽال ۽ اپڊيٽ ٿيل آهي.',
   'voice_data_missing':
       'هن ٻوليءَ جو آواز هن فون تي انسٽال ناهي. Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
+  'mic_listen_fallback':
+      'هن ٻوليءَ جو آواز وارو ڊيٽا هن فون ۾ انسٽال ناهي، ان ڪري مائڪ ٻي ٻوليءَ ۾ ٻڌي رهيو آهي. ان کي Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
   'login_divider_or': 'يا',
   'btn_continue_guest': 'مهمان طور جاري رکو',
   'theme_system': 'سسٽم',

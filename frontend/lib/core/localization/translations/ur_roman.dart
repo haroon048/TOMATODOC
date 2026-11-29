@@ -206,6 +206,8 @@ const Map<String, String> urRomanTranslations = {
       'Is device par voice recognition available nahi hai. Check karen ke Google app install aur update hai.',
   'voice_data_missing':
       'Is zaban ki voice is phone par install nahi hai. Settings → Text-to-speech → Install voice data se install karen.',
+  'mic_listen_fallback':
+      'Is zaban ki voice data is phone par install nahi hai, is liye mic kisi aur zaban mein sun raha hai. Ise Settings → Text-to-speech → Install voice data se install karen.',
   'login_divider_or': 'YA',
   'btn_continue_guest': 'Mehman Ke Tor Par Jaari Rakhein',
   'theme_system': 'System',

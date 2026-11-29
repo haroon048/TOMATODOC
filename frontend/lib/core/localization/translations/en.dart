@@ -206,6 +206,8 @@ const Map<String, String> enTranslations = {
       'Speech recognition is not available on this device. Check that the Google app is installed and updated.',
   'voice_data_missing':
       'The voice for this language is not installed on this phone. Install it from Settings → Text-to-speech → Install voice data.',
+  'mic_listen_fallback':
+      'Voice data for this language is not installed on this phone, so the mic is listening in another language. Install it from Settings → Text-to-speech → Install voice data.',
   'login_divider_or': 'OR',
   'btn_continue_guest': 'Continue as Guest',
   'theme_system': 'System',

@@ -208,6 +208,8 @@ const Map<String, String> urTranslations = {
       'اس ڈیوائس پر آواز پہچاننے کی سہولت دستیاب نہیں ہے۔ چیک کریں کہ Google ایپ انسٹال اور اپ ڈیٹ ہے۔',
   'voice_data_missing':
       'اس زبان کی آواز اس فون پر انسٹال نہیں ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
+  'mic_listen_fallback':
+      'اس زبان کی آواز کی ڈیٹا اس فون پر انسٹال نہیں ہے، اس لیے مائیک کسی اور زبان میں سن رہا ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان کے طور پر جاری رکھیں',
   'theme_system': 'سسٹم',
