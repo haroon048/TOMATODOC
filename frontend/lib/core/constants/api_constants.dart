@@ -18,6 +18,8 @@ class ApiConstants {
   // Endpoint Paths
   static String get predictEndpoint => '$baseUrl/predict/';
   static String get healthEndpoint => '$baseUrl/health';
+  static String get sendCodeEndpoint => '$baseUrl/auth/send-code';
+  static String get verifyCodeEndpoint => '$baseUrl/auth/verify-code';
 
   // Request Timeouts
   // Note: receive covers the whole /predict/ round trip, including the

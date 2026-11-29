@@ -76,9 +76,6 @@ class AuthService {
       password: password,
     );
     await credential.user?.updateDisplayName(fullName);
-    try {
-      await credential.user?.sendEmailVerification();
-    } catch (_) {}
     await credential.user?.reload();
     final user = _mapUser(_auth.currentUser);
     if (user == null) throw Exception('Registration failed. Please try again.');
@@ -131,12 +128,6 @@ class AuthService {
     } catch (_) {
       return false;
     }
-  }
-
-  Future<void> sendVerificationEmail() async {
-    final user = _auth.currentUser;
-    if (user == null) throw Exception('No user logged in.');
-    await user.sendEmailVerification();
   }
 
   Future<UserModel?> reloadCurrentUser() async {

@@ -5,11 +5,13 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../services/otp_service.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
 import '../widgets/loading_dialog.dart';
 import 'login_screen.dart';
+import 'otp_verification_screen.dart';
 
 /// Sign Up (Nov 17, 2026): same gradient header + form card as Login.
 class RegisterScreen extends StatefulWidget {
@@ -30,7 +32,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _isLoading = false;
-  bool _registered = false;
 
   @override
   void dispose() {
@@ -49,40 +50,49 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _handleRegister() async {
     if (_isLoading) return;
-    if (_registered) return;
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    LoadingDialog.show(context, loc.translate('creating_account'));
+    LoadingDialog.show(context, loc.translate('otp_sending_code'));
 
     final auth = context.read<AuthProvider>();
-    final success = await auth.register(
-      _nameController.text.trim(),
+    final sent = await auth.sendVerificationCode(
       _emailController.text.trim(),
-      _passwordController.text,
     );
 
     if (mounted) LoadingDialog.hide(context);
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (success) {
-      setState(() => _registered = true);
-      await Future.delayed(const Duration(seconds: 4));
-      if (!mounted) return;
+    if (!sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            loc.translate(otpErrorLocalizationKey(auth.otpErrorCode)),
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => OtpVerificationScreen(
+          fullName: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          isEntry: widget.isEntry,
+        ),
+      ),
+    );
+    if (created == true && mounted) {
       if (widget.isEntry) {
         _goHome();
       } else {
         Navigator.of(context).pop(true);
       }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(auth.errorMessage ?? loc.translate('error_general')),
-          backgroundColor: AppColors.error,
-        ),
-      );
     }
   }
 
@@ -109,45 +119,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_registered) ...[
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AppColors.success.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.mark_email_read_outlined,
-                              color: AppColors.primaryDark,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                loc
-                                    .translate('registration_notice')
-                                    .replaceAll(
-                                      '{email}',
-                                      _emailController.text.trim(),
-                                    ),
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
                     Form(
                       key: _formKey,
                       autovalidateMode: AutovalidateMode.onUserInteraction,

@@ -3,17 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/user_model.dart';
 import '../../../services/auth_service.dart';
+import '../../../services/otp_service.dart';
 import '../../../services/storage_service.dart';
 
 class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthService _authService = AuthService();
+  final OtpService _otpService = OtpService();
   StreamSubscription<UserModel?>? _subscription;
 
   UserModel? _user;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _otpErrorCode;
   String? _profileNotice;
-  String? _registrationNotice;
   String? _pendingEmail;
   bool _needsReauth = false;
   bool _isGuest = false;
@@ -36,8 +38,8 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  String? get otpErrorCode => _otpErrorCode;
   String? get profileNotice => _profileNotice;
-  String? get registrationNotice => _registrationNotice;
   bool get needsReauth => _needsReauth;
   String? get pendingEmail => _pendingEmail;
   bool get hasPendingEmailChange => _pendingEmail != null;
@@ -79,13 +81,51 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  Future<bool> resendVerificationEmail() async {
+  Future<bool> sendVerificationCode(String email) async {
+    _isLoading = true;
     _errorMessage = null;
+    _otpErrorCode = null;
+    notifyListeners();
     try {
-      await _authService.sendVerificationEmail();
+      await _otpService.sendCode(email);
+      _isLoading = false;
+      notifyListeners();
       return true;
-    } catch (e) {
-      _errorMessage = _friendlyError(e);
+    } on OtpException catch (e) {
+      _isLoading = false;
+      _errorMessage = e.message;
+      _otpErrorCode = e.code;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _isLoading = false;
+      _errorMessage = 'Something went wrong. Please try again.';
+      _otpErrorCode = 'general';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> verifyEmailCode(String email, String code) async {
+    _isLoading = true;
+    _errorMessage = null;
+    _otpErrorCode = null;
+    notifyListeners();
+    try {
+      await _otpService.verifyCode(email, code);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } on OtpException catch (e) {
+      _isLoading = false;
+      _errorMessage = e.message;
+      _otpErrorCode = e.code;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _isLoading = false;
+      _errorMessage = 'Something went wrong. Please try again.';
+      _otpErrorCode = 'general';
       notifyListeners();
       return false;
     }
@@ -131,7 +171,6 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   Future<bool> register(String fullName, String email, String password) async {
     _isLoading = true;
     _errorMessage = null;
-    _registrationNotice = null;
     notifyListeners();
     try {
       _user = await _authService.register(
@@ -140,8 +179,6 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
         password: password,
       );
       await _clearGuestMode();
-      _registrationNotice =
-          'Verification email sent to $email. Check your inbox to verify your account.';
       _isLoading = false;
       notifyListeners();
       return true;
@@ -160,7 +197,6 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
     await _clearGuestMode();
     await _setPendingEmail(null);
     _user = null;
-    _registrationNotice = null;
     _isLoading = false;
     notifyListeners();
   }
@@ -310,7 +346,6 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
     await _clearGuestMode();
     await _setPendingEmail(null);
     _user = null;
-    _registrationNotice = null;
     _isLoading = false;
     notifyListeners();
     return true;

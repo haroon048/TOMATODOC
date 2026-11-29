@@ -40,6 +40,10 @@ class Settings:
         self.RATE_LIMIT_REQUESTS_PER_MINUTE = int(
             os.getenv("RATE_LIMIT_REQUESTS_PER_MINUTE", "30")
         )
+        self.SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+        self.SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+        self.SMTP_USER = os.getenv("SMTP_USER", "")
+        self.SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD", "")
 
 
 settings = Settings()
