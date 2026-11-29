@@ -14,8 +14,22 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             if (call.method == "openTtsSettings") {
                 try {
-                    startActivity(Intent("android.settings.TTS_SETTINGS"))
-                    result.success(true)
+                    val ttsIntent = Intent("android.settings.TTS_SETTINGS")
+                    if (ttsIntent.resolveActivity(packageManager) != null) {
+                        startActivity(ttsIntent)
+                        result.success(true)
+                    } else {
+                        val googleTtsIntent =
+                            packageManager.getLaunchIntentForPackage(
+                                "com.google.android.tts",
+                            )
+                        if (googleTtsIntent != null) {
+                            startActivity(googleTtsIntent)
+                            result.success(true)
+                        } else {
+                            result.error("UNAVAILABLE", null, null)
+                        }
+                    }
                 } catch (e: Exception) {
                     result.error("UNAVAILABLE", null, null)
                 }
