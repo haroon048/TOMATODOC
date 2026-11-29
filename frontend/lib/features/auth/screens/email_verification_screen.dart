@@ -27,24 +27,57 @@ class EmailVerificationScreen extends StatefulWidget {
       _EmailVerificationScreenState();
 }
 
-class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
+class _EmailVerificationScreenState extends State<EmailVerificationScreen>
+    with WidgetsBindingObserver {
   bool _isChecking = false;
   bool _isResending = false;
   bool _notVerified = false;
   bool _linkSent = false;
+  bool _entered = false;
   int _cooldown = 60;
   Timer? _cooldownTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startCooldownTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cooldownTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _autoCheckOnResume();
+    }
+  }
+
+  Future<void> _autoCheckOnResume() async {
+    if (_isChecking || _entered) return;
+    final auth = context.read<AuthProvider>();
+    final verified = await auth.checkEmailVerified();
+    if (!mounted || _entered) return;
+    if (verified) {
+      _enterApp();
+    }
+  }
+
+  void _enterApp() {
+    if (_entered || !mounted) return;
+    _entered = true;
+    if (widget.isEntry) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      );
+    } else {
+      Navigator.of(context).pop(true);
+    }
   }
 
   void _startCooldownTimer() {
@@ -74,13 +107,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     if (!mounted) return;
     setState(() => _isChecking = false);
     if (verified) {
-      if (widget.isEntry) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-        );
-      } else {
-        Navigator.of(context).pop(true);
-      }
+      _enterApp();
     } else {
       setState(() => _notVerified = true);
     }
@@ -118,8 +145,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   }
 
   Future<void> _exitUnverified() async {
-    final auth = context.read<AuthProvider>();
-    await auth.logout();
     if (!mounted) return;
     if (widget.isEntry) {
       Navigator.of(context).pushReplacement(

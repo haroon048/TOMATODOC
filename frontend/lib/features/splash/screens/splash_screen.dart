@@ -39,6 +39,7 @@ class _SplashScreenState extends State<SplashScreen>
     final auth = context.read<AuthProvider>();
     await onboarding.loadFirstRunFlag();
     await auth.loadGuestMode();
+    await auth.reloadUser();
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
 

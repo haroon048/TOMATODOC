@@ -86,8 +86,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (verified == true && mounted && !widget.isEntry) {
       Navigator.of(context).pop(true);
-    } else if (mounted) {
-      await auth.logout();
     }
   }
 

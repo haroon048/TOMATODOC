@@ -85,8 +85,6 @@ class _LoginScreenState extends State<LoginScreen> {
         if (!mounted) return;
         if (verified == true) {
           if (!widget.isEntry) _finish(true);
-        } else {
-          await auth.logout();
         }
       }
     } else {
