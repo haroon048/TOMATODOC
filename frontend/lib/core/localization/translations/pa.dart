@@ -119,7 +119,6 @@ const Map<String, String> paTranslations = {
   'btn_save_result': 'ریکارڈ سانبھ لوو',
   'btn_scan_another': 'ہور پتہ چیک کرو',
   'top_predictions': 'دوجیاں امکانی بیماریاں',
-  'btn_listen_audio': 'آواز چ سُنو 🔊',
 
   // Treatment Screen
   'treatment_title': 'علاج تے بچاؤ دے طریقے',
@@ -165,7 +164,7 @@ const Map<String, String> paTranslations = {
   'error_network': 'سرور نال رابطہ نئیں ہو سکیا۔',
   'error_general': 'کوئی خرابی ہو گئی اے۔',
 
-  // Voice Assistant
+  // Chatbot
   // Onboarding
   'onboarding_scan_title': 'اپنا پتہ سکین کرو',
   'onboarding_scan_desc': 'ٹماٹر دے پتے دی صاف فوٹو کھچو — کیمرے نال یا گیلری چوں۔',
@@ -206,23 +205,9 @@ const Map<String, String> paTranslations = {
   'delete_record_body': 'ہسٹری چوں ہٹا دتا جائے گا۔ ایہ واپس نئیں ہو سکدا۔',
   'btn_delete': 'ڈیلیٹ کرو',
 
-  'assistant_title': 'وائس اسسٹنٹ',
-  'assistant_input_hint': 'اپنا سوال لکھو یا بولو…',
-  'assistant_listening': 'سن رہیا ہاں… بولو',
-  'assistant_empty': 'ٹماٹر دے پتیاں دیاں بیماریاں بارے پچھو — مائیک دباؤ تے بولو، یا تھلے لکھو۔',
-  'mic_permission_needed':
-      'بولن لئی مائیک دی اجازت چاہیدی اے۔ ایپ سیٹنگز وچ TOMATODOC لئی Microphone دی اجازت دیو۔',
-  'speech_recognizer_unavailable':
-      'ایس ڈیوائس تے آواز پہچانن دی سہولت دستیاب نہیں ہے۔ چیک کرو کہ Google ایپ انسٹال تے اپ ڈیٹ ہے۔',
-  'voice_data_missing':
-      'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے۔ Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
-  'mic_listen_fallback':
-      'ایس زبان دی آواز دا ڈیٹا ایس فون تے انسٹال نہیں ہے، اس لئی مائیک کسے ہور زبان وچ سن رہیا ہے۔ اینوں Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
-  'voice_dialog_title': 'آواز انسٹال نہیں ہے',
-  'voice_dialog_body':
-      'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے، اس لئی ایہ ایس زبان وچ بول یا سن نہیں سکدا۔ تسی اینوں Text-to-speech سیٹنگز توں انسٹال کر سکدے او، یا ہلے انگریزی وچ جاری رکھ سکدے او۔',
-  'voice_dialog_open_settings': 'سیٹنگز کھولو',
-  'voice_dialog_use_english': 'انگریزی وچ جاری رکھو',
+  'assistant_title': 'چیٹ بوٹ',
+  'assistant_input_hint': 'اپنا سوال لکھو…',
+  'assistant_empty': 'ٹماٹر دے پتیاں دیاں بیماریاں بارے پچھو — تھلے اپنا سوال لکھو۔',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان دے طور تے جاری رکھو',
   'theme_system': 'سسٹم',
@@ -248,7 +233,6 @@ const Map<String, String> paTranslations = {
   'btn_try_another_image': 'دوجی تصویر آزماؤ',
   'detected_label': 'پتہ چلیا:',
   'saved_label': 'محفوظ ہو گیا ✓',
-  'speaking_stop': 'بول رہیا اے... (رکن لئی ٹیپ کرو)',
   'backend_url_invalid': 'براہ کرم درست بیک اینڈ URL لکھو، مثلاً http://192.168.1.5:8000',
   'backend_url_unreachable': 'ایس URL تے بیک اینڈ تک رسائی نہیں ہو سکی۔ پتہ چیک کرو تے یقینی بناؤ کہ سرور چل رہیا اے۔',
   'backend_url_hint': 'خالی چھڈو تاں کلاؤڈ بیک اینڈ ورتیا جاوے گا۔ صرف اوس ویلے لیپ ٹاپ دا URL لکھو جدوں اوسے وائی فائی تے مقامی بیک اینڈ آزما رہے او۔',

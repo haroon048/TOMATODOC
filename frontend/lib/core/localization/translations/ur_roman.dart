@@ -117,7 +117,6 @@ const Map<String, String> urRomanTranslations = {
   'btn_save_result': 'RECORD MEIN SAVE KAREIN',
   'btn_scan_another': 'DOOSRA PATTA CHECK KAREIN',
   'top_predictions': 'Digar Imkani Bemariyan',
-  'btn_listen_audio': 'Awaaz Mein Suniye 🔊',
 
   // Treatment Screen
   'treatment_title': 'Ilaaj Aur Hifazati Tadabeer',
@@ -205,24 +204,10 @@ const Map<String, String> urRomanTranslations = {
   'delete_record_body': 'history se delete ho jayega. Ye wapas nahi ho sakta.',
   'btn_delete': 'Delete Karein',
 
-  // Voice Assistant
-  'assistant_title': 'Voice Madadgar',
-  'assistant_input_hint': 'Apna sawal likhein ya bolein…',
-  'assistant_listening': 'Sun raha hun… bolein',
-  'assistant_empty': 'Tamatar ke patton ki beemariyon ke bare mein poochein — mic dabayein aur bolein, ya neeche likhein.',
-  'mic_permission_needed':
-      'Bolne ke liye mic ki permission chahiye. App settings mein TOMATODOC ke liye Microphone allow karen.',
-  'speech_recognizer_unavailable':
-      'Is device par voice recognition available nahi hai. Check karen ke Google app install aur update hai.',
-  'voice_data_missing':
-      'Is zaban ki voice is phone par install nahi hai. Settings → Text-to-speech → Install voice data se install karen.',
-  'mic_listen_fallback':
-      'Is zaban ki voice data is phone par install nahi hai, is liye mic kisi aur zaban mein sun raha hai. Ise Settings → Text-to-speech → Install voice data se install karen.',
-  'voice_dialog_title': 'Voice install nahi hai',
-  'voice_dialog_body':
-      'Is zaban ki voice is phone par install nahi hai, is liye ye is zaban mein bol ya sun nahi sakta. Aap ise Text-to-speech settings se install kar sakte hain, ya abhi English mein jari rakh sakte hain.',
-  'voice_dialog_open_settings': 'Settings kholo',
-  'voice_dialog_use_english': 'English mein jari rakho',
+  // Chatbot
+  'assistant_title': 'Chat Madadgar',
+  'assistant_input_hint': 'Apna sawal likhein…',
+  'assistant_empty': 'Tamatar ke patton ki beemariyon ke bare mein poochein — neeche apna sawal likhein.',
   'login_divider_or': 'YA',
   'btn_continue_guest': 'Mehman Ke Tor Par Jaari Rakhein',
   'theme_system': 'System',
@@ -250,7 +235,6 @@ const Map<String, String> urRomanTranslations = {
   'btn_try_another_image': 'Doosri Tasveer Azmayein',
   'detected_label': 'Pata Chala:',
   'saved_label': 'Save Ho Gaya ✓',
-  'speaking_stop': 'Bol Raha Hai... (Rokne Ke Liye Tap Karein)',
   'backend_url_invalid': 'Barahe karam durust backend URL darj karein, maslan http://192.168.1.5:8000',
   'backend_url_unreachable': 'Is URL par backend tak rasai nahi ho saki. Pata check karein aur yaqeeni banayein ke server chal raha hai.',
   'backend_url_hint': 'Khali chhorein to cloud backend use hoga. Sirf usi waqt laptop ka URL darj karein jab usi Wi-Fi par local backend aazma rahe hon.',

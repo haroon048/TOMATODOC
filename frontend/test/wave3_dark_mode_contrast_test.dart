@@ -197,7 +197,6 @@ void main() {
         'btn_try_another_image',
         'detected_label',
         'saved_label',
-        'speaking_stop',
         'backend_url_invalid',
         'backend_url_unreachable',
         'backend_url_hint',

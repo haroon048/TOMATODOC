@@ -29,7 +29,6 @@ void main() {
       const assistantKeys = [
         'assistant_title',
         'assistant_input_hint',
-        'assistant_listening',
         'assistant_empty',
       ];
       for (final entry in languages.entries) {

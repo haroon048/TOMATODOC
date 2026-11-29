@@ -3,24 +3,16 @@ import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../../services/voice_assistant_service.dart';
 import '../models/chat_message.dart';
-import '../models/mic_issue.dart';
 import '../services/assistant_service.dart';
-import '../services/tts_settings_service.dart';
 
 class AssistantProvider extends ChangeNotifier {
   static const int _maxStoredMessages = 50;
 
   final AssistantService _service;
-  final TtsSettingsService _ttsSettings;
-  final SpeechToText _speech = SpeechToText();
 
   static String historyKeyForUser(String? uid) {
     if (uid == null) {
@@ -51,9 +43,7 @@ class AssistantProvider extends ChangeNotifier {
     AssistantService? service,
     String? userId,
     Stream<String?>? authStateChanges,
-    TtsSettingsService? ttsSettings,
-  })  : _service = service ?? AssistantService(),
-        _ttsSettings = ttsSettings ?? TtsSettingsService() {
+  }) : _service = service ?? AssistantService() {
     _currentUserId = userId ?? _firebaseUid();
     historyReady = _loadHistory();
     _authSubscription =
@@ -72,26 +62,8 @@ class AssistantProvider extends ChangeNotifier {
   bool _isTyping = false;
   bool get isTyping => _isTyping;
 
-  bool _isListening = false;
-  bool get isListening => _isListening;
-
-  bool _speechAvailable = false;
-  bool get speechAvailable => _speechAvailable;
-
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
-
-  bool _voiceNotice = false;
-  bool get voiceNotice => _voiceNotice;
-
-  bool _englishVoiceFallback = false;
-  bool get englishVoiceFallback => _englishVoiceFallback;
-
-  MicIssue? _micIssue;
-  MicIssue? get micIssue => _micIssue;
-
-  String _recognizedText = '';
-  String get recognizedText => _recognizedText;
 
   List<String> get suggestions {
     if (_messages.isEmpty || _messages.last.isUser) return <String>[];
@@ -134,7 +106,6 @@ class AssistantProvider extends ChangeNotifier {
         ),
       );
       await _saveHistory();
-      _lastLangCode = langCode;
     } catch (e) {
       _failedMessages.add(userMessage);
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -198,189 +169,6 @@ class AssistantProvider extends ChangeNotifier {
     return messages.sublist(messages.length - _maxStoredMessages);
   }
 
-  Future<bool> startListening({required String langCode}) async {
-    _micIssue = null;
-    try {
-      var status = await Permission.microphone.status;
-      if (status.isDenied) {
-        status = await Permission.microphone.request();
-      }
-      if (!status.isGranted) {
-        _micIssue = MicIssue.permission;
-        _speechAvailable = false;
-        notifyListeners();
-        return false;
-      }
-    } catch (_) {
-      // Permission plugin unavailable (e.g. web) — fall through to the
-      // recognizer's own permission request inside initialize().
-    }
-    try {
-      _speechAvailable = await _speech.initialize(
-        onStatus: (status) {
-          if ((status == 'notListening' || status == 'done') &&
-              _isListening) {
-            _isListening = false;
-            notifyListeners();
-          }
-        },
-        onError: (_) {
-          if (_isListening) {
-            _isListening = false;
-            notifyListeners();
-          }
-        },
-      );
-    } on PlatformException catch (_) {
-      _micIssue = MicIssue.recognizer;
-      _speechAvailable = false;
-      notifyListeners();
-      return false;
-    } catch (_) {
-      _micIssue = MicIssue.recognizer;
-      _speechAvailable = false;
-      notifyListeners();
-      return false;
-    }
-    if (!_speechAvailable) {
-      _micIssue = MicIssue.recognizer;
-      notifyListeners();
-      return false;
-    }
-    final effectiveLang = _englishVoiceFallback ? 'en' : langCode;
-    final desired = listenLocaleCandidates(effectiveLang).first;
-    final localeId = await _resolveListenLocale(effectiveLang);
-    if (localeId.split('-').first != desired.split('-').first) {
-      _micIssue = MicIssue.localeFallback;
-    }
-    _recognizedText = '';
-    try {
-      await _speech.listen(
-        listenOptions: SpeechListenOptions(
-          localeId: localeId,
-        ),
-        onResult: (result) {
-          _recognizedText = result.recognizedWords;
-          notifyListeners();
-        },
-      );
-    } catch (_) {
-      _micIssue = MicIssue.recognizer;
-      _isListening = false;
-      notifyListeners();
-      return false;
-    }
-    _isListening = true;
-    notifyListeners();
-    return true;
-  }
-
-  static List<String> listenLocaleCandidates(String langCode) {
-    switch (langCode) {
-      case 'en':
-        return const ['en-US'];
-      case 'ur':
-      case 'ur_roman':
-        return const ['ur-PK'];
-      case 'pa':
-        return const ['pa-PK'];
-      case 'ps':
-        return const ['ps-AF', 'ps-PK'];
-      case 'sd':
-        return const ['sd-PK'];
-      default:
-        return const ['ur-PK'];
-    }
-  }
-
-  static String resolveListenLocale(String langCode, List<String> offered) {
-    final candidates = listenLocaleCandidates(langCode);
-    for (final candidate in candidates) {
-      if (offered.contains(candidate)) return candidate;
-    }
-    final prefix = candidates.first.split('-').first;
-    final sameLanguage =
-        offered.where((id) => id.split('-').first == prefix).toList();
-    if (sameLanguage.isNotEmpty) return sameLanguage.first;
-    for (final fallback in ['ur-PK', 'en-US']) {
-      if (offered.contains(fallback)) return fallback;
-    }
-    if (offered.isNotEmpty) return offered.first;
-    return candidates.first;
-  }
-
-  Future<String> _resolveListenLocale(String langCode) async {
-    try {
-      final offered = await _speech.locales();
-      return resolveListenLocale(
-        langCode,
-        offered.map((locale) => locale.localeId).toList(),
-      );
-    } catch (_) {
-      return listenLocaleCandidates(langCode).first;
-    }
-  }
-
-  Future<void> stopListening() async {
-    try {
-      await _speech.stop();
-    } catch (_) {}
-    _isListening = false;
-    notifyListeners();
-  }
-
-  Future<void> speakMessage(ChatMessage message, {String? langCode}) async {
-    if (message.isUser || message.text.isEmpty) return;
-    final code = _englishVoiceFallback ? 'en' : (langCode ?? _lastLangCode);
-    _lastLangCode = code;
-    final native = await VoiceAssistantService.speakText(
-      message.text,
-      code,
-    );
-    if (!native && !_voiceNotice && !_englishVoiceFallback) {
-      _voiceNotice = true;
-      notifyListeners();
-    }
-  }
-
-  String _lastLangCode = 'en';
-
-  void clearVoiceNotice() {
-    _voiceNotice = false;
-    notifyListeners();
-  }
-
-  void clearMicIssue() {
-    _micIssue = null;
-    notifyListeners();
-  }
-
-  Future<void> continueWithEnglishVoice({bool speakLastReply = false}) async {
-    _englishVoiceFallback = true;
-    _voiceNotice = false;
-    _micIssue = null;
-    notifyListeners();
-    if (!speakLastReply) return;
-    for (var i = _messages.length - 1; i >= 0; i--) {
-      if (!_messages[i].isUser) {
-        await speakMessage(_messages[i], langCode: 'en');
-        return;
-      }
-    }
-  }
-
-  Future<void> openVoiceSettings() async {
-    final opened = await _ttsSettings.openTtsSettings();
-    if (opened) return;
-    await openMicSettings();
-  }
-
-  Future<void> openMicSettings() async {
-    try {
-      await openAppSettings();
-    } catch (_) {}
-  }
-
   void clearError() {
     _errorMessage = null;
     notifyListeners();
@@ -389,8 +177,6 @@ class AssistantProvider extends ChangeNotifier {
   @override
   void dispose() {
     _authSubscription?.cancel();
-    _speech.cancel();
-    VoiceAssistantService.stopSpeech();
     super.dispose();
   }
 }

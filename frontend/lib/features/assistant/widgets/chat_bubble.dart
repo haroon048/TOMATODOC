@@ -8,13 +8,11 @@ import '../models/chat_message.dart';
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
   final bool isDark;
-  final VoidCallback onSpeak;
 
   const ChatBubble({
     super.key,
     required this.message,
     required this.isDark,
-    required this.onSpeak,
   });
 
   Color _severityColor(String severity) {
@@ -163,28 +161,6 @@ class ChatBubble extends StatelessWidget {
               style: TextStyle(fontSize: 15, color: textColor, height: 1.4),
             ),
             if (message.disease != null) _buildDiseaseCard(context),
-            if (!message.isUser)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: InkWell(
-                  onTap: onSpeak,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Semantics(
-                    label: 'Listen',
-                    button: true,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Icon(
-                        Icons.volume_up_rounded,
-                        size: 18,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

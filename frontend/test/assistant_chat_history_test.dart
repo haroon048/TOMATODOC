@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/features/assistant/models/assistant_disease.dart';
 import 'package:frontend/features/assistant/models/chat_message.dart';
-import 'package:frontend/features/assistant/models/mic_issue.dart';
 import 'package:frontend/features/assistant/providers/assistant_provider.dart';
 import 'package:frontend/features/assistant/services/assistant_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -251,22 +250,6 @@ void main() {
       expect(decodedB.first['text'], 'Hello from B');
 
       await authChanges.close();
-      provider.dispose();
-    });
-  });
-
-  group('AssistantProvider microphone failures', () {
-    test('startListening fails as recognizer issue when no platform',
-        () async {
-      final provider = AssistantProvider(
-        service: FakeHistoryAssistantService(
-          reply: const AssistantReply(reply: 'Reply'),
-        ),
-      );
-      await provider.historyReady;
-      final ok = await provider.startListening(langCode: 'ur_roman');
-      expect(ok, isFalse);
-      expect(provider.micIssue, MicIssue.recognizer);
       provider.dispose();
     });
   });

@@ -118,7 +118,6 @@ const Map<String, String> urTranslations = {
   'btn_save_result': 'نتیجہ محفوظ کریں',
   'btn_scan_another': 'دوسرا پتہ سکین کریں',
   'top_predictions': 'دیگر امکانات',
-  'btn_listen_audio': 'آواز میں سنیں 🔊',
 
   // Treatment Screen
   'treatment_title': 'علاج کی رہنمائی',
@@ -186,7 +185,7 @@ const Map<String, String> urTranslations = {
   'sample_leaves_title': 'نمونے کا پتہ آزمائیں',
   'sample_leaves_subtitle': 'اپنی تصویر نہیں ہے؟ جانچنے کے لیے کسی نمونے پر ٹیپ کریں۔',
 
-  // Voice Assistant
+  // Chatbot
   // Forgot password / profile / backend
   'forgot_password': 'پاسورڈ بھول گئے؟',
   'forgot_password_enter_email': 'برائے مہربانی پہلے اپنا ای میل درج کریں۔',
@@ -208,23 +207,9 @@ const Map<String, String> urTranslations = {
   'delete_record_body': 'ہسٹری سے ہٹا دیا جائے گا۔ یہ واپس نہیں ہو سکتا۔',
   'btn_delete': 'حذف کریں',
 
-  'assistant_title': 'وائس اسسٹنٹ',
-  'assistant_input_hint': 'اپنا سوال لکھیں یا بولیں…',
-  'assistant_listening': 'سن رہا ہوں… بولیں',
-  'assistant_empty': 'ٹماٹر کے پتوں کی بیماریوں کے بارے میں پوچھیں — مائیک دبائیں اور بولیں، یا نیچے لکھیں۔',
-  'mic_permission_needed':
-      'بولنے کے لیے مائیک کی اجازت چاہیے۔ ایپ سیٹنگز میں TOMATODOC کے لیے Microphone کی اجازت دیں۔',
-  'speech_recognizer_unavailable':
-      'اس ڈیوائس پر آواز پہچاننے کی سہولت دستیاب نہیں ہے۔ چیک کریں کہ Google ایپ انسٹال اور اپ ڈیٹ ہے۔',
-  'voice_data_missing':
-      'اس زبان کی آواز اس فون پر انسٹال نہیں ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
-  'mic_listen_fallback':
-      'اس زبان کی آواز کی ڈیٹا اس فون پر انسٹال نہیں ہے، اس لیے مائیک کسی اور زبان میں سن رہا ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
-  'voice_dialog_title': 'آواز انسٹال نہیں ہے',
-  'voice_dialog_body':
-      'اس زبان کی آواز اس فون پر انسٹال نہیں ہے، اس لیے یہ اس زبان میں بول یا سن نہیں سکتا۔ آپ اسے Text-to-speech سیٹنگز سے انسٹال کر سکتے ہیں، یا ابھی انگریزی میں جاری رکھ سکتے ہیں۔',
-  'voice_dialog_open_settings': 'سیٹنگز کھولیں',
-  'voice_dialog_use_english': 'انگریزی میں جاری رکھیں',
+  'assistant_title': 'چیٹ بوٹ',
+  'assistant_input_hint': 'اپنا سوال لکھیں…',
+  'assistant_empty': 'ٹماٹر کے پتوں کی بیماریوں کے بارے میں پوچھیں — نیچے اپنا سوال لکھیں۔',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان کے طور پر جاری رکھیں',
   'theme_system': 'سسٹم',
@@ -250,7 +235,6 @@ const Map<String, String> urTranslations = {
   'btn_try_another_image': 'دوسری تصویر آزمائیں',
   'detected_label': 'پتہ چلا:',
   'saved_label': 'محفوظ ہو گیا ✓',
-  'speaking_stop': 'بول رہا ہے... (روکنے کے لیے تھپتھپائیں)',
   'backend_url_invalid': 'براہ کرم درست بیک اینڈ URL درج کریں، مثلاً http://192.168.1.5:8000',
   'backend_url_unreachable': 'اس URL پر بیک اینڈ تک رسائی نہیں ہو سکی۔ پتہ چیک کریں اور یقینی بنائیں کہ سرور چل رہا ہے۔',
   'backend_url_hint': 'خالی چھوڑیں تو کلاؤڈ بیک اینڈ استعمال ہوگا۔ صرف اسی وقت لیپ ٹاپ کا URL درج کریں جب اسی وائی فائی پر مقامی بیک اینڈ آزما رہے ہوں۔',

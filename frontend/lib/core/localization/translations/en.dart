@@ -116,7 +116,6 @@ const Map<String, String> enTranslations = {
   'btn_save_result': 'SAVE RESULT',
   'btn_scan_another': 'SCAN ANOTHER LEAF',
   'top_predictions': 'Top Predictions',
-  'btn_listen_audio': 'Listen Voice Guidance 🔊',
 
   // Treatment Screen
   'treatment_title': 'Treatment Guide',
@@ -205,24 +204,10 @@ const Map<String, String> enTranslations = {
   'delete_record_body': 'will be removed from history. This cannot be undone.',
   'btn_delete': 'Delete',
 
-  // Voice Assistant
-  'assistant_title': 'Voice Assistant',
-  'assistant_input_hint': 'Type or speak your question…',
-  'assistant_listening': 'Listening… speak now',
-  'assistant_empty': 'Ask me about tomato leaf diseases — tap the mic and speak, or type below.',
-  'mic_permission_needed':
-      'Microphone permission is needed to speak. Allow Microphone for TOMATODOC in app settings.',
-  'speech_recognizer_unavailable':
-      'Speech recognition is not available on this device. Check that the Google app is installed and updated.',
-  'voice_data_missing':
-      'The voice for this language is not installed on this phone. Install it from Settings → Text-to-speech → Install voice data.',
-  'mic_listen_fallback':
-      'Voice data for this language is not installed on this phone, so the mic is listening in another language. Install it from Settings → Text-to-speech → Install voice data.',
-  'voice_dialog_title': 'Voice not installed',
-  'voice_dialog_body':
-      'The voice for this language is not installed on this phone yet, so it cannot speak or listen in this language. Install it in Text-to-speech settings, or continue in English for now.',
-  'voice_dialog_open_settings': 'Open Settings',
-  'voice_dialog_use_english': 'Continue in English',
+  // Chatbot
+  'assistant_title': 'Chatbot',
+  'assistant_input_hint': 'Type your question…',
+  'assistant_empty': 'Ask me about tomato leaf diseases — type your question below.',
   'login_divider_or': 'OR',
   'btn_continue_guest': 'Continue as Guest',
   'theme_system': 'System',
@@ -250,7 +235,6 @@ const Map<String, String> enTranslations = {
   'btn_try_another_image': 'Try Another Image',
   'detected_label': 'Detected:',
   'saved_label': 'Saved ✓',
-  'speaking_stop': 'Speaking... (Tap to stop)',
   'backend_url_invalid': 'Please enter a valid backend URL, e.g. http://192.168.1.5:8000',
   'backend_url_unreachable': 'Could not reach a backend at this URL. Check the address and make sure the server is running.',
   'backend_url_hint': 'Leave empty to use the cloud backend. Only enter a laptop URL when testing a local backend on the same Wi-Fi.',

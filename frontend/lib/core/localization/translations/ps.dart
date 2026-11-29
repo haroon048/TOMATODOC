@@ -119,7 +119,6 @@ const Map<String, String> psTranslations = {
   'btn_save_result': 'ریکارډ خوندی کړئ',
   'btn_scan_another': 'بله پاڼه وګورئ',
   'top_predictions': 'نورې احتمالی ناروغۍ',
-  'btn_listen_audio': 'په غږ کې واورئ 🔊',
 
   // Treatment Screen
   'treatment_title': 'د درملنې او مخنیوی لارې',
@@ -165,7 +164,7 @@ const Map<String, String> psTranslations = {
   'error_network': 'له سرور سره اړیکه ونه شوه.',
   'error_general': 'ناڅاپی تېروتنه رامنځته شوه.',
 
-  // Voice Assistant
+  // Chatbot
   // Onboarding
   'onboarding_scan_title': 'خپله پاڼه سکین کړئ',
   'onboarding_scan_desc': 'د رومیانو د پاڼې روښانه انځور واخلئ — له کیمرې یا له ګالری څخه.',
@@ -208,23 +207,9 @@ const Map<String, String> psTranslations = {
   'delete_record_body': 'به له تاریخچې څخه لرې شی. دا بېرته نه کېږی.',
   'btn_delete': 'ړنګول',
 
-  'assistant_title': 'غږیز مرستیال',
-  'assistant_input_hint': 'خپله پوښتنه ولیکئ یا ووایاست…',
-  'assistant_listening': 'اورېدلم… ووایاست',
-  'assistant_empty': 'د رومیانو د پاڼو د ناروغیو په اړه پوښتنه وکړئ — مایک کېکاږئ او ووایاست، یا لاندې ولیکئ.',
-  'mic_permission_needed':
-      'د ویلو لپاره د مایک اجازه پکار ده. د اپ په تنظیماتو کې د TOMATODOC لپاره Microphone ته اجازه ورکړئ.',
-  'speech_recognizer_unavailable':
-      'په دې آله کې د غږ پېژندنه نشته. وګورئ چې د Google اپ نصب او تازه دی.',
-  'voice_data_missing':
-      'د دې ژبې غږ په دې آله کې نشته. Settings → Text-to-speech → Install voice data کې یې نصب کړئ.',
-  'mic_listen_fallback':
-      'د دې ژبې لپاره غږیز معلومات په دې آله کې نشته، نو مایک په بله ژبه اوری. دا له Settings → Text-to-speech → Install voice data څخه نصب کړه.',
-  'voice_dialog_title': 'غږ نصب نه دی',
-  'voice_dialog_body':
-      'د دې ژبې غږ په دې تلیفون کې نه دی نصب شوی، نو دا په دې ژبه کې نه شی خبرې کولی او نه اورېدلی شی. تاسو یې د Text-to-speech تنظیماتو څخه نصب کولی شئ، یا اوس په انګلیسی کې دوام ورکړئ.',
-  'voice_dialog_open_settings': 'تنظیمات خلاص کړئ',
-  'voice_dialog_use_english': 'په انګلیسی کې دوام ورکړئ',
+  'assistant_title': 'چیټ بوټ',
+  'assistant_input_hint': 'خپله پوښتنه ولیکئ…',
+  'assistant_empty': 'د رومیانو د پاڼو د ناروغیو په اړه پوښتنه وکړئ — لاندې خپله پوښتنه ولیکئ.',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'د میلمه په توګه دوام ورکړئ',
   'theme_system': 'سیسټم',
@@ -250,7 +235,6 @@ const Map<String, String> psTranslations = {
   'btn_try_another_image': 'بل انځور وازمایئ',
   'detected_label': 'وموندل شو:',
   'saved_label': 'خوندی شو ✓',
-  'speaking_stop': 'خبرې کوی... (درولو لپاره ټېپ کړئ)',
   'backend_url_invalid': 'مهربانی وکړئ سم بیک انډ URL ولیکئ، بېلګه: http://192.168.1.5:8000',
   'backend_url_unreachable': 'په دې URL باندې بیک انډ ته لاسرسی ونه شو. پته وګورئ او ډاډ ترلاسه کړئ چې سرور روان دی.',
   'backend_url_hint': 'تش پریږدئ چې کلاوډ بیک انډ وکارول شی. یوازې هغه وخت د لپ ټاپ URL ولیکئ کله چې په همغه وای فای سیمه ییز بیک انډ ازمایئ.',

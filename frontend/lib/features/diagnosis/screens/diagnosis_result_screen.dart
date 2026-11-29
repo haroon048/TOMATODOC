@@ -12,7 +12,6 @@ import '../../../core/widgets/theme_toggle_button.dart';
 import '../../../models/diagnosis_record.dart';
 import '../../../models/prediction_result.dart';
 import '../../../services/storage_service.dart';
-import '../../../services/voice_assistant_service.dart';
 import '../../history/providers/history_provider.dart';
 import '../../plants/providers/plants_provider.dart';
 import '../../reports/screens/report_preview_screen.dart';
@@ -39,7 +38,6 @@ class DiagnosisResultScreen extends StatefulWidget {
 
 class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
   bool _isSaved = false;
-  bool _isSpeaking = false;
   bool _autoSaveDone = false;
   DiagnosisRecord? _savedRecord;
   Future<void>? _saveFuture;
@@ -64,38 +62,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
 
   @override
   void dispose() {
-    VoiceAssistantService.onSpeechComplete = null;
-    VoiceAssistantService.stopSpeech();
     super.dispose();
-  }
-
-  Future<void> _toggleSpeech(int classIndex, String langCode) async {
-    if (_isSpeaking) {
-      VoiceAssistantService.stopSpeech();
-      setState(() => _isSpeaking = false);
-    } else {
-      VoiceAssistantService.onSpeechComplete = () {
-        if (mounted) setState(() => _isSpeaking = false);
-      };
-      final native = await VoiceAssistantService.speakDisease(
-        classIndex: classIndex,
-        langCode: langCode,
-      );
-      if (!mounted) return;
-      if (!native) {
-        VoiceAssistantService.onSpeechComplete = null;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context).translate('voice_data_missing'),
-            ),
-            duration: const Duration(seconds: 5),
-          ),
-        );
-        return;
-      }
-      setState(() => _isSpeaking = true);
-    }
   }
 
   Future<void> _handleSaveResult(
@@ -355,76 +322,6 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
                 prediction: prediction,
                 imageFile: widget.imageFile,
                 imageBytes: widget.imageBytes,
-              ),
-              const SizedBox(height: 16),
-
-              // Voice Readout Button for Farmers
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: _isSpeaking
-                        ? [AppColors.gold, AppColors.goldDark]
-                        : [AppColors.primary, AppColors.primaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (_isSpeaking ? AppColors.gold : AppColors.primary).withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => _toggleSpeech(
-                      prediction.classIndex,
-                      currentLocale.languageCode,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              _isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              _isSpeaking
-                                  ? loc.translate('speaking_stop')
-                                  : loc.translate('btn_listen_audio'),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            _isSpeaking ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded,
-                            color: Colors.white.withValues(alpha: 0.9),
-                            size: 28,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               ),
               const SizedBox(height: 16),
 

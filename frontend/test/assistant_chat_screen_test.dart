@@ -48,6 +48,6 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.byIcon(Icons.mic_rounded), findsWidgets);
+    expect(find.byIcon(Icons.chat_rounded), findsWidgets);
   });
 }

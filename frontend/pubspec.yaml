@@ -25,15 +25,11 @@ dependencies:
 
   # Media & File System
   image_picker: ^1.1.1
-  speech_to_text: ^7.0.0
   path_provider: ^2.1.3
   path: ^1.9.0
 
   # Local Storage & Persistence
   shared_preferences: ^2.2.3
-
-  # Voice Readout (Text-to-Speech on Android/iOS)
-  flutter_tts: ^4.2.5
 
   # PDF Report Generation & Printing
   pdf: ^3.10.8

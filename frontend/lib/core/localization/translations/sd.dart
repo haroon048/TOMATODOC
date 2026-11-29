@@ -119,7 +119,6 @@ const Map<String, String> sdTranslations = {
   'btn_save_result': 'رڪارڊ محفوظ ڪريو',
   'btn_scan_another': 'ٻيو پن چيڪ ڪريو',
   'top_predictions': 'ٻيون امڪاني بيماريون',
-  'btn_listen_audio': 'آواز ۾ ٻڌو 🔊',
 
   // Treatment Screen
   'treatment_title': 'علاج ۽ بچاءُ جا طريقا',
@@ -165,7 +164,7 @@ const Map<String, String> sdTranslations = {
   'error_network': 'سرور سان رابطو نه ٿي سگهيو.',
   'error_general': 'ڪا خرابي پيش آئي آهي.',
 
-  // Voice Assistant
+  // Chatbot
   // Onboarding
   'onboarding_scan_title': 'پنهنجو پن اسڪين ڪريو',
   'onboarding_scan_desc': 'ٽماٽي جي پن جي صاف تصوير ڪڍو — ڪيمرا سان يا گيلري مان.',
@@ -206,23 +205,9 @@ const Map<String, String> sdTranslations = {
   'delete_record_body': 'تاريخ مان هٽايو ويندو. هي واپس نه ٿو ٿي سگهي.',
   'btn_delete': 'ختم ڪريو',
 
-  'assistant_title': 'وائس اسسٽنٽ',
-  'assistant_input_hint': 'پنهنجو سوال لکو يا ڳالهايو…',
-  'assistant_listening': 'ٻڌي رهيو آهيان… ڳالهايو',
-  'assistant_empty': 'ٽماٽي جي پنن جي بيمارين بابت پڇو — مائيڪ دٻايو ۽ ڳالهايو، يا هيٺ لکو.',
-  'mic_permission_needed':
-      'ڳالهائڻ لاءِ مائيڪ جي اجازت گهرجي. ايپ سيٽنگز ۾ TOMATODOC لاءِ Microphone جي اجازت ڏيو.',
-  'speech_recognizer_unavailable':
-      'هن ڊوائيس تي آواز سڃاڻڻ جي سهولت دستياب ناهي. چيڪ ڪريو ته Google ايپ انسٽال ۽ اپڊيٽ ٿيل آهي.',
-  'voice_data_missing':
-      'هن ٻوليءَ جو آواز هن فون تي انسٽال ناهي. Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
-  'mic_listen_fallback':
-      'هن ٻوليءَ جو آواز وارو ڊيٽا هن فون ۾ انسٽال ناهي، ان ڪري مائڪ ٻي ٻوليءَ ۾ ٻڌي رهيو آهي. ان کي Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
-  'voice_dialog_title': 'آواز انسٽال ناهي',
-  'voice_dialog_body':
-      'هن ٻوليءَ جو آواز هن فون ۾ انسٽال ناهي، ان ڪري هي هن ٻوليءَ ۾ ڳالهائي يا ٻڌي نٿو سگهي. توهان ان کي Text-to-speech سيٽنگن مان انسٽال ڪري سگهو ٿا، يا هاڻي انگريزيءَ ۾ جاري رکو.',
-  'voice_dialog_open_settings': 'سيٽنگون کوليو',
-  'voice_dialog_use_english': 'انگريزيءَ ۾ جاري رکو',
+  'assistant_title': 'چيٽ بوٽ',
+  'assistant_input_hint': 'پنهنجو سوال لکو…',
+  'assistant_empty': 'ٽماٽي جي پنن جي بيمارين بابت پڇو — هيٺ پنهنجو سوال لکو.',
   'login_divider_or': 'يا',
   'btn_continue_guest': 'مهمان طور جاري رکو',
   'theme_system': 'سسٽم',
@@ -248,7 +233,6 @@ const Map<String, String> sdTranslations = {
   'btn_try_another_image': 'ٻي تصوير آزمايو',
   'detected_label': 'سڃاڻپ:',
   'saved_label': 'محفوظ ٿيو ✓',
-  'speaking_stop': 'ڳالهائي رهيو آهي... (روڪڻ لاءِ ٽيپ ڪريو)',
   'backend_url_invalid': 'مهرباني ڪري صحيح بيڪ اينڊ URL داخل ڪريو، مثال: http://192.168.1.5:8000',
   'backend_url_unreachable': 'هن URL تي بيڪ اينڊ تائين پهچ نه ٿي سگهي. پتو چيڪ ڪريو ۽ پڪ ڪريو ته سرور هلي رهيو آهي.',
   'backend_url_hint': 'خالي ڇڏيو ته ڪلائوڊ بيڪ اينڊ استعمال ٿيندو. صرف ان وقت ليپ ٽاپ جو URL داخل ڪريو جڏهن ساڳي وائي فائي تي مقامي بيڪ اينڊ آزمائي رهيا آهيو.',

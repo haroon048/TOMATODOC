@@ -4,10 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../models/mic_issue.dart';
 import '../providers/assistant_provider.dart';
 import '../widgets/chat_bubble.dart';
-import '../widgets/voice_data_dialog.dart';
 
 class AssistantChatScreen extends StatefulWidget {
   const AssistantChatScreen({super.key});
@@ -40,16 +38,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   }
 
   void _onProviderChanged() {
-    if (_provider.isListening &&
-        _provider.recognizedText.isNotEmpty &&
-        _controller.text != _provider.recognizedText) {
-      _controller.value = TextEditingValue(
-        text: _provider.recognizedText,
-        selection: TextSelection.collapsed(
-          offset: _provider.recognizedText.length,
-        ),
-      );
-    }
     if (_provider.errorMessage != null && mounted) {
       final message = _provider.errorMessage!;
       _provider.clearError();
@@ -57,56 +45,11 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
         SnackBar(content: Text(message)),
       );
     }
-    if (_provider.voiceNotice && mounted) {
-      _provider.clearVoiceNotice();
-      _showVoiceDataDialog(speakLastReply: true);
-    }
-    if (_provider.micIssue != null && mounted) {
-      final issue = _provider.micIssue!;
-      _provider.clearMicIssue();
-      final loc = AppLocalizations.of(context);
-      if (issue == MicIssue.permission) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loc.translate('mic_permission_needed')),
-            duration: const Duration(seconds: 6),
-            action: SnackBarAction(
-              label: loc.translate('nav_settings'),
-              onPressed: () => _provider.openMicSettings(),
-            ),
-          ),
-        );
-      } else if (issue == MicIssue.localeFallback) {
-        _showVoiceDataDialog(speakLastReply: false);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loc.translate('speech_recognizer_unavailable')),
-            duration: const Duration(seconds: 5),
-          ),
-        );
-      }
-    }
     final messageCount = _provider.messages.length;
     if (messageCount != _lastMessageCount) {
       _lastMessageCount = messageCount;
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     }
-  }
-
-  void _showVoiceDataDialog({required bool speakLastReply}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showDialog<void>(
-        context: context,
-        builder: (_) => VoiceDataDialog(
-          onOpenSettings: () => _provider.openVoiceSettings(),
-          onContinueInEnglish: () => _provider.continueWithEnglishVoice(
-            speakLastReply: speakLastReply,
-          ),
-        ),
-      );
-    });
   }
 
   void _scrollToBottom() {
@@ -124,20 +67,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     final langCode = context.read<LanguageNotifier>().locale.languageCode;
     _controller.clear();
     _provider.sendMessage(text, langCode: langCode);
-  }
-
-  Future<void> _onMicPressed() async {
-    final langCode = context.read<LanguageNotifier>().locale.languageCode;
-    if (_provider.isListening) {
-      await _provider.stopListening();
-      final text = _provider.recognizedText.trim();
-      if (text.isNotEmpty) {
-        _controller.text = text;
-        _send();
-      }
-      return;
-    }
-    await _provider.startListening(langCode: langCode);
   }
 
   Widget _buildTypingBubble(bool isDark) {
@@ -209,7 +138,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
-                    Icons.mic_rounded,
+                    Icons.chat_rounded,
                     color: Colors.white,
                     size: 20,
                   ),
@@ -221,15 +150,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                if (_provider.isListening)
-                  Flexible(
-                    child: Text(
-                      loc.translate('assistant_listening'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -246,7 +166,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.mic_rounded,
+                                    Icons.chat_rounded,
                                     size: 56,
                                     color: AppColors.primary,
                                   ),
@@ -282,13 +202,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                           final bubble = ChatBubble(
                             message: message,
                             isDark: isDark,
-                            onSpeak: () => _provider.speakMessage(
-                              message,
-                              langCode: context
-                                  .read<LanguageNotifier>()
-                                  .locale
-                                  .languageCode,
-                            ),
                           );
                           if (!_provider.isFailed(message)) return bubble;
                           return Column(
@@ -364,27 +277,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: _provider.isListening
-                            ? AppColors.error
-                            : AppColors.primaryDark,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        onPressed: _onMicPressed,
-                        tooltip: _provider.isListening
-                            ? loc.translate('assistant_listening')
-                            : loc.translate('assistant_title'),
-                        icon: Icon(
-                          _provider.isListening
-                              ? Icons.stop_rounded
-                              : Icons.mic_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
                         controller: _controller,

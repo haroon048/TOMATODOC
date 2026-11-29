@@ -21,7 +21,7 @@ class AssistantFab extends StatelessWidget {
       },
       backgroundColor: AppColors.primaryDark,
       tooltip: loc.translate('assistant_title'),
-      child: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
+      child: const Icon(Icons.chat_rounded, color: Colors.white, size: 28),
     );
   }
 }
