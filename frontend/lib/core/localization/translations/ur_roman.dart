@@ -37,22 +37,32 @@ const Map<String, String> urRomanTranslations = {
   'btn_login': 'Login Karein',
   'signing_in': 'Sign in ho raha hai…',
   'creating_account': 'Account ban raha hai…',
-  'otp_title': 'Apni email verify karein',
-  'otp_subtitle': '{email} par 6 digit ka code bheja gaya hai',
-  'otp_verify_button': 'VERIFY KARKE ACCOUNT BANAYEIN',
-  'otp_resend': 'Code dobara bhejein',
-  'otp_resend_in': '{seconds}s mein code dobara bhejein',
-  'otp_expires_note': 'Code 10 minute mein khatam ho jayega.',
-  'otp_change_email': 'Email badlein',
-  'otp_sending_code': 'Code bheja ja raha hai…',
-  'otp_err_invalid': 'Ghalat code. Dobara koshish karein.',
-  'otp_err_expired': 'Ye code khatam ho gaya hai. Naya code mangwayein.',
-  'otp_err_too_many': 'Bohat zyada koshishein. Naya code mangwayein.',
-  'otp_err_rate_limited': 'Naya code mangwane se pehle thoda intezar karein.',
-  'otp_err_network': 'Internet connection nahi hai. Check karein aur dobara koshish karein.',
-  'otp_err_not_configured': 'Email service abhi available nahi hai. Baad mein dobara koshish karein.',
-  'otp_err_invalid_email': 'Barah-e-karam durust email likhein.',
-  'otp_err_general': 'Kuch ghalat ho gaya. Dobara koshish karein.',
+  'verify_email_title': 'Apni email verify karein',
+  'verify_email_subtitle': '{email} par tasdeeqi link bheja gaya hai',
+  'verify_email_note': 'Apna account activate karne ke liye email mein diye gaye link par click karein. Agar email nazar na aaye to spam folder check karein.',
+  'verify_email_check_button': 'MAINE LINK PAR CLICK KAR DIYA HAI',
+  'verify_email_resend': 'Link dobara bhejein',
+  'verify_email_resend_in': '{seconds}s mein link dobara bhejein',
+  'verify_email_change': 'Doosri email use karein',
+  'verify_email_sending': 'Link bheja ja raha hai…',
+  'verify_email_sent': 'Tasdeeqi link bhej diya gaya hai.',
+  'verify_email_not_yet': 'Abhi tasdeeq nahi hui. Apni email kholein, link par click karein, phir dobara koshish karein.',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': '{email} par tasdeeqi email bheji gayi hai. Apne account ki tasdeeq ke liye apna inbox check karein.',
   'btn_register': 'Account Banayein',
   'no_account_prompt': 'Account nahi hai?',
@@ -208,6 +218,11 @@ const Map<String, String> urRomanTranslations = {
       'Is zaban ki voice is phone par install nahi hai. Settings → Text-to-speech → Install voice data se install karen.',
   'mic_listen_fallback':
       'Is zaban ki voice data is phone par install nahi hai, is liye mic kisi aur zaban mein sun raha hai. Ise Settings → Text-to-speech → Install voice data se install karen.',
+  'voice_dialog_title': 'Voice install nahi hai',
+  'voice_dialog_body':
+      'Is zaban ki voice is phone par install nahi hai, is liye ye is zaban mein bol ya sun nahi sakta. Aap ise Text-to-speech settings se install kar sakte hain, ya abhi English mein jari rakh sakte hain.',
+  'voice_dialog_open_settings': 'Settings kholo',
+  'voice_dialog_use_english': 'English mein jari rakho',
   'login_divider_or': 'YA',
   'btn_continue_guest': 'Mehman Ke Tor Par Jaari Rakhein',
   'theme_system': 'System',

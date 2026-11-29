@@ -38,22 +38,32 @@ const Map<String, String> sdTranslations = {
   'btn_register': 'کاتو ٺاهيو',
   'signing_in': 'لاگ ان ٿي رهيو آهي…',
   'creating_account': 'کاتو ٺهي رهيو آهي…',
-  'otp_title': 'پنهنجي اي ميل جي تصديق ڪريو',
-  'otp_subtitle': '{email} تي 6 عددن وارو ڪوڊ موڪليو ويو آهي',
-  'otp_verify_button': 'تصديق ڪري اڪائونٽ ٺاهيو',
-  'otp_resend': 'ڪوڊ ٻيهر موڪليو',
-  'otp_resend_in': '{seconds} سيڪنڊن ۾ ڪوڊ ٻيهر موڪليو',
-  'otp_expires_note': 'ڪوڊ 10 منٽن ۾ ختم ٿي ويندو.',
-  'otp_change_email': 'اي ميل تبديل ڪريو',
-  'otp_sending_code': 'ڪوڊ موڪليو پيو وڃي…',
-  'otp_err_invalid': 'غلط ڪوڊ. مهرباني ڪري ٻيهر ڪوشش ڪريو.',
-  'otp_err_expired': 'هي ڪوڊ ختم ٿي ويو آهي. مهرباني ڪري نئون ڪوڊ گهرايو.',
-  'otp_err_too_many': 'گهڻيون ڪوششون. مهرباني ڪري نئون ڪوڊ گهرايو.',
-  'otp_err_rate_limited': 'نئون ڪوڊ گهرائڻ کان اڳ ٿورو انتظار ڪريو.',
-  'otp_err_network': 'انٽرنيٽ ڪنيڪشن ناهي. چيڪ ڪريو ۽ ٻيهر ڪوشش ڪريو.',
-  'otp_err_not_configured': 'اي ميل سروس هن وقت موجود ناهي. مهرباني ڪري پوءِ ٻيهر ڪوشش ڪريو.',
-  'otp_err_invalid_email': 'مهرباني ڪري صحيح اي ميل لکو.',
-  'otp_err_general': 'ڪجهه غلط ٿي ويو. مهرباني ڪري ٻيهر ڪوشش ڪريو.',
+  'verify_email_title': 'پنهنجي اي ميل جي تصديق ڪريو',
+  'verify_email_subtitle': '{email} تي تصديقي لنڪ موڪلي وئي آهي',
+  'verify_email_note': 'پنهنجو اڪائونٽ چالو ڪرڻ لاءِ اي ميل ۾ ڏنل لنڪ تي ڪلڪ ڪريو. جيڪڏهن اي ميل نظر نه اچي ته اسپام فولڊر چيڪ ڪريو.',
+  'verify_email_check_button': 'مون لنڪ تي ڪلڪ ڪري ڇڏيو آهي',
+  'verify_email_resend': 'لنڪ ٻيهر موڪليو',
+  'verify_email_resend_in': '{seconds} سيڪنڊن ۾ لنڪ ٻيهر موڪليو',
+  'verify_email_change': 'ٻي اي ميل استعمال ڪريو',
+  'verify_email_sending': 'لنڪ موڪلي پئي وڃي…',
+  'verify_email_sent': 'تصديقي لنڪ موڪلي وئي آهي.',
+  'verify_email_not_yet': 'اڃا تصديق ناهي ٿي. پنهنجي اي ميل کولي، لنڪ تي ڪلڪ ڪريو، پوءِ ٻيهر ڪوشش ڪريو.',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': '{email} تي تصديقي اي ميل موڪلي وئي آهي. پنهنجي اڪائونٽ جي تصديق لاءِ پنهنجو انباڪس چيڪ ڪريو.',
   'no_account_prompt': 'کاتو ناهي؟',
   'have_account_prompt': 'اڳ ۾ کاتو آهي؟',
@@ -208,6 +218,11 @@ const Map<String, String> sdTranslations = {
       'هن ٻوليءَ جو آواز هن فون تي انسٽال ناهي. Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
   'mic_listen_fallback':
       'هن ٻوليءَ جو آواز وارو ڊيٽا هن فون ۾ انسٽال ناهي، ان ڪري مائڪ ٻي ٻوليءَ ۾ ٻڌي رهيو آهي. ان کي Settings → Text-to-speech → Install voice data مان انسٽال ڪريو.',
+  'voice_dialog_title': 'آواز انسٽال ناهي',
+  'voice_dialog_body':
+      'هن ٻوليءَ جو آواز هن فون ۾ انسٽال ناهي، ان ڪري هي هن ٻوليءَ ۾ ڳالهائي يا ٻڌي نٿو سگهي. توهان ان کي Text-to-speech سيٽنگن مان انسٽال ڪري سگهو ٿا، يا هاڻي انگريزيءَ ۾ جاري رکو.',
+  'voice_dialog_open_settings': 'سيٽنگون کوليو',
+  'voice_dialog_use_english': 'انگريزيءَ ۾ جاري رکو',
   'login_divider_or': 'يا',
   'btn_continue_guest': 'مهمان طور جاري رکو',
   'theme_system': 'سسٽم',

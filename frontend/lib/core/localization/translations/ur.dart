@@ -38,22 +38,32 @@ const Map<String, String> urTranslations = {
   'btn_register': 'اکاؤنٹ بنائیں',
   'signing_in': 'سائن ان ہو رہا ہے…',
   'creating_account': 'اکاؤنٹ بن رہا ہے…',
-  'otp_title': 'اپنی ای میل کی تصدیق کریں',
-  'otp_subtitle': '{email} پر 6 ہندسوں کا کوڈ بھیجا گیا ہے',
-  'otp_verify_button': 'تصدیق کریں اور اکاؤنٹ بنائیں',
-  'otp_resend': 'کوڈ دوبارہ بھیجیں',
-  'otp_resend_in': '{seconds} سیکنڈ میں کوڈ دوبارہ بھیجیں',
-  'otp_expires_note': 'کوڈ 10 منٹ میں ختم ہو جائے گا۔',
-  'otp_change_email': 'ای میل تبدیل کریں',
-  'otp_sending_code': 'کوڈ بھیجا جا رہا ہے…',
-  'otp_err_invalid': 'غلط کوڈ۔ براہ کرم دوبارہ کوشش کریں۔',
-  'otp_err_expired': 'یہ کوڈ ختم ہو گیا ہے۔ براہ کرم نیا کوڈ طلب کریں۔',
-  'otp_err_too_many': 'بہت زیادہ کوششیں۔ براہ کرم نیا کوڈ طلب کریں۔',
-  'otp_err_rate_limited': 'نیا کوڈ طلب کرنے سے پہلے تھوڑا انتظار کریں۔',
-  'otp_err_network': 'انٹرنیٹ کنکشن نہیں ہے۔ براہ کرم چیک کریں اور دوبارہ کوشش کریں۔',
-  'otp_err_not_configured': 'ای میل سروس ابھی دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ کوشش کریں۔',
-  'otp_err_invalid_email': 'براہ کرم درست ای میل درج کریں۔',
-  'otp_err_general': 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔',
+  'verify_email_title': 'اپنی ای میل کی تصدیق کریں',
+  'verify_email_subtitle': '{email} پر تصدیقی لنک بھیجا گیا ہے',
+  'verify_email_note': 'اپنا اکاؤنٹ فعال کرنے کے لیے ای میل میں موجود لنک پر کلک کریں۔ اگر ای میل نظر نہ آئے تو اسپام فولڈر چیک کریں۔',
+  'verify_email_check_button': 'میں نے لنک پر کلک کر دیا ہے',
+  'verify_email_resend': 'لنک دوبارہ بھیجیں',
+  'verify_email_resend_in': '{seconds} سیکنڈ میں لنک دوبارہ بھیجیں',
+  'verify_email_change': 'دوسری ای میل استعمال کریں',
+  'verify_email_sending': 'لنک بھیجا جا رہا ہے…',
+  'verify_email_sent': 'تصدیقی لنک بھیج دیا گیا ہے۔',
+  'verify_email_not_yet': 'ابھی تصدیق نہیں ہوئی۔ اپنی ای میل کھولیں، لنک پر کلک کریں، پھر دوبارہ کوشش کریں۔',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': '{email} پر تصدیقی ای میل بھیجی گئی ہے۔ اپنے اکاؤنٹ کی تصدیق کے لیے اپنا ان باکس چیک کریں۔',
   'no_account_prompt': 'کیا آپ کا اکاؤنٹ نہیں ہے؟',
   'have_account_prompt': 'پہلے سے اکاؤنٹ موجود ہے؟',
@@ -210,6 +220,11 @@ const Map<String, String> urTranslations = {
       'اس زبان کی آواز اس فون پر انسٹال نہیں ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
   'mic_listen_fallback':
       'اس زبان کی آواز کی ڈیٹا اس فون پر انسٹال نہیں ہے، اس لیے مائیک کسی اور زبان میں سن رہا ہے۔ اسے Settings → Text-to-speech → Install voice data سے انسٹال کریں۔',
+  'voice_dialog_title': 'آواز انسٹال نہیں ہے',
+  'voice_dialog_body':
+      'اس زبان کی آواز اس فون پر انسٹال نہیں ہے، اس لیے یہ اس زبان میں بول یا سن نہیں سکتا۔ آپ اسے Text-to-speech سیٹنگز سے انسٹال کر سکتے ہیں، یا ابھی انگریزی میں جاری رکھ سکتے ہیں۔',
+  'voice_dialog_open_settings': 'سیٹنگز کھولیں',
+  'voice_dialog_use_english': 'انگریزی میں جاری رکھیں',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان کے طور پر جاری رکھیں',
   'theme_system': 'سسٹم',

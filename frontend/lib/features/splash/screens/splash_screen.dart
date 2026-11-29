@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../auth/screens/email_verification_screen.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../navigation/screens/main_navigation_screen.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
@@ -44,6 +45,13 @@ class _SplashScreenState extends State<SplashScreen>
     final Widget next;
     if (onboarding.isFirstRun) {
       next = const OnboardingScreen();
+    } else if (auth.isLoggedIn &&
+        !auth.isGuest &&
+        !auth.isEmailVerified) {
+      next = EmailVerificationScreen(
+        email: auth.user?.email ?? '',
+        isEntry: true,
+      );
     } else if (auth.isLoggedIn || auth.isGuest) {
       next = const MainNavigationScreen();
     } else {

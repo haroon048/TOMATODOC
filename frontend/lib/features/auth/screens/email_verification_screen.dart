@@ -7,36 +7,31 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../services/otp_service.dart';
+import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
-import '../widgets/loading_dialog.dart';
-import '../widgets/otp_code_field.dart';
+import 'login_screen.dart';
 
-class OtpVerificationScreen extends StatefulWidget {
-  final String fullName;
+class EmailVerificationScreen extends StatefulWidget {
   final String email;
-  final String password;
   final bool isEntry;
 
-  const OtpVerificationScreen({
+  const EmailVerificationScreen({
     super.key,
-    required this.fullName,
     required this.email,
-    required this.password,
     this.isEntry = false,
   });
 
   @override
-  State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
+  State<EmailVerificationScreen> createState() =>
+      _EmailVerificationScreenState();
 }
 
-class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  final _codeFieldKey = GlobalKey<OtpCodeFieldState>();
-  String _code = '';
-  bool _isVerifying = false;
+class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
+  bool _isChecking = false;
   bool _isResending = false;
-  String? _errorKey;
+  bool _notVerified = false;
+  bool _linkSent = false;
   int _cooldown = 60;
   Timer? _cooldownTimer;
 
@@ -68,34 +63,48 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     });
   }
 
-  Future<void> _handleVerify() async {
-    if (_code.length != 6 || _isVerifying) return;
-    final loc = AppLocalizations.of(context);
+  Future<void> _handleCheckVerified() async {
+    if (_isChecking) return;
     setState(() {
-      _isVerifying = true;
-      _errorKey = null;
+      _isChecking = true;
+      _notVerified = false;
     });
     final auth = context.read<AuthProvider>();
-    final verified = await auth.verifyEmailCode(widget.email, _code);
+    final verified = await auth.checkEmailVerified();
     if (!mounted) return;
-    if (!verified) {
-      setState(() {
-        _isVerifying = false;
-        _errorKey = otpErrorLocalizationKey(auth.otpErrorCode);
-      });
-      return;
+    setState(() => _isChecking = false);
+    if (verified) {
+      if (widget.isEntry) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        );
+      } else {
+        Navigator.of(context).pop(true);
+      }
+    } else {
+      setState(() => _notVerified = true);
     }
-    LoadingDialog.show(context, loc.translate('creating_account'));
-    final created = await auth.register(
-      widget.fullName,
-      widget.email,
-      widget.password,
-    );
-    if (mounted) LoadingDialog.hide(context);
+  }
+
+  Future<void> _handleResend() async {
+    if (_cooldown > 0 || _isResending) return;
+    final loc = AppLocalizations.of(context);
+    setState(() {
+      _isResending = true;
+      _linkSent = false;
+    });
+    final auth = context.read<AuthProvider>();
+    final sent = await auth.sendVerificationEmail();
     if (!mounted) return;
-    setState(() => _isVerifying = false);
-    if (created) {
-      Navigator.of(context).pop(true);
+    setState(() {
+      _isResending = false;
+      if (sent) {
+        _linkSent = true;
+        _cooldown = 60;
+      }
+    });
+    if (sent) {
+      _startCooldownTimer();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -108,27 +117,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     }
   }
 
-  Future<void> _handleResend() async {
-    if (_cooldown > 0 || _isResending) return;
-    setState(() {
-      _isResending = true;
-      _errorKey = null;
-    });
+  Future<void> _exitUnverified() async {
     final auth = context.read<AuthProvider>();
-    final sent = await auth.sendVerificationCode(widget.email);
+    await auth.logout();
     if (!mounted) return;
-    setState(() => _isResending = false);
-    if (sent) {
-      _codeFieldKey.currentState?.clear();
-      setState(() {
-        _code = '';
-        _cooldown = 60;
-      });
-      _startCooldownTimer();
-    } else {
-      setState(
-        () => _errorKey = otpErrorLocalizationKey(auth.otpErrorCode),
+    if (widget.isEntry) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const LoginScreen(isEntry: true)),
       );
+    } else {
+      Navigator.of(context).pop(false);
     }
   }
 
@@ -144,11 +142,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AuthLogoHeader(
-                title: loc.translate('otp_title'),
+                title: loc.translate('verify_email_title'),
                 subtitle: loc
-                    .translate('otp_subtitle')
+                    .translate('verify_email_subtitle')
                     .replaceAll('{email}', widget.email),
-                onBack: () => Navigator.of(context).pop(false),
+                onBack: _exitUnverified,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
@@ -157,44 +155,53 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      OtpCodeField(
-                        key: _codeFieldKey,
-                        enabled: !_isVerifying,
-                        onChanged: (code) {
-                          setState(() => _code = code);
-                        },
+                      const Icon(
+                        Icons.mark_email_read_outlined,
+                        size: 64,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(height: 16),
-                      if (_errorKey != null)
+                      Text(
+                        loc.translate('verify_email_note'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      if (_notVerified)
                         Text(
-                          loc.translate(_errorKey!),
+                          loc.translate('verify_email_not_yet'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.error,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      if (_errorKey != null) const SizedBox(height: 8),
-                      Text(
-                        loc.translate('otp_expires_note'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
+                      if (_notVerified) const SizedBox(height: 8),
+                      if (_linkSent)
+                        Text(
+                          loc.translate('verify_email_sent'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
+                      if (_linkSent) const SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       AppButton(
-                        text: loc.translate('otp_verify_button'),
-                        isLoading: _isVerifying,
-                        onPressed:
-                            _code.length == 6 ? _handleVerify : null,
+                        text: loc.translate('verify_email_check_button'),
+                        isLoading: _isChecking,
+                        onPressed: _handleCheckVerified,
                       ),
                       const SizedBox(height: 16),
                       if (_cooldown > 0)
                         Text(
                           loc
-                              .translate('otp_resend_in')
+                              .translate('verify_email_resend_in')
                               .replaceAll('{seconds}', '$_cooldown'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
@@ -213,7 +220,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         TextButton(
                           onPressed: _handleResend,
                           child: Text(
-                            loc.translate('otp_resend'),
+                            loc.translate('verify_email_resend'),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,
@@ -221,9 +228,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           ),
                         ),
                       TextButton(
-                        onPressed: () => Navigator.of(context).pop(false),
+                        onPressed: _exitUnverified,
                         child: Text(
-                          loc.translate('otp_change_email'),
+                          loc.translate('verify_email_change'),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                           ),

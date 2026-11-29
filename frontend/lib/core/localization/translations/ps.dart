@@ -38,22 +38,32 @@ const Map<String, String> psTranslations = {
   'btn_register': 'حساب جوړول',
   'signing_in': 'ننوتل کېږی…',
   'creating_account': 'حساب جوړېږی…',
-  'otp_title': 'خپل برېښنالیک تایید کړئ',
-  'otp_subtitle': '{email} ته ۶ عدده کوډ ولېږل شو',
-  'otp_verify_button': 'تایید کړئ او حساب جوړ کړئ',
-  'otp_resend': 'کوډ بیا ولېږئ',
-  'otp_resend_in': 'کوډ په {seconds} ثانیو کې بیا ولېږئ',
-  'otp_expires_note': 'کوډ په ۱۰ دقیقو کې ختمېږی.',
-  'otp_change_email': 'برېښنالیک بدل کړئ',
-  'otp_sending_code': 'کوډ لېږل کېږی…',
-  'otp_err_invalid': 'ناسم کوډ. مهربانی وکړئ بیا هڅه وکړئ.',
-  'otp_err_expired': 'دا کوډ ختم شوی دی. مهربانی وکړئ نوی کوډ وغواړئ.',
-  'otp_err_too_many': 'ډېرې هڅې. مهربانی وکړئ نوی کوډ وغواړئ.',
-  'otp_err_rate_limited': 'د نوی کوډ غوښتلو دمخه لږ انتظار وکړئ.',
-  'otp_err_network': 'انټرنېټ نشته. مهربانی وکړئ وګورئ او بیا هڅه وکړئ.',
-  'otp_err_not_configured': 'د برېښنالیک خدمت اوس نشته. مهربانی وکړئ وروسته بیا هڅه وکړئ.',
-  'otp_err_invalid_email': 'مهربانی وکړئ سم برېښنالیک ولیکئ.',
-  'otp_err_general': 'څه غلط شول. مهربانی وکړئ بیا هڅه وکړئ.',
+  'verify_email_title': 'خپل برېښنالیک تایید کړئ',
+  'verify_email_subtitle': '{email} ته د تایید لینک ولېږل شو',
+  'verify_email_note': 'د خپل حساب د فعالولو لپاره په برېښنالیک کې پر لینک کلیک وکړئ. که برېښنالیک ونه ګورئ، خپل سپام فولډر وګورئ.',
+  'verify_email_check_button': 'ما پر لینک کلیک وکړ',
+  'verify_email_resend': 'لینک بیا ولېږئ',
+  'verify_email_resend_in': 'لینک په {seconds} ثانیو کې بیا ولېږئ',
+  'verify_email_change': 'بل برېښنالیک وکاروئ',
+  'verify_email_sending': 'لینک لېږل کېږی…',
+  'verify_email_sent': 'د تایید لینک ولېږل شو.',
+  'verify_email_not_yet': 'تر اوسه نه دی تایید شوی. خپل برېښنالیک پرانیځئ، پر لینک کلیک وکړئ، بیا هڅه وکړئ.',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': '{email} ته د تایید برېښنالیک استول شوی دی. د خپل حساب تایید لپاره خپل ان باکس وګورئ.',
   'no_account_prompt': 'حساب نه لرئ؟',
   'have_account_prompt': 'مخکې حساب لرئ؟',
@@ -210,6 +220,11 @@ const Map<String, String> psTranslations = {
       'د دې ژبې غږ په دې آله کې نشته. Settings → Text-to-speech → Install voice data کې یې نصب کړئ.',
   'mic_listen_fallback':
       'د دې ژبې لپاره غږیز معلومات په دې آله کې نشته، نو مایک په بله ژبه اوری. دا له Settings → Text-to-speech → Install voice data څخه نصب کړه.',
+  'voice_dialog_title': 'غږ نصب نه دی',
+  'voice_dialog_body':
+      'د دې ژبې غږ په دې تلیفون کې نه دی نصب شوی، نو دا په دې ژبه کې نه شی خبرې کولی او نه اورېدلی شی. تاسو یې د Text-to-speech تنظیماتو څخه نصب کولی شئ، یا اوس په انګلیسی کې دوام ورکړئ.',
+  'voice_dialog_open_settings': 'تنظیمات خلاص کړئ',
+  'voice_dialog_use_english': 'په انګلیسی کې دوام ورکړئ',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'د میلمه په توګه دوام ورکړئ',
   'theme_system': 'سیسټم',

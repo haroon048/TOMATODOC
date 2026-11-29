@@ -38,22 +38,32 @@ const Map<String, String> paTranslations = {
   'btn_register': 'کھاتا بناؤ',
   'signing_in': 'لاگ ان ہو ریا اے…',
   'creating_account': 'کھاتا بن ریا اے…',
-  'otp_title': 'اپنی ای میل دی تصدیق کرو',
-  'otp_subtitle': '{email} تے 6 ہندساں دا کوڈ بھیجیا گیا اے',
-  'otp_verify_button': 'تصدیق کرو تے اکاؤنٹ بناؤ',
-  'otp_resend': 'کوڈ دوبارہ بھیجو',
-  'otp_resend_in': '{seconds} سیکنڈاں وچ کوڈ دوبارہ بھیجو',
-  'otp_expires_note': 'کوڈ 10 منٹاں وچ ختم ہو جاوے گا۔',
-  'otp_change_email': 'ای میل بدلو',
-  'otp_sending_code': 'کوڈ بھیجیا جا رہیا اے…',
-  'otp_err_invalid': 'غلط کوڈ۔ مہربانی کر کے دوبارہ کوشش کرو۔',
-  'otp_err_expired': 'ایہ کوڈ ختم ہو گیا اے۔ مہربانی کر کے نواں کوڈ منگو۔',
-  'otp_err_too_many': 'بہت زیادہ کوششاں۔ مہربانی کر کے نواں کوڈ منگو۔',
-  'otp_err_rate_limited': 'نواں کوڈ منگن توں پہلاں تھوڑا انتظار کرو۔',
-  'otp_err_network': 'انٹرنیٹ کنکشن نہیں اے۔ چیک کرو تے دوبارہ کوشش کرو۔',
-  'otp_err_not_configured': 'ای میل سروس ہن دستیاب نہیں اے۔ بعد وچ دوبارہ کوشش کرو۔',
-  'otp_err_invalid_email': 'مہربانی کر کے درست ای میل لکھو۔',
-  'otp_err_general': 'کجھ غلط ہو گیا۔ دوبارہ کوشش کرو۔',
+  'verify_email_title': 'اپنی ای میل دی تصدیق کرو',
+  'verify_email_subtitle': '{email} تے تصدیقی لنک بھیجیا گیا اے',
+  'verify_email_note': 'اپنا اکاؤنٹ چالو کرن لئی ای میل وچ دتے گئے لنک تے کلک کرو۔ جے ای میل نظر نہ آوے تے اسپام فولڈر چیک کرو۔',
+  'verify_email_check_button': 'میں لنک تے کلک کر دتا اے',
+  'verify_email_resend': 'لنک دوبارہ بھیجو',
+  'verify_email_resend_in': '{seconds} سیکنڈاں وچ لنک دوبارہ بھیجو',
+  'verify_email_change': 'دوجی ای میل ورتو',
+  'verify_email_sending': 'لنک بھیجیا جا رہیا اے…',
+  'verify_email_sent': 'تصدیقی لنک بھیج دتا گیا اے۔',
+  'verify_email_not_yet': 'ہلے تصدیق نہیں ہوئی۔ اپنی ای میل کھولو، لنک تے کلک کرو، پھر دوبارہ کوشش کرو۔',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': '{email} تے تصدیقی ای میل بھیجی گئی اے۔ اپنے اکاؤنٹ دی تصدیق لئی اپنا ان باکس چیک کرو۔',
   'no_account_prompt': 'کھاتا نئیں بنیا؟',
   'have_account_prompt': 'پہلاں توں کھاتا ہے؟',
@@ -208,6 +218,11 @@ const Map<String, String> paTranslations = {
       'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے۔ Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
   'mic_listen_fallback':
       'ایس زبان دی آواز دا ڈیٹا ایس فون تے انسٹال نہیں ہے، اس لئی مائیک کسے ہور زبان وچ سن رہیا ہے۔ اینوں Settings → Text-to-speech → Install voice data توں انسٹال کرو۔',
+  'voice_dialog_title': 'آواز انسٹال نہیں ہے',
+  'voice_dialog_body':
+      'ایس زبان دی آواز ایس فون تے انسٹال نہیں ہے، اس لئی ایہ ایس زبان وچ بول یا سن نہیں سکدا۔ تسی اینوں Text-to-speech سیٹنگز توں انسٹال کر سکدے او، یا ہلے انگریزی وچ جاری رکھ سکدے او۔',
+  'voice_dialog_open_settings': 'سیٹنگز کھولو',
+  'voice_dialog_use_english': 'انگریزی وچ جاری رکھو',
   'login_divider_or': 'یا',
   'btn_continue_guest': 'مہمان دے طور تے جاری رکھو',
   'theme_system': 'سسٹم',

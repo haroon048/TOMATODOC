@@ -87,6 +87,12 @@ class AuthService {
     await _auth.signOut();
   }
 
+  Future<void> sendVerificationEmail() async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('No user logged in.');
+    await user.sendEmailVerification();
+  }
+
   Future<void> sendPasswordResetEmail(String email) async {
     await _auth.sendPasswordResetEmail(email: email);
   }

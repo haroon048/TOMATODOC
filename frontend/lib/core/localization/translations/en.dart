@@ -37,22 +37,32 @@ const Map<String, String> enTranslations = {
   'btn_login': 'LOGIN',
   'signing_in': 'Signing in…',
   'creating_account': 'Creating your account…',
-  'otp_title': 'Verify your email',
-  'otp_subtitle': 'We sent a 6-digit code to {email}',
-  'otp_verify_button': 'VERIFY & CREATE ACCOUNT',
-  'otp_resend': 'Resend code',
-  'otp_resend_in': 'Resend code in {seconds}s',
-  'otp_expires_note': 'The code expires in 10 minutes.',
-  'otp_change_email': 'Change email',
-  'otp_sending_code': 'Sending code…',
-  'otp_err_invalid': 'Wrong code. Please try again.',
-  'otp_err_expired': 'This code has expired. Please request a new one.',
-  'otp_err_too_many': 'Too many attempts. Please request a new code.',
-  'otp_err_rate_limited': 'Please wait a moment before requesting a new code.',
-  'otp_err_network': 'No internet connection. Please check and try again.',
-  'otp_err_not_configured': 'Email service is not available right now. Please try again later.',
-  'otp_err_invalid_email': 'Please enter a valid email address.',
-  'otp_err_general': 'Something went wrong. Please try again.',
+  'verify_email_title': 'Verify your email',
+  'verify_email_subtitle': 'We sent a verification link to {email}',
+  'verify_email_note': 'Click the link in the email to activate your account. Check your spam folder if you do not see it.',
+  'verify_email_check_button': 'I CLICKED THE LINK',
+  'verify_email_resend': 'Resend link',
+  'verify_email_resend_in': 'Resend link in {seconds}s',
+  'verify_email_change': 'Use a different email',
+  'verify_email_sending': 'Sending link…',
+  'verify_email_sent': 'Verification link sent.',
+  'verify_email_not_yet': 'Not verified yet. Open your email, click the link, then try again.',
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   'registration_notice': 'Verification email sent to {email}. Check your inbox to verify your account.',
   'btn_register': 'CREATE ACCOUNT',
   'no_account_prompt': "Don't have an account?",
@@ -208,6 +218,11 @@ const Map<String, String> enTranslations = {
       'The voice for this language is not installed on this phone. Install it from Settings → Text-to-speech → Install voice data.',
   'mic_listen_fallback':
       'Voice data for this language is not installed on this phone, so the mic is listening in another language. Install it from Settings → Text-to-speech → Install voice data.',
+  'voice_dialog_title': 'Voice not installed',
+  'voice_dialog_body':
+      'The voice for this language is not installed on this phone yet, so it cannot speak or listen in this language. Install it in Text-to-speech settings, or continue in English for now.',
+  'voice_dialog_open_settings': 'Open Settings',
+  'voice_dialog_use_english': 'Continue in English',
   'login_divider_or': 'OR',
   'btn_continue_guest': 'Continue as Guest',
   'theme_system': 'System',

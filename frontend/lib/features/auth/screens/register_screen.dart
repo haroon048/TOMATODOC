@@ -5,13 +5,11 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../services/otp_service.dart';
-import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
 import '../widgets/loading_dialog.dart';
+import 'email_verification_screen.dart';
 import 'login_screen.dart';
-import 'otp_verification_screen.dart';
 
 /// Sign Up (Nov 17, 2026): same gradient header + form card as Login.
 class RegisterScreen extends StatefulWidget {
@@ -42,34 +40,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _goHome() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-    );
-  }
-
   Future<void> _handleRegister() async {
     if (_isLoading) return;
     final loc = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    LoadingDialog.show(context, loc.translate('otp_sending_code'));
+    LoadingDialog.show(context, loc.translate('creating_account'));
 
     final auth = context.read<AuthProvider>();
-    final sent = await auth.sendVerificationCode(
+    final created = await auth.register(
+      _nameController.text.trim(),
       _emailController.text.trim(),
+      _passwordController.text,
     );
 
     if (mounted) LoadingDialog.hide(context);
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (!sent) {
+    if (!created) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            loc.translate(otpErrorLocalizationKey(auth.otpErrorCode)),
+            auth.errorMessage ?? loc.translate('error_general'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -77,22 +71,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    final created = await Navigator.of(context).push<bool>(
+    LoadingDialog.show(context, loc.translate('verify_email_sending'));
+    await auth.sendVerificationEmail();
+    if (mounted) LoadingDialog.hide(context);
+    if (!mounted) return;
+
+    final verified = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => OtpVerificationScreen(
-          fullName: _nameController.text.trim(),
+        builder: (_) => EmailVerificationScreen(
           email: _emailController.text.trim(),
-          password: _passwordController.text,
           isEntry: widget.isEntry,
         ),
       ),
     );
-    if (created == true && mounted) {
-      if (widget.isEntry) {
-        _goHome();
-      } else {
-        Navigator.of(context).pop(true);
-      }
+    if (verified == true && mounted && !widget.isEntry) {
+      Navigator.of(context).pop(true);
+    } else if (mounted) {
+      await auth.logout();
     }
   }
 

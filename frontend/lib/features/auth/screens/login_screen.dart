@@ -9,6 +9,7 @@ import '../../navigation/screens/main_navigation_screen.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_logo_header.dart';
 import '../widgets/loading_dialog.dart';
+import 'email_verification_screen.dart';
 import 'register_screen.dart';
 
 /// Login (Nov 17, 2026): gradient brand header on top, the form in a
@@ -70,7 +71,24 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (success) {
-      _finish(true);
+      if (auth.isEmailVerified) {
+        _finish(true);
+      } else {
+        final verified = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => EmailVerificationScreen(
+              email: _emailController.text.trim(),
+              isEntry: widget.isEntry,
+            ),
+          ),
+        );
+        if (!mounted) return;
+        if (verified == true) {
+          if (!widget.isEntry) _finish(true);
+        } else {
+          await auth.logout();
+        }
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

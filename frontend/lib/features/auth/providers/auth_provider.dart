@@ -3,18 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/user_model.dart';
 import '../../../services/auth_service.dart';
-import '../../../services/otp_service.dart';
 import '../../../services/storage_service.dart';
 
 class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   final AuthService _authService = AuthService();
-  final OtpService _otpService = OtpService();
   StreamSubscription<UserModel?>? _subscription;
 
   UserModel? _user;
   bool _isLoading = false;
   String? _errorMessage;
-  String? _otpErrorCode;
   String? _profileNotice;
   String? _pendingEmail;
   bool _needsReauth = false;
@@ -38,7 +35,6 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  String? get otpErrorCode => _otpErrorCode;
   String? get profileNotice => _profileNotice;
   bool get needsReauth => _needsReauth;
   String? get pendingEmail => _pendingEmail;
@@ -81,54 +77,26 @@ class AuthProvider extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  Future<bool> sendVerificationCode(String email) async {
+  Future<bool> sendVerificationEmail() async {
     _isLoading = true;
     _errorMessage = null;
-    _otpErrorCode = null;
     notifyListeners();
     try {
-      await _otpService.sendCode(email);
+      await _authService.sendVerificationEmail();
       _isLoading = false;
       notifyListeners();
       return true;
-    } on OtpException catch (e) {
+    } catch (e) {
       _isLoading = false;
-      _errorMessage = e.message;
-      _otpErrorCode = e.code;
-      notifyListeners();
-      return false;
-    } catch (_) {
-      _isLoading = false;
-      _errorMessage = 'Something went wrong. Please try again.';
-      _otpErrorCode = 'general';
+      _errorMessage = _friendlyError(e);
       notifyListeners();
       return false;
     }
   }
 
-  Future<bool> verifyEmailCode(String email, String code) async {
-    _isLoading = true;
-    _errorMessage = null;
-    _otpErrorCode = null;
-    notifyListeners();
-    try {
-      await _otpService.verifyCode(email, code);
-      _isLoading = false;
-      notifyListeners();
-      return true;
-    } on OtpException catch (e) {
-      _isLoading = false;
-      _errorMessage = e.message;
-      _otpErrorCode = e.code;
-      notifyListeners();
-      return false;
-    } catch (_) {
-      _isLoading = false;
-      _errorMessage = 'Something went wrong. Please try again.';
-      _otpErrorCode = 'general';
-      notifyListeners();
-      return false;
-    }
+  Future<bool> checkEmailVerified() async {
+    await reloadUser();
+    return isEmailVerified;
   }
 
   Future<void> loadGuestMode() async {
